@@ -1,0 +1,383 @@
+{
+  "Version": 1,
+  "Switches": [
+    "Quete lancee",
+    "Lanterne recuperee",
+    "Quete terminee"
+  ],
+  "Variables": [
+    "Lanternes trouvees"
+  ],
+  "Events": [
+    {
+      "Id": 1,
+      "Name": "Maitre des lanternes",
+      "Map": "map:1",
+      "X": 19,
+      "Y": 21,
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "text",
+              "T": "Bienvenue a Valbois![2]La mine a perdu sa[3]lanterne de cuivre."
+            },
+            {
+              "Op": "text",
+              "T": "Entre par la porte[2]au nord. Trouve la[3]lanterne et reviens."
+            },
+            {
+              "Op": "switch",
+              "N": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "text",
+              "T": "La galerie est au[2]nord. Reviens avec[3]la lanterne."
+            }
+          ],
+          "Switch1": 1
+        },
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "text",
+              "T": "Tu as sauve Valbois![2]La premiere lanterne[3]brille de nouveau."
+            },
+            {
+              "Op": "rupees",
+              "N": [
+                25
+              ]
+            },
+            {
+              "Op": "switch",
+              "N": [
+                3,
+                3,
+                1
+              ]
+            }
+          ],
+          "Switch1": 2
+        },
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "text",
+              "T": "Merci, aventurier![2]Le village est sauf."
+            }
+          ],
+          "Switch1": 3
+        }
+      ]
+    },
+    {
+      "Id": 2,
+      "Name": "Entree de la mine",
+      "Map": "map:1",
+      "X": 19,
+      "Y": 5,
+      "Pages": [
+        {
+          "Trigger": "Touch",
+          "Commands": [
+            {
+              "Op": "text",
+              "T": "Parle au gardien[2]des lanternes avant[3]de partir."
+            }
+          ],
+          "Through": true,
+          "Priority": "Below"
+        },
+        {
+          "Trigger": "Touch",
+          "Commands": [
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                2,
+                16,
+                19,
+                1,
+                1
+              ]
+            }
+          ],
+          "Switch1": 1,
+          "Through": true,
+          "Priority": "Below"
+        }
+      ]
+    },
+    {
+      "Id": 3,
+      "Name": "Retour a Valbois",
+      "Map": "map:2",
+      "X": 16,
+      "Y": 20,
+      "Pages": [
+        {
+          "Trigger": "Touch",
+          "Commands": [
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                1,
+                19,
+                7,
+                2,
+                1
+              ]
+            }
+          ],
+          "Through": true,
+          "Priority": "Below"
+        }
+      ]
+    },
+    {
+      "Id": 4,
+      "Name": "Lanterne de cuivre",
+      "Map": "map:2",
+      "X": 16,
+      "Y": 7,
+      "Pages": [
+        {
+          "Trigger": "Touch",
+          "Commands": [
+            {
+              "Op": "text",
+              "T": "Lanterne trouvee![2]Sa lumiere protege[3]les mineurs."
+            },
+            {
+              "Op": "ownitem",
+              "N": [
+                1,
+                1
+              ]
+            },
+            {
+              "Op": "switch",
+              "N": [
+                2,
+                2,
+                1
+              ]
+            },
+            {
+              "Op": "variable",
+              "N": [
+                1,
+                1,
+                0,
+                0,
+                1,
+                0
+              ]
+            },
+            {
+              "Op": "selfswitch",
+              "N": [
+                0,
+                1
+              ]
+            }
+          ],
+          "Through": true,
+          "Priority": "Below"
+        },
+        {
+          "Trigger": "Touch",
+          "Commands": [],
+          "SelfSwitch": "A",
+          "Through": true,
+          "Priority": "Below"
+        }
+      ]
+    },
+    {
+      "Id": 5,
+      "Name": "Cristal de cuivre",
+      "Map": "map:2",
+      "X": 12,
+      "Y": 14,
+      "Pages": [
+        {
+          "Trigger": "Touch",
+          "Commands": [
+            {
+              "Op": "rupees",
+              "N": [
+                10
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Dix pieces de cuivre."
+            },
+            {
+              "Op": "selfswitch",
+              "N": [
+                0,
+                1
+              ]
+            }
+          ],
+          "Through": true,
+          "Priority": "Below"
+        },
+        {
+          "Trigger": "Touch",
+          "Commands": [],
+          "SelfSwitch": "A",
+          "Through": true,
+          "Priority": "Below"
+        }
+      ]
+    },
+    {
+      "Id": 6,
+      "Name": "Panneau",
+      "Map": "map:1",
+      "X": 14,
+      "Y": 18,
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "text",
+              "T": "VALBOIS[2]Nord: galerie.[3]Sud: le village."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 7,
+      "Name": "Panneau de mine",
+      "Map": "map:2",
+      "X": 14,
+      "Y": 18,
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "text",
+              "T": "GALERIE DU CUIVRE[2]Marche vers le nord.[3]Sortie au sud."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 8,
+      "Name": "Accueil de Valbois",
+      "Map": "map:1",
+      "X": 0,
+      "Y": 0,
+      "Pages": [
+        {
+          "Trigger": "Enter",
+          "Commands": [
+            {
+              "Op": "text",
+              "T": "Bienvenue a Valbois![2]Retrouve la lanterne[3]de cuivre a la mine."
+            },
+            {
+              "Op": "switch",
+              "N": [
+                1,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "Trigger": "Enter",
+          "Commands": [],
+          "Switch1": 1
+        }
+      ]
+    },
+    {
+      "Id": 9,
+      "Name": "Retour du courageux",
+      "Map": "map:1",
+      "X": 19,
+      "Y": 9,
+      "Pages": [
+        {
+          "Trigger": "Touch",
+          "Commands": [],
+          "Through": true,
+          "Priority": "Below"
+        },
+        {
+          "Trigger": "Touch",
+          "Commands": [
+            {
+              "Op": "text",
+              "T": "La lanterne est sauve![2]Valbois te remercie."
+            },
+            {
+              "Op": "rupees",
+              "N": [
+                25
+              ]
+            },
+            {
+              "Op": "switch",
+              "N": [
+                3,
+                3,
+                1
+              ]
+            }
+          ],
+          "Switch1": 2,
+          "Through": true,
+          "Priority": "Below"
+        },
+        {
+          "Trigger": "Touch",
+          "Commands": [],
+          "Switch1": 3,
+          "Through": true,
+          "Priority": "Below"
+        }
+      ]
+    }
+  ],
+  "Common": [
+    {
+      "Id": 1,
+      "Name": "Lueur de cuivre",
+      "Trigger": "Call",
+      "Commands": [
+        {
+          "Op": "text",
+          "T": "La lanterne eclaire[2]ton chemin."
+        }
+      ]
+    }
+  ],
+  "NextEventId": 10,
+  "NextCommonId": 2
+}

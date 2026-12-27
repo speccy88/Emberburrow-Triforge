@@ -1,0 +1,62 @@
+{
+  "sprites": {
+    "0x16": {
+      "name": "Gardien de Valbois",
+      "look": {
+        "picture": "characters/gardien.png",
+        "frameWidth": 32,
+        "frameHeight": 40,
+        "originX": 16,
+        "originY": 34,
+        "animations": [
+          {
+            "name": "idle",
+            "frames": [
+              0
+            ],
+            "times": [
+              8
+            ]
+          }
+        ],
+        "otherwise": "idle"
+      }
+    }
+  },
+  "effects": {},
+  "system": {
+    "title": "picture",
+    "titlePicture": "system/title.png"
+  },
+  "music": {
+    "1": {
+      "file": "music/ouverture.mp3",
+      "volume": 65
+    },
+    "2": {
+      "file": "music/valbois.mp3",
+      "volume": 70
+    },
+    "18": {
+      "file": "music/galeries.mp3",
+      "volume": 70
+    }
+  },
+  "ownItems": [
+    {
+      "id": 1,
+      "name": "Lanterne de cuivre",
+      "icon": "items/lantern.png",
+      "does": "common",
+      "common": 1,
+      "magic": 0
+    }
+  ],
+  "start": {
+    "hearts": 3,
+    "rupees": 0,
+    "equipment": {
+      "Sword": 1
+    }
+  }
+}
