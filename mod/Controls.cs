@@ -1,0 +1,96 @@
+namespace Emberburrow;
+
+public sealed partial class Valbois
+{
+    private enum Panel { None, Bag, Map, Journal, End }
+    private Panel panel;
+    private int cursor, training = -1;
+    private Buttons prior;
+    private Item Equipped => book.Items.FirstOrDefault(item => Game.Items.Mods.Equipped?.Id == "Own"+item.Id);
+    private List<Item> Owned() => book.Items.Where(i => Game.Items.Mods.Owned.Any(j => j.Id == "Own"+i.Id)).ToList();
+    private void Equip(Item i)
+    {
+        if (i==null) return;
+        var item=Game.Items.Mods.Owned.FirstOrDefault(t => t.Id=="Own"+i.Id);
+        if (item==null) return;
+        Game.Items.Mods.Equip(item);
+        Play("tap");
+        Alert(L(i),90);
+    }
+    private void Cycle()
+    {
+        if (area==null || busy) return;
+        var list=Owned();
+        if (list.Count>0) Equip(list[(list.IndexOf(Equipped)+1)%list.Count]);
+    }
+    private void Toggle(Panel next)
+    {
+        if (area == null || !Game.World.IsPlaying || V(2) != 0 || panel==Panel.End) return;
+        panel = panel==next ? Panel.None : next;
+        training=-1;
+        cursor = panel==Panel.Bag ? Math.Max(0,Owned().IndexOf(Equipped)) : 0;
+        Play("tap",.25f);
+    }
+    // The optional integration test sees the same inputs as a gamepad. It is absent in released builds.
+    partial void Playtest(InputArgs input);
+    private void ButtonsRead(InputArgs input)
+    {
+        Playtest(input);
+        var pressed=input.Held & ~prior;
+        prior=input.Held;
+        if (Game.Ui.Title.IsShown || Game.Ui.FileSelect.IsAnyShown) { WelcomeInput(input,pressed); return; }
+        if (area==null || !Game.World.IsPlaying) return;
+        if (V(2)>0)
+        {
+            input.Held &= book.Lines[V(2)].Choice ? Buttons.A|Buttons.B : Buttons.A;
+            return;
+        }
+        bool has(Buttons b) => (pressed & b) != 0;
+        if (panel==Panel.None)
+        {
+            if (has(Buttons.Start)) Toggle(Panel.Bag);
+            else if (has(Buttons.Select)) Toggle(Panel.Journal);
+            else if (has(Buttons.X)) Toggle(Panel.Map);
+            input.Held &= ~(Buttons.Start | Buttons.Select | Buttons.X);
+            if (panel==Panel.None) return;
+        }
+        else if (panel == Panel.End)
+        {
+            if (has(Buttons.A|Buttons.B|Buttons.Start)) { panel=Panel.None; SetFlag(19); }
+        }
+        else if (has(Buttons.Start|Buttons.Select|Buttons.B|Buttons.X) || (panel==Panel.Map && has(Buttons.A))) { panel=Panel.None; Play("tap",.22f); }
+        else if (panel==Panel.Bag && has(Buttons.Left|Buttons.Right))
+        {
+            training = training<0 ? 0 : -1;
+            Play("tap",.22f);
+        }
+        else if (panel==Panel.Bag && training>=0)
+        {
+            if (has(Buttons.Up|Buttons.Down)) training=(training+(has(Buttons.Up)?2:1))%3;
+            if (has(Buttons.A))
+            {
+                int stat=Training[training];
+                if (V(14)>0 && V(stat)<6)
+                {
+                    Set(stat,V(stat)+1);
+                    Set(14,V(14)-1);
+                    Set(15,training+1);
+                    Play("cristal");
+                }
+                else Play("parry");
+            }
+        }
+        else
+        {
+            var items=Owned();
+            int count=panel==Panel.Journal ? book.Tasks.Length : panel==Panel.Map ? 0 : items.Count;
+            if (count>0)
+            {
+                int inc=has(Buttons.Up | Buttons.Left) ? -1 : has(Buttons.Down | Buttons.Right) ? 1 : 0;
+                if (inc!=0) { cursor=(cursor+count+inc)%count; Play("tap",.22f); }
+                if (panel==Panel.Bag && has(Buttons.A|Buttons.Y)) { Equip(items[cursor]); panel=Panel.None; }
+            }
+        }
+        input.Held=Buttons.None;
+    }
+}

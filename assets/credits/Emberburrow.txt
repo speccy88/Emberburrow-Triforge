@@ -1,0 +1,35 @@
+Emberburrow • Valbois
+Illustrations, interface, personnages, scénario et musique du projet Emberburrow.
+Illustrations, interface, characters, story and music from the Emberburrow project.
+
+Adaptation pour le moteur officiel / For the original engine
+DevilutionX 1.5.5 by diasurgical and contributors.
+Adaptation du catalogue français / French translation adapted from
+Translations/fr.po, Mathieu Maret and @Phalcon22, 2021.
+https://github.com/diasurgical/DevilutionX/tree/1.5.5
+Sustainable Use License 1.0, see licenses/DevilutionX.md in the archive.
+
+Polices / Fonts
+Alegreya and Nunito Sans. SIL Open Font License.
+See licenses/alegreya.txt and licenses/nunito-sans.txt in the archive.
+
+Musique / Music
+Le fil de cuivre • Emberburrow
+Ouverture, Valbois, Galeries, Aqueducs, Géodes, Creuset.
+Samples used to render the instrumental score (CC0)
+FreePats classical Spanish guitar
+https://freepats.zenvoid.org/Guitar/acoustic-guitar.html
+Versilian Studios, VSCO 2 Community Edition
+https://github.com/sgossner/VSCO-2-CE
+Meta Open Sound, steel guitar
+https://github.com/facebookincubator/Meta-open-sound
+
+Effets sonores / Sound effects
+Emberburrow synthesis and Oculus Audio Pack 01 by Oculus VR, LLC, CC BY 4.0
+https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/
+https://creativecommons.org/licenses/by/4.0/
+Meta Open Sound converted and renamed the original WAVs for OGG previews.
+https://github.com/facebookincubator/Meta-open-sound/blob/main/corpora/oculus-audio-pack/ATTRIBUTION.md
+Emberburrow trims, filters and balances these previews, assembles a mono bank,
+then mixes individual cues with synthesised tones and exports them as PCM.
+The recording manifest is included as licenses/audio-sources.json.

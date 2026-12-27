@@ -1,0 +1,74 @@
+namespace Emberburrow;
+
+public sealed partial class Valbois
+{
+    private static readonly int[] DirX = [0, 0, -1, 1], DirY = [-1, 1, 0, 0];
+    private static readonly int[] SwordAngle = [0, 12, 18, 6];
+    private static readonly int[] Walk = [1, 0, 2, 0];
+    private static readonly int[] Slash = [-5,-4,-3,-1,0,2,4,5,5];
+    private static int FeetX => Game.Link.X + 8;
+    private static int FeetY => Game.Link.Y + 16;
+    private bool Blocked => area.Brake != 0 && !S(40+floor) || area.Boss >= 0 && !S(20+floor);
+    private bool Visible(Mark o) => o.Kind switch {
+        "ore" or "relic" => !S(o.Flag),
+        "stand" => S(o.Flag),
+        _ => true
+    };
+    private Mark FacingObject()
+    {
+        int x = FeetX >> 4, y = FeetY >> 4, dir = (int)Game.Link.Facing;
+        foreach (var o in area.Objects)
+            if ((o.Kind == "stand" || Visible(o)) && o.Kind is not ("gate" or "up" or "down") &&
+                !(o.Kind is "brake" or "chest" && S(o.Flag)) &&
+                (o.X == x && o.Y == y || o.X == x+DirX[dir] && o.Y == y+DirY[dir])) return o;
+        return null;
+    }
+    private void DrawActors()
+    {
+        foreach (var o in area.Objects)
+        {
+            int cx = o.X*16+8, ground = o.Y*16+16;
+            if (o.Kind == "npc")
+            {
+                Game.Graphics.DrawShadow(cx, ground-9);
+                int pose = (frame + o.Index*29) % 150 < 32 ? 1 : 0;
+                if (V(2)>0 && book.Lines[V(2)].Speaker==o.Index) pose = (frame/12)%2;
+                Game.Graphics.DrawWorld(Image("characters/"+o.Sprite,36,36),pose,cx-18,ground-43,flipX: FeetX < cx);
+                continue;
+            }
+            if (o.Kind=="down" && o.Index==1)
+            {
+                if (Blocked) Game.Graphics.DrawWorld(Image("world/closed"),0,cx-24,ground-43);
+                else if (floor%4==0 && !S(floor/2)) Game.Graphics.DrawWorld(Image("world/lamp"+floor/4),0,cx-24,ground-39+(frame/30)%2);
+                continue;
+            }
+            if (string.IsNullOrEmpty(o.Sprite) || !Visible(o)) continue;
+            string sprite = S(o.Flag) && o.Opened.Length>0 ? o.Opened : o.Sprite;
+            int lift = o.Kind switch {
+                "stand" => 13, "relic" or "ore" => 1+(frame/22)%2, _ => 0
+            };
+            Game.Graphics.DrawWorld(Image("world/"+sprite),0,cx-24,ground-48-lift);
+        }
+
+        var hero = Game.Link;
+        int dir = (int)hero.Facing, x=FeetX, y=FeetY+2-hero.Z;
+        int row = dir==0 ? 2 : dir==1 ? 0 : 1;
+        bool swing=hero.IsSwingingSword, charge=hero.SwordFrames >= 9 && hero.SwordFrames < 128;
+        int stance = swing || charge ? 3 : hero.IsWalking ? Walk[(frame/6)%4] : 0;
+        Game.Graphics.DrawShadow(x, FeetY-2);
+        // In 1.0.6 the vanilla drawing pass advances this invulnerability timer.
+        // A hidden base actor skips that entire pass, including its decrement.
+        if (hero.IsHidden && Game.World.IsPlaying && hero.Blinking>0 && panel==Panel.None)
+            Game.Memory.countdown_for_blink--;
+        var kitten=Image("characters/hero",40,36);
+        Game.Graphics.DrawWorld(kitten,row*4+stance,x-20,y-36,flipX:dir==2,flash:hero.StunFrames>8 || hero.Blinking>2 && frame%8<2);
+        if (swing || charge)
+        {
+            bool spin=hero.State is LinkState.SpinAttacking or LinkState.SpinAttackMotion;
+            int phase=spin ? (frame*2)%24 : charge ? 0 : Slash[Math.Clamp(hero.SwordFrames,0,8)];
+            int angle=(SwordAngle[dir]+phase+24)%24;
+            int sx=x+DirX[dir]*10+(dir==1?6:0), sy=y-12+DirY[dir]*6;
+            Game.Graphics.DrawWorldInFront(Image("characters/steel",64,64),angle,sx-32,sy-32,flash:charge && frame%12<3);
+        }
+    }
+}

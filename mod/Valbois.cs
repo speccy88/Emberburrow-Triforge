@@ -1,0 +1,134 @@
+using System.Text.Json;
+using Keys = Microsoft.Xna.Framework.Input.Keys;
+
+namespace Emberburrow;
+
+public sealed partial class Valbois : Mod
+{
+    public override string Id => "Valbois";
+    public override string Name => "Emberburrow · Valbois";
+    public override Version Version => new(1, 0, 0);
+    public override string Description => "Les quatre lanternes  /  The Four Lanterns";
+    public override string Author => "Emberburrow";
+    public override void LoadServer(ModServer server) { }
+
+    private Catalog book;
+    private string root;
+    private bool english, bound;
+    private Area area;
+    private int floor = -1, frame, arrival, before, lastLine;
+    private string toast;
+    private int toastTime;
+    private bool busy => !Game.World.IsPlaying || V(2) > 0 || panel != Panel.None;
+    private static bool S(int n) => n > 0 && Game.Scripts.Switch(n);
+    private static int V(int n) => Game.Scripts.Variable(n);
+    private static void Set(int n, int value) => Game.Scripts.SetVariable(n, value);
+    private static void SetFlag(int n) => Game.Scripts.SetSwitch(n, true);
+    private string T(string fr, string en) => english ? en : fr;
+    private string L(Pair pair) => T(pair.Fr, pair.En);
+    private string FileAt(string name) => Path.Combine(root, name);
+    private void Alert(string s, int delay = 135) { toast = s; toastTime = delay; }
+    private void Play(string cue, float volume = .4f) => Game.Sound.PlayEffectAt(FileAt($"sounds/{cue}.wav"), volume: volume);
+    private readonly Dictionary<string, ModImage> images = new();
+    private ModImage Image(string id, int w = 48, int h = 48)
+    {
+        if (images.TryGetValue(id, out var img)) return img;
+        return images[id] = ModImage.Load(FileAt(id + ".png"), w, h);
+    }
+    public override void Load(ModContext ctx)
+    {
+        root = Path.Combine(Game.Data.Folder, "zelda3_database");
+        Log("Opening Valbois");
+        if (!File.Exists(FileAt("valbois.json"))) { LogWarning("No Valbois project in this profile."); return; }
+        book = JsonSerializer.Deserialize<Catalog>(File.ReadAllText(FileAt("valbois.json")), new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        if (book?.Version != 1 || book.Areas.Length != 17) throw new InvalidDataException("Valbois format");
+        var preset = Path.Combine(ctx.Folder, "..", "..", "valbois.txt");
+        english = ctx.Settings.Get("english", File.Exists(preset) && File.ReadAllText(preset).Trim() == "en");
+        ctx.AddControl("language", "Français / English", "Langue · Language", ControlInput.OfKey(Keys.L), null)
+            .Pressed.Subscribe(() => { english = !english; ctx.Settings.Set("english", english); Alert(T("Français", "English")); });
+        void Shortcut(string key, string title, Keys code, string pad, Panel which) =>
+            ctx.AddControl(key, title, title, ControlInput.OfKey(code), ControlInput.OfController(pad)).Pressed.Subscribe(() => Toggle(which));
+        Shortcut("journal", "Journal", Keys.J, "L2", Panel.Journal);
+        Shortcut("map", "Carte / Map", Keys.M, "R2", Panel.Map);
+        ctx.AddControl("cycle", "Objet suivant / Next item", "Objet suivant / Next item", ControlInput.OfKey(Keys.C), ControlInput.OfController("R1"))
+            .Pressed.Subscribe(Cycle);
+        Game.Events.Input.Read.Subscribe(ButtonsRead);
+        Game.Events.Game.StateLoaded.Subscribe(f => { floor = -1; panel = Panel.None; reloaded = true; });
+        Game.Events.Frame.Ended.Subscribe(f => Tick((int)f.Frame));
+        Game.Ui.Hud.AddUnder(Lighting);
+        Game.Ui.Hud.AddFixed(Hud);
+        RegisterCombat(ctx);
+        Log($"Loaded {book.Areas.Length} maps, {book.Lines.Length-1} messages, seed {book.Seed}.");
+    }
+    private void Bind()
+    {
+        if (!Game.Scripts.IsRunning || Game.Scripts.Book.Events.Count == 0) return;
+        var events = Game.Scripts.Book.Events;
+        var messages = events.SelectMany(e => e.Pages).Select(p => p.Commands).Concat(Game.Scripts.Book.Common.Select(c => c.Commands));
+        int converted = 0;
+        foreach (var chain in messages)
+            for (int i = 1; i < chain.Count; i++)
+            {
+                var start = chain[i-1];
+                if (chain[i].Op != "text" || start.Op != "variable" || start.N.Length < 5 || start.N[0] != 2) continue;
+                int key = start.N[4];
+                if (key <= 0 || key >= book.Lines.Length) continue;
+                // The underlying runner owns the wait, branching and progression. Leave other editor text untouched.
+                if (book.Lines[key].Choice) chain.RemoveAt(i--);
+                else { chain[i].Op = "waitkey"; chain[i].N = [3, 5]; }
+                converted++;
+            }
+        foreach (var a in book.Areas)
+            foreach (var obj in a.Objects)
+                if (events.Find(e => e.Id == obj.EventId) is { } ev) (obj.X, obj.Y) = (ev.X, ev.Y);
+        foreach (var part in Enum.GetValues<HudPart>()) Game.Ui.Hud.SetPart(part, 0, 0, true);
+        Welcome();
+        bound = true;
+        Log($"Bound {events.Count} events and {converted} text panels.");
+    }
+    private bool reloaded;
+    private void Tick(int now)
+    {
+        if (!bound) Bind();
+        frame = now;
+        var world = Game.World.ModWorlds.Current;
+        if (world == null || !world.Id.StartsWith('m') || !int.TryParse(world.Id.AsSpan(1), out int map) || map < 1 || map > book.Areas.Length)
+        {
+            if (area != null) { Game.Link.IsHidden = false; area = null; floor = -1; panel = Panel.None; }
+            return;
+        }
+        Game.Link.IsHidden = true;
+        if (map-1 != floor && Game.World.IsPlaying)
+        {
+            floor = map-1;
+            area = book.Areas[floor];
+            arrival = frame;
+            before = Game.Link.Health;
+            panel = Panel.None;
+            toastTime = 0;
+            if (reloaded && V(2) != 0) Set(2, 0);
+            Log($"Area {floor} · {area.Fr} at {Game.Link.X},{Game.Link.Y} · HP {before} · V1 {V(1)} · V4 {V(4)} · S9 {S(9)}");
+            EnterCombat(reloaded);
+            reloaded = false;
+        }
+        if (area == null) return;
+        if (Game.World.IsPlaying)
+        {
+            if (Game.Link.Health < before) Play("miaou", .26f);
+            before = Game.Link.Health;
+            if (lastLine != V(2))
+            {
+                lastLine = V(2);
+                if (lastLine > 0) {
+                    int who = book.Lines[lastLine].Speaker;
+                    Play(who <= -4 ? "lantern" : "tap", who <= -4 ? .55f : .27f);
+                    Log($"Line {lastLine} · frame {frame} · floor {floor} · V1 {V(1)}");
+                }
+            }
+            if (toastTime > 0 && !busy) toastTime--;
+            if (S(9) && !S(19) && !busy) panel = Panel.End;
+        }
+        DrawActors();
+        Combat();
+    }
+}

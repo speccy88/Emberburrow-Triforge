@@ -123,10 +123,10 @@
     "swordCollectsItems": false,
     "swordBreaksPots": false,
     "firstSwordBreaksPots": false,
-    "noLowHealthBeep": false,
+    "noLowHealthBeep": true,
     "maxInYellow": false,
     "moreBombs": false,
-    "bigWallet": false,
+    "bigWallet": true,
     "carriedObjectsOnTop": false,
     "mushroomOnce": false,
     "openWorld": false,
@@ -135,6 +135,6 @@
     "gameChangingBugFixes": false,
     "cancelBirdTravel": false,
     "mapFog": false,
-    "achievements": true
+    "achievements": false
   }
 }

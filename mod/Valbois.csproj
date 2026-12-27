@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <Deterministic>true</Deterministic>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DebugType>none</DebugType>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GameDir Condition="'$(GameDir)' == ''">/Applications/Triforge.app/Contents/Resources/Triforge</GameDir>
+    <OutputPath>../dist/Mods/Valbois/</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Triforge.Api" HintPath="$(GameDir)/Triforge.Api.dll" Private="false"/>
+    <Reference Include="Triforge.Presentation" HintPath="$(GameDir)/Triforge.Presentation.dll" Private="false"/>
+    <Reference Include="MonoGame.Framework" HintPath="$(GameDir)/MonoGame.Framework.dll" Private="false"/>
+    <Using Include="Triforge.Api.Game" Alias="Game"/>
+    <Using Include="Triforge.Api"/>
+    <Using Include="Triforge.Presentation.Ui"/>
+    <Using Include="Microsoft.Xna.Framework"/>
+  </ItemGroup>
+  <ItemGroup Condition="'$(Playtest)' == 'true'">
+    <Compile Include="../tests/Playtest.cs" Link="Playtest.cs" />
+  </ItemGroup>
+</Project>

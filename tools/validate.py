@@ -1,0 +1,144 @@
+"""Examine the actual files consumed by Triforge, independent of the generator."""
+import base64, json,sys,struct,wave,hashlib,subprocess
+from pathlib import Path
+from collections import deque
+from PIL import Image
+
+def load(path):
+    return [json.loads((path/name).read_text()) for name in ['zelda3_world.json','zelda3_events.json','zelda3_database.json','zelda3_database/valbois.json']]
+def cells(s,n,b):
+    data=base64.b64decode(s,validate=True)
+    assert len(data)==n*(2 if b=='H' else 4)
+    return struct.unpack(f'<{n}{b}',data)
+def adjacent(x,y):
+    return [(x-1,y),(x+1,y),(x,y-1),(x,y+1)]
+def reachable(walkable,start,stops):
+    seen={start}
+    queue=deque([start])
+    while queue:
+        t=queue.popleft()
+        if t in stops: continue
+        for pt in adjacent(*t):
+            if pt in walkable and pt not in seen:
+                seen.add(pt)
+                queue.append(pt)
+    return seen
+def validate(path):
+    path=Path(path).resolve()
+    world,book,db,meta=load(path)
+    assert world['Kind']=='Empty' and world['Version']==book['Version']==meta['version']==1
+    assert world['Start']=={'Map':1,'X':20,'Y':24}
+    maps={m['Id']:m for m in world['Maps']}
+    tiles={s['Id']:s for s in world['Tilesets']}
+    assert len(world['Maps'])==len(world['Tilesets'])==len(meta['areas'])==17
+    assert set(maps)==set(tiles)==set(range(1,18))
+    assert {m['Folder'] for m in maps.values()}=={0}|{f['Id'] for f in world['Folders']}
+    assert world['NextMapId']>max(maps)
+    assets=path/'zelda3_database'
+    def present(s):
+        p=(assets/s).resolve()
+        assert p.is_relative_to(assets) and p.is_file(),p
+        return p
+    pngs=list(path.rglob('*.png'))
+    for file in pngs:
+        with Image.open(file) as im:im.verify()
+    for key,s in db['sprites'].items():
+        a=s['look']
+        with Image.open(present(a['picture'])) as pic: w,h=pic.size
+        assert w%a['frameWidth']==h%a['frameHeight']==0
+        n=w*h//(a['frameWidth']*a['frameHeight'])
+        assert n==4
+        assert {a['otherwise'],*a['shows'].values()}<={f['name'] for f in a['animations']}
+        for action in a['animations']:
+            assert all(0<=i<n for i in action['frames']) and len(action['frames'])==len(action['times']) and min(action['times'])>0
+    for k,w,h in [('hero',480,36),('steel',1536,64)]:
+        with Image.open(present('characters/'+k+'.png')) as pic:assert pic.size==(w,h)
+    for k in range(12):present('portraits/%s.png'%k)
+    present(db['system']['titlePicture'])
+    for i in db['ownItems']:
+        assert i['common'] in {c['Id'] for c in book['Common']}
+        with Image.open(present(i['icon'])) as im:assert im.size==(16,16)
+    assert len(set(s['file'] for s in db['music'].values()))==7
+    for name in set(s['file'] for s in db['music'].values()):
+        p=present(name)
+        assert subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_name','-of','csv=p=0',str(p)]).strip().startswith(b'mp3')
+    for k in db['sounds'].values():present(k)
+    for file in assets.glob('sounds/*.wav'):
+        with wave.open(str(file)) as w:assert w.getnchannels()==1 and w.getsampwidth()==2 and w.getnframes()>64
+    ev={e['Id']:e for e in book['Events']}
+    assert len(ev)==len(book['Events']) and book['NextEventId']>max(ev)
+    graph={i:set() for i in maps}
+    dests={1:{(20,24)}}
+    for e in [*book['Events'],*book['Common']]:
+        src=int(e['Map'][4:],16) if 'Map' in e else 0
+        for pg in e.get('Pages',[e]):
+            depth=0
+            for cmd in pg['Commands']:
+                op=cmd['Op']
+                n=cmd.get('N',[])
+                if op=='if':depth+=1
+                if op=='else':assert depth>=1
+                if op=='end':depth-=1
+                assert depth>=0
+                if op=='switch':assert 1<=n[0]<=n[1]<=len(book['Switches'])
+                if op=='variable':
+                    assert 1<=n[0]<=n[1]<=len(book['Variables'])
+                    if n[0]==2:assert 0<=n[4]<len(meta['lines'])
+                if op=='ownitem':assert n[0] in {i['id'] for i in db['ownItems']}
+                if op=='sound':assert f'0x{n[0]:03X}' in db['sounds']
+                if op=='transfer':
+                    kind,target,x,y,face,fade=n
+                    assert kind==3 and target in maps and face in (1,2) and fade==1
+                    dests.setdefault(target,set()).add((x,y))
+                    if src:graph[src].add(target)
+                    else:assert target==1
+            assert depth==0
+    problems=[]
+    total=0
+    for mid,m in maps.items():
+        info=meta['areas'][mid-1]
+        assert mid==info['index']+1
+        assert str(m['Music']) in db['music']
+        assert (m['Width'],m['Height'])==(info['width'],info['height'])
+        w,h=m['Width'],m['Height']
+        ts=tiles[m['Tileset']]
+        types=ts['Types']
+        total+=len(types)
+        assert set(types)<={0,1,9,13,14}
+        with Image.open(path/ts['Picture']) as pic:
+            assert pic.width%16==pic.height%16==0 and pic.width*pic.height//256>=len(types)
+        own,t,up=[cells(m[k],w*h,b) for k,b in [('Own','H'),('Tiles','H'),('Upper','I')]]
+        assert not any(t) and all(0<v<=len(types) for v in own)
+        assert any(up) and all(v==0 or 0<v-65536<=len(types) for v in up)
+        walk={(i%w,i//w) for i,k in enumerate(own) if types[k-1]!=1}
+        for i,k in enumerate(own):assert int(info['grid'][i//w][i%w],16)==types[k-1]
+        events=[e for e in ev.values() if e['Map']==f'map:{mid:X}']
+        assert len(events)==len({(e['X'],e['Y']) for e in events})
+        stops={(e['X'],e['Y']) for e in events if e['Pages'][0]['Trigger']=='Touch'}
+        assert stops<=walk and dests[mid]<=walk-stops
+        locations=[(pt,'arrival') for pt in dests[mid]]
+        for obj in info['objects']:
+            x,y=obj['x'],obj['y']
+            e=ev[obj['eventId']]
+            assert (x,y,e['Map'])==(e['X'],e['Y'],f'map:{mid:X}')
+            assert 0<=x<w and 0<=y<h
+            for k in ('sprite','opened'):
+                if obj[k]:present(('characters/' if obj['kind']=='npc' else 'world/')+obj[k]+'.png')
+            locations.append(((x,y),e['Name']))
+        for s in info['spawns']:
+            p=(s['x'],s['y'])
+            assert p in walk-stops and s['hp']>0
+            present('characters/foe%d.png'%s['foe'])
+            locations.append((p,'spawn'))
+        for start in dests[mid]:
+            seen=reachable(walk,start,stops)
+            for pos,label in locations:
+                if pos in walk:ok=pos in seen
+                else:ok=any(q in seen-stops for q in adjacent(*pos))
+                if not ok:problems.append((mid-1,start,pos,label))
+        if mid!=1:assert mid-1 in graph[mid]
+        if mid!=17:assert mid+1 in graph[mid]
+    assert not problems,problems[:24]
+    print(f'OK · {len(maps)} maps · {total} tiles · {len(ev)} events · {sum(len(ds) for ds in dests.values())} unique transfer/start destinations · {len(pngs)} PNG · {len(db["sounds"])} sound slots')
+    return graph
+if __name__=='__main__':validate(sys.argv[1] if len(sys.argv)>1 else 'data')

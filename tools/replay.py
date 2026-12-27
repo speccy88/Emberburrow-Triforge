@@ -1,0 +1,77 @@
+"""Capture an input tape from a playtest log and feed it back to the uninstrumented mod."""
+from pathlib import Path
+import hashlib,json,re,argparse
+from runtime import WORK,ROOT,native
+
+def tape(label):
+    log=(WORK/'runs'/label/'profile/Mods/mods.log').read_text()
+    records=re.findall(r'Pad (\d+)-(\d+):(\d+)',log)
+    actions=[tuple(map(int,r)) for r in records]
+    win=re.search(r'WIN (\d+) · S9=True · lanterns=4 · tasks=(\d+) · pages=(\d+)',log)
+    if not win:raise ValueError('The controller has not finished')
+    end,tasks,pages=map(int,win.groups())
+    assert all(0<=a<=b<end and 0<c<4096 for a,b,c in actions)
+    assert all(left[1]<right[0] for left,right in zip(actions,actions[1:]))
+    return dict(seed=4105,end=end,tasks=tasks,pages=pages,hold=actions)
+
+def play(label,data,record,*,fast=True,audio=False,lang='fr',offset=0,shots=(),until=None,timeout=140,wav=False):
+    t=record
+    end=t['end']+offset
+    f=(end+160)//30*30
+    seq=[(a+offset,b+offset,c) for a,b,c in t['hold']]
+    seq.extend([(end+50,end+51,256),(f+15,f+44,128)])
+    hold=';'.join(f'{a}-{b}:{c}' for a,b,c in seq if until is None or a<=until)
+    keys=f'{f}-{f+2}:LeftShift,F1;{f+90}-{f+94}:F1;{f+180}-{f+183}:LeftShift,F2'
+    frames={*shots, end+20,end+65,f,f+5,f+60,f+90,f+120,f+180,f+200}
+    if until:frames={a for a in frames if a<=until}|{until}
+    return native(label,data=data,fast=fast,use_mod=True,keys=keys,hold=hold,frames=frames,audio=audio,language=lang,timeout=timeout,wav=wav)
+
+def inspect(path,record):
+    log=(path/'profile/Mods/mods.log').read_text()
+    assert not re.search(r'Exception|\[error\]|not read|invalid|not found',log,re.I)
+    states=[]
+    for slot in [0,1]:
+        obj=json.loads((path/f'profile/saves/save{slot}.sav.mods').read_text())
+        data=obj['FileData']
+        s,h=data['MapEvents'],data['Triforge']
+        assert h['World']=='data.m1',h['World']
+        assert set(h['Worlds.Visited'])=={f'data.m{i}' for i in range(1,18)}
+        assert all(s.get('S'+str(i)) for i in range(1,10))
+        assert s['V1']==4 and s['V4']==16 and s['V18']==0
+        assert {f'Project.Own{i}' for i in range(1,11)}==set(h['ModItems.Owned'])
+        assert s.get('V17',0)==record['pages']
+        tasks=sum(bool(s.get(f'S{i}')) for i in [10,11,12,13,102,104,105,106,107,109,110,115])
+        assert tasks==record['tasks']
+        assert all(s.get(f'S{n+20}') and s.get(f'S{n+160}') for n in (2,3,4,6,8,10,12,13,15,16))
+        assert all(s.get(f'S{n+40}') for n in (2,5,7,9,11,13,15,16))
+        if record['tasks']==12:
+            assert all(s.get(f'S{n+i}') for n in range(1,17) for i in (60,120,140,180))
+        states.append([s,h])
+    assert states[0]==states[1]
+    stdout=(path/'stdout.txt').read_text()
+    assert '*** Loading slot 0' in stdout
+    trace={int(n):(m,int(x),int(y)) for n,m,_,_,x,y in (r.split() for r in (path/'trace.txt').read_text().splitlines())}
+    f=(record['end']+160)//30*30
+    assert trace[f][0]=='09' and trace[f+60][1]>trace[f][1]+20 and trace[f+120]==trace[f],(trace[f],trace[f+60],trace[f+120])
+    summary=dict(tasks=tasks,pages=s.get('V17',0),hero=h['World'],visited=len(set(h['Worlds.Visited'])),lanterns=s['V1'],rank=s['V10'],kills=s['V8'],knight=s['V19'],sword=s['V9'],itemCount=len(h['ModItems.Owned']),equipped=h['ModItems.Equipped'],steps=[trace[f],trace[f+60],trace[f+120]],trace=hashlib.sha256((path/'trace.txt').read_bytes()).hexdigest())
+    (path/'verified.json').write_text(json.dumps(summary,indent=2)+'\n')
+    print('Verified',summary)
+    return summary
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('label')
+    parser.add_argument('--recording',default='tests/campaign.json')
+    parser.add_argument('--capture')
+    parser.add_argument('--audio',action='store_true')
+    parser.add_argument('--wav',action='store_true')
+    parser.add_argument('--normal',action='store_true')
+    parser.add_argument('--data',type=Path,default=ROOT/'data')
+    parser.add_argument('--offset',type=int,default=0)
+    parser.add_argument('--until',type=int)
+    parser.add_argument('--lang',default='fr')
+    parser.add_argument('--shots',type=lambda x:list(map(int,x.split(','))),default=[])
+    args=parser.parse_args()
+    r=tape(args.capture) if args.capture else json.loads(Path(args.recording).read_text())
+    run=play(args.label,args.data,r,fast=not args.normal,audio=args.audio,wav=args.wav,offset=args.offset,shots=args.shots,until=args.until,timeout=140 if not args.normal else 620,lang=args.lang)
+    if not args.until: inspect(run,r)

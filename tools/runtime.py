@@ -71,7 +71,7 @@ def invoke(args,folder,timeout):
 
 
 def native(label, *, data=ROOT/'data', project=None, boot='start', frames=(1000,), keys='', hold='', fast=False,
-           timeout=90, slot=-1, previous=None, use_mod=False, audio=False, language='fr', extra=(), interval=30, settings=None):
+           timeout=90, slot=-1, previous=None, use_mod=False, audio=False, language='fr', extra=(), interval=30, settings=None, playtest=False, wav=False):
     if not re.fullmatch('[a-zA-Z0-9_-]+',label):raise ValueError(label)
     if not (RUNTIME/'Triforge').exists():shutil.copytree(APP,RUNTIME)
     (WORK/'tmp').mkdir(exist_ok=True,parents=True)
@@ -88,7 +88,9 @@ def native(label, *, data=ROOT/'data', project=None, boot='start', frames=(1000,
         src=(WORK/'runs'/previous/'profile/saves').resolve()
         assert src.is_relative_to(WORK/'runs')
         shutil.copytree(src,profile/'saves')
-    if use_mod:
+    if playtest:
+        shutil.copytree(WORK/'testing/Mods',profile/'Mods')
+    elif use_mod:
         shutil.copytree(ROOT/'dist/Mods',profile/'Mods')
     config=json.loads((ROOT/'tools/fast.json').read_text())
     config['controls']['inBackground']=True
@@ -105,6 +107,7 @@ def native(label, *, data=ROOT/'data', project=None, boot='start', frames=(1000,
     if boot:args += [f'--TF_TESTHERE={boot}',f'--TF_TESTSPRITES={interval}','--TF_TESTNAME=Valbois']
     if fast:args+=['--TF_FAST=1']
     if not audio:args+=['--TF_NOAUDIO=1']
+    if wav:args+=[f'--TF_AUDIOWAV={folder}/mix.wav']
     if hold:args+=['--TF_HOLD='+hold]
     invoke(args+list(extra),folder,timeout)
     assert len(capture(folder))==len(frames)
@@ -131,6 +134,8 @@ if __name__=='__main__':
     p.add_argument('--timeout',type=int,default=90)
     p.add_argument('--fast',action='store_true')
     p.add_argument('--use-mod',action='store_true')
+    p.add_argument('--playtest',action='store_true')
     p.add_argument('--audio',action='store_true')
+    p.add_argument('--wav',action='store_true')
     p.add_argument('--language',default='fr')
     native(**vars(p.parse_args()))

@@ -1,0 +1,103 @@
+namespace Emberburrow;
+
+public sealed partial class Valbois
+{
+    private string Objective()
+    {
+        if (!S(1)) return T("Parle à Léon sur la place","Speak to Léon in the square");
+        for (int i=1;i<=4;i++)
+            if (S(2*i) && !S(2*i+1)) return T("Rapporte la flamme à Léon","Bring the flame to Léon");
+        if (S(9)) return T("Les quatre lanternes brillent","All four lanterns are burning");
+        if (floor==0) return T("Traverse le pont au nord","Cross the north bridge");
+        if (area.Brake!=0 && !S(40+floor))
+            return area.Brake==1 ? T("Tire le frein à l’ouest","Release the west brake") : T("Tire le frein à l’est","Release the east brake");
+        if (area.Boss>=0 && !S(20+floor)) return T("Affronte le gardien au nord","Face the keeper to the north");
+        if (floor%4==0 && !S(floor/2)) return T("Prends la lanterne au nord","Take the lantern to the north");
+        if (FeetY > 316 && area.Bend!=0) return area.Bend<0 ? T("Contourne l’eau par l’ouest","Go around to the west") : T("Passe par le tunnel est","Take the east tunnel");
+        return T("Rejoins la porte au nord","Reach the north gate");
+    }
+    private void Hud(UiPainter p)
+    {
+        if (area==null || !Game.World.IsPlaying) return;
+        var g=new Paint(p, root);
+        if (panel != Panel.None) { Menu(g); return; }
+        Status(g);
+        if (V(2)>0) { Conversation(g,book.Lines[V(2)]); return; }
+        if (EnemyHud(g)) return;
+        var choice=FacingObject();
+        if (choice!=null)
+        {
+            string s=choice.Kind=="npc" ? T("Parler à ","Talk to ")+L(choice) : L(choice);
+            Prompt(g,s,"X");
+        }
+        else if (toastTime>0) Prompt(g,toast,"");
+        else if (floor==0 && !S(1)) Prompt(g,T("Flèches pour marcher   ·   X pour parler","Arrows to move   ·   X to talk"),"");
+        else if (floor==1 && frame-arrival<330) Prompt(g,T("Z   Épée       A   Objet       Entrée   Sac       M   Carte","Z   Sword       A   Item       Enter   Bag       M   Map"),"");
+    }
+    private void Prompt(Paint g,string s,string key)
+    {
+        float width=Math.Min(g.W-80,g.WidthOf(s)+44+(key.Length>0?36:0)),x=(g.W-width)/2,y=g.H-68;
+        g.Box(x,y,width,45);
+        if (key.Length>0) g.Key(key,x+13,y+10);
+        g.Label(s,g.W/2+(key.Length>0?14:0),y+10,Cream,max:width-30,center:true);
+    }
+    private void Status(Paint g)
+    {
+        var h=Game.Link;
+        var loc=g.P.GamePoint(48,32)/g.S;
+        float edge=Math.Max(276,loc.X-44);
+        g.Box(20,20,edge-14,89);
+        g.Tile(30,30,69,true);
+        g.Pic("system/portrait",32,32,65,65);
+        int n=h.MaxHealth/8;
+        float gap=Math.Min(26,(edge-113)/Math.Max(1,n));
+        for (int i=0;i<n;i++) g.Heart(111+gap*i,30+Math.Max(0,(24-gap)/2),h.Health-8*i,gap-2);
+        g.Gauge(110,58,edge-121,11,h.Magic/128f,Aqua);
+        g.Pic("items/hud3",110,72,24,24);
+        g.Hint(h.Rupees.ToString(),139,74,Gold,56);
+        g.Pic("items/hud6",196,72,24,24);
+        g.Hint(V(5).ToString(),224,74,Cream,40);
+        g.Hint(T("Niv. ","Lv. ")+Math.Max(1,V(10)),edge-38,74,Mist,56,true);
+        if (Equipped is { } item)
+        {
+            // Custom items also occupy the engine's fixed Y slot. Align the frame with that slot.
+            float x=loc.X, y=loc.Y;
+            g.Box(x-37,y-37,74,74);
+            g.Pic(Icon(item),x-24,y-25,48,48);
+            g.Key("A",x-37,y+19);
+        }
+        float w=312, right=g.W-92, left=right-w;
+        g.Box(left,20,w,95);
+        g.Head((floor==0?"":$"{floor:00}   ")+L(area),left+17,27,Cream,w-36,.99f);
+        g.Hint(Objective(),left+17,57,Tints[area.Zone],w-32);
+        for (int j=0;j<4;j++)
+        {
+            float xx=left+12+j*29;
+            g.Pic("items/lamp"+(j+1)+"-32",xx,78,28,28,S(2*j+2)?1:.34f);
+        }
+        g.Key("J",right-168,79);g.Hint("Journal",right-136,81,Cream,60);
+        g.Key("L",right-61,79);g.Hint(T("FR","EN"),right-31,81,Aqua,23);
+    }
+    private static string Icon(Item item) => item.Id switch {
+        <=4 => "items/lamp"+item.Id+"-80", 5=>"world/return",6=>"items/hud8",7=>"items/hud9",8=>"items/hud4",9=>"items/hud5",_=>"items/hud7"
+    };
+    private void Conversation(Paint g,Line msg)
+    {
+        float w=Math.Min(g.W-80,874),h=174,x=(g.W-w)/2,y=g.H-h-32;
+        int who=msg.Speaker;
+        string label=who>=0 ? book.People[who].Name : who==-2 ? T("Carnet de Lio","Lio’s notebook") : who<=-4 ? L(book.Items[-who-4]) : L(area);
+        string pic=who>=0 ? "portraits/"+who : who==-2 ? "items/hud7" : who<=-4 ? "items/lamp"+(-who-3)+"-80" : "system/portrait";
+        g.Box(x,y,w,h,true);
+        g.Tile(x+18,y+18,138,false);
+        g.Pic(pic,x+22,y+22,130,130);
+        g.Head(label,x+180,y+13,Gold,325,1.04f);
+        if (who>=0) g.Hint(L(book.People[who]),x+w-30-g.WidthOf(L(book.People[who]),UiTextSize.Small),y+20,Mist);
+        g.Body(L(msg),x+180,y+52,w-202,Cream,1.02f);
+        if (msg.Choice)
+        {
+            g.Key("X",x+w-274,y+h-39);g.Hint(T("Accepter","Accept"),x+w-239,y+h-37,Aqua);
+            g.Key("Z",x+w-136,y+h-39);g.Hint(T("Refuser","Decline"),x+w-101,y+h-37,Cream);
+        }
+        else { g.Key("X",x+w-157,y+h-39);g.Hint(T("Continuer","Continue"),x+w-121,y+h-37,Cream); }
+    }
+}
