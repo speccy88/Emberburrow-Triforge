@@ -97,7 +97,7 @@ public sealed partial class Valbois
         var hero = Game.Link;
         int dir = (int)hero.Facing, x=FeetX, y=FeetY+2-hero.Z;
         int row = dir==0 ? 2 : dir==1 ? 0 : 1;
-        bool swing=hero.IsSwingingSword, charge=hero.SwordFrames >= 9 && hero.SwordFrames < 128;
+        bool swing=hero.IsSwingingSword, charge=HeldBlade;
         int stance = swing || charge ? 3 : hero.IsWalking ? Walk[(frame/6)%4] : 0;
         Game.Graphics.DrawShadow(x, FeetY-2);
         // In 1.0.6 the vanilla drawing pass advances this invulnerability timer.
@@ -113,11 +113,9 @@ public sealed partial class Valbois
         }
         if (swing || charge)
         {
-            bool spin=hero.State is LinkState.SpinAttacking or LinkState.SpinAttackMotion;
-            int phase=spin ? (frame*2)%24 : charge ? 0 : Slash[Math.Clamp(hero.SwordFrames,0,8)];
-            int angle=(SwordAngle[dir]+phase+24)%24;
+            int angle=(SwordAngle[dir]+BladePhase+24)%24;
             int sx=x+DirX[dir]*10+(dir==1?6:0), sy=y-12+DirY[dir]*6;
-            Game.Graphics.DrawWorldInFront(Image("characters/blade"+Blade,64,64),angle,sx-32,sy-32,flash:charge && frame%12<3);
+            Game.Graphics.DrawWorldInFront(Image("characters/blade"+Blade,64,64),angle,sx-32,sy-32,flash:Charged && frame%12<3);
         }
     }
 }

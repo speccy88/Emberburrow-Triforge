@@ -173,7 +173,7 @@ public sealed partial class Valbois
                 if(V(200)==o.Flag) g.Edge(mx+(o.X-.72f)*tile,my+(o.Y-.72f)*tile,tile*2.44f,tile*2.44f,Aqua,2);
             }
             if(Works && o.Kind is "wheel" or "waterkey" or "focus" or "lens" or "raygate" or "clock" or "signal" or "reset")
-                mark(o.X+.5f,o.Y+.5f,S(o.Flag)?Aqua:Coral,.72f);
+                mark(o.X+.5f,o.Y+.5f,(o.Kind=="signal"?SignalLit(o.Index):o.Kind=="wheel"?S(731)||V(214)==o.Index:S(o.Flag))?Aqua:Coral,.72f);
             if(o.Kind=="stop")g.Hint(o.Index.ToString(),mx+tile*(o.X+.5f),my+tile*(o.Y+.5f)-12,S(o.Flag)?Aqua:Mist,tile*2,true);
             if(o.Kind is "road" or "abbey" or "workshop" or "line")mark(o.X+.5f,o.Y+.5f,Gold,.6f);
             if(o.Kind is "offering" or "gift" && !S(o.Flag))mark(o.X+.5f,o.Y+.5f,Aqua,.82f);
@@ -185,6 +185,11 @@ public sealed partial class Valbois
             else if(o.Kind=="npc") mark(o.X+.5f,o.Y+.5f,o.Index==12&&!S(8)?Violet:Aqua,.65f);
             else if(o.Kind=="brake" && !S(o.Flag)) mark(o.X+.5f,o.Y+.5f,Coral,.64f);
             else if(o.Kind is "ore" or "relic" or "chest" && !S(o.Flag)) mark(o.X+.5f,o.Y+.5f,Violet,.55f);
+        }
+        if (floor==25)
+        {
+            g.Edge(mx+25.1f*tile,my+11.1f*tile,tile*2.8f,tile*2.8f,S(730)?Aqua:Gold,2);
+            g.Pic("world/"+(Dusky(survey.Index)?"ghostwagon":"wagon"),mx+(CartX-1.1f)*tile,my+(CartY-1.3f)*tile,tile*3.2f,tile*3.2f);
         }
         var mapEcho=survey.Index<17 ? book.Echoes.FirstOrDefault(e=>e.Depth==floor):null;
         if(mapEcho!=null) g.Pic("items/echo"+mapEcho.Index,mx+(mapEcho.X-.65f)*tile,my+(mapEcho.Y-.65f)*tile,tile*2.3f,tile*2.3f);
@@ -201,7 +206,7 @@ public sealed partial class Valbois
         float info=x+w*.58f, ww=w*.405f;
         g.Head(T(survey.ZoneFr,survey.ZoneEn),info,y+2,Gold,ww);
         g.Body(lookingAcross ? (CanCross(FeetX>>4,FeetY>>4) ? T("Miroir dégagé à cet endroit.","Clear landing here.") : T("Passage bloqué ici.","Crossing blocked here.")):Objective(),info,y+46,ww,Cream);
-        string[] legend=[T("Toi","You"),T("Voisins","Neighbors"),T("Sorties et panneaux","Exits and roads"),T("Retour","Return"),T("Butin, stèles et reliques","Loot, graves and relics"),T("Mécanisme ou gardien","Device or keeper")];
+        string[] legend=[T("Toi","You"),floor==25?T("Wagon en place","Parked cart"):T("Voisins","Neighbors"),floor==25?T("Quai de livraison","Delivery dock"):T("Sorties et panneaux","Exits and roads"),T("Retour","Return"),T("Butin, stèles et reliques","Loot, graves and relics"),T("Mécanisme ou gardien","Device or keeper")];
         Color[] colors=[Color.White,Aqua,Gold,Mist,Violet,Coral];
         for (int i=0;i<legend.Length;i++)
         {

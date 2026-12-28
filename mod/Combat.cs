@@ -148,7 +148,7 @@ public sealed partial class Valbois
         // IsHidden skips the engine's sword-picture offsets. Sweep from the native attack
         // state instead so every contact corresponds to the visible kitten's blade.
         var h=Game.Link;
-        bool spin=h.State is LinkState.SpinAttacking or LinkState.SpinAttackMotion;
+        bool spin=Spinning;
         int look=(int)h.Facing, front=-dx*DirX[look]-dy*DirY[look], side=Math.Abs(dx*DirY[look]-dy*DirX[look]);
         bool blade = spin ? distance<=f.Reach+(S(690)?23:10) : front>=-3 && front<=f.Reach+8 && side<=f.Reach;
         if (h.IsSwingingSword && blade && sight && f.Hurt==0 && (spin || h.SwordFrames is >=2 and <=7))
@@ -386,9 +386,11 @@ public sealed partial class Valbois
                 case 1:
                     Game.Link.Heal(m.Power>=16?16:8);
                     if(S(692)) {
-                        Game.Link.Magic+=Math.Min(24,128-Game.Link.Magic);
+                        int restored=Math.Clamp(128-Game.Link.Magic,0,24);
+                        Game.Link.Magic+=restored;
+                        if(restored>0)FloatText(s,"+"+restored,Aqua);
                         Play("lueur",.24f);
-                        Log($"Rose · mana {Game.Link.Magic} · frame {frame}");
+                        Log($"Rose · mana {Game.Link.Magic} · +{restored} · frame {frame}");
                     }
                     break;
                 case 2:Game.Link.Magic+=32;break;

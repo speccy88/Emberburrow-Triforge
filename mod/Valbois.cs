@@ -68,7 +68,7 @@ public sealed partial class Valbois : Mod
         ctx.AddControl("mirror","Miroir / Mirror","Valbois ↔ Valcendre",ControlInput.OfKey(Keys.D),null)
             .Pressed.Subscribe(RequestMirror);
         Game.Events.Input.Read.Subscribe(ButtonsRead);
-        Game.Events.Game.StateLoaded.Subscribe(f => { floor = -1; area=null; panel = Panel.None; reloaded = true; requestMirror=false; lookingAcross=false; });
+        Game.Events.Game.StateLoaded.Subscribe(_ => RestoreSession());
         Game.Events.Frame.Ended.Subscribe(f => Tick((int)f.Frame));
         Game.Ui.Hud.AddUnder(Lighting);
         Game.Ui.Hud.AddFixed(Hud);
@@ -104,6 +104,22 @@ public sealed partial class Valbois : Mod
         Welcome();
         bound = true;
         Log($"Bound {events.Count} events and {converted} text panels.");
+    }
+    private void RestoreSession()
+    {
+        // Quick load replaces the file's variables, but a pending waitkey on
+        // the same map can survive. Reuse this exact book to stop the old
+        // commands and re-evaluate pages against the restored file.
+        if (bound && Game.Scripts.IsRunning) Game.Scripts.Use(Game.Scripts.Book);
+        floor=-1;
+        area=null;
+        panel=Panel.None;
+        reloaded=true;
+        requestMirror=false;
+        lookingAcross=false;
+        lastLine=0;
+        prior=Buttons.None;
+        mirrorToast=0;
     }
     private bool reloaded;
     private void Tick(int now)

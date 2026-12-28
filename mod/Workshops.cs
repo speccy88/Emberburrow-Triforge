@@ -66,7 +66,7 @@ public sealed partial class Valbois
         cartFromX=CartX;cartFromY=CartY;cartAt=frame;
         Set(211,nx);Set(212,ny);
         toastTime=0;
-        Play("lever",.33f);
+        Play("essieu",.37f);
         Log($"Cart {Site} · {CartX},{CartY} · frame {frame}");
         if(nx==4 && ny==4)
         {
@@ -103,11 +103,15 @@ public sealed partial class Valbois
         if(floor==26 && previousMask!=WorksMask)
         {
             if(S(731)) {Play("cristal",.43f);Alert(T("Les deux clés ont ouvert la citerne.","The keys have opened the cistern."));}
-            else if(V(214)>0) {Play("lever",.38f);Alert(T("Le pont a changé de rive.","The bridge has crossed worlds."));}
+            else if(V(214)>0) {Play("ecluse",.45f);Alert(T("Le pont a changé de rive.","The bridge has crossed worlds."));}
             previousMask=WorksMask;
             Log($"Weir {Site} · {WorksMask} · keys {S(735)} {S(736)} · frame {frame}");
         }
-        if(floor==27 && beamCode!=LensCode) TraceBeam();
+        if(floor==27 && beamCode!=LensCode)
+        {
+            Play("prisme",.28f);
+            TraceBeam();
+        }
         if(!Running)return;
         int ticks=V(216);
         if(V(217)>=3)
@@ -120,7 +124,7 @@ public sealed partial class Valbois
             }else Alert(T("Le train repart ! Gagne la gare au nord.","The train is running! Enter the station to the north."),238);
             SetFlag(733);
             Set(216,0);
-            Play("glas",.49f);
+            Play("vapeur",.26f);
             Log($"Express {elapsed} · best {V(218)} · frame {frame}");
         }
         else

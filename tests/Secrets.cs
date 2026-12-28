@@ -46,7 +46,7 @@ public sealed partial class Valbois
         }
         var close=foes.Where(s=>s.IsAlive && s.Data<Fighter>().Hp>0)
             .OrderBy(s=>Range(s.X-Game.Link.X,s.Y-Game.Link.Y)).FirstOrDefault();
-        if (close!=null && Range(close.X-Game.Link.X,close.Y-Game.Link.Y)<35) return Duel(close);
+        if (close!=null && Range(close.X-Game.Link.X,close.Y-Game.Link.Y)<26 && Sight(FeetX,FeetY,close.X+8,close.Y+14)) return Duel(close);
         if(Shadow && book.Echoes.FirstOrDefault(e=>e.Depth==floor) is {} puzzle && EchoCount(puzzle)<3)
             return Navigate(puzzle.X,puzzle.Y,false,false);
         if(echo!=null && EchoCount(echo)<3)

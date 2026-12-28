@@ -33,6 +33,31 @@ public sealed partial class Valbois
         goalId=id;goalLabel=name;pressedAt=padFrame;
         Log($"Goal {padFrame} · {floor} · {id} {name} · {FeetX},{FeetY} · HP {Game.Link.Health} · V1={V(1)} · V4={V(4)} · ore {V(5)} · gold {Game.Link.Rupees}");
     }
+    private bool panelsChecked;
+    partial void CheckPanels(Paint g)
+    {
+        if(plan!="layout" || panelsChecked)return;
+        panelsChecked=true;
+        float width=Math.Min(g.W-80,874)-202;
+        int bad=0;
+        foreach(bool en in new[]{false,true})
+        {
+            float tallest=0;
+            int peak=0, grew=0, number=0;
+            foreach(var line in book.Lines.Skip(1))
+            {
+                var lines=g.Lines(en?line.En:line.Fr,width,DialogueZoom);
+                float h=DialogueHeight(g,lines);
+                if(h>174)grew++;
+                int rows=lines.Count;
+                if(rows==0 || rows*g.Leading(DialogueZoom)>h-91 || h+32>=g.H ||
+                   lines.Any(item=>g.WidthOf(item,zoom:DialogueZoom)>width+1))bad++;
+                number++;
+                if(h>tallest){tallest=h;peak=number;}
+            }
+            Log($"Text {(en?"EN":"FR")} · {number} messages · max {tallest} at {peak} · resized {grew} · clipped {bad}");
+        }
+    }
     private Buttons Decide()
     {
         if (stopped>0) return Buttons.None;

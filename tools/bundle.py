@@ -81,7 +81,7 @@ def bundle(label,data,photo):
     shots.mkdir(parents=True)
     for source,destination in [('logo','banner'),('portrait','icon')]:
         shutil.copy2(data/PROJECT/f'system/{source}.png',art/f'{destination}.png')
-    for n,name in ((815,'Valbois'),(12212,'Aqueducs'),(19409,'Geodes'),(28136,'Creuset')):
+    for n,name in ((815,'Valbois'),(1049,'Valcendre'),(50424,'Prismes'),(51811,'Refuge')):
         shutil.copyfile(photo/f'rgb/shot_{n}.png',shots/f'{name}.png')
     (art/'package.json').write_text(json.dumps(dict(
         license='Projet local Emberburrow · voir les crédits des ressources',

@@ -219,7 +219,7 @@ class Art:
         for name,choices in cues['cues'].items():
             for i,(start,length) in enumerate(choices):
                 wav(name+('' if i==0 else str(i)),bank[start:start+length])
-        originals={k:decode(HERE/f'assets/sound/{k}.wav') for k in ['cristal','miaou','lueur','miroir','cendres','glas']}
+        originals={k:decode(HERE/f'assets/sound/{k}.wav') for k in ['cristal','miaou','lueur','miroir','cendres','glas','essieu','vapeur','ecluse','prisme']}
         for name,w in originals.items():wav(name,w)
         # A flint clicks first, followed by a soft chime.
         click=originals['lueur']

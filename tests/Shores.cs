@@ -12,7 +12,7 @@ public sealed partial class Valbois
     private int nextHome=-1;
     private Buttons FindRefuges()
     {
-        int index=Array.FindIndex(book.Trials,21,trial=>!S(Seal(trial.Index)));
+        int index=Array.FindIndex(book.Trials,21,4,trial=>!S(Seal(trial.Index)));
         if(Refuge)
         {
             int i=floor-21;
@@ -126,6 +126,9 @@ public sealed partial class Valbois
         }
         if(dir<0)return Buttons.None;
         if(dir==4)return Tap(Buttons.Select,15);
+        // On the revisit, carry momentum through the open bend on the ice.
+        // Trying to correct every pixel here reverses the stick at the tile boundary.
+        if (plan=="echo" && floor==9 && !Shadow && cy==10 && cx is 20 or 21 && dir==0) return Buttons.Up;
         int offX=FeetX%16-8,offY=FeetY%16-8;
         if(dir<=1 && Math.Abs(offX)>1)return offX>0?Buttons.Left:Buttons.Right;
         if(dir>=2 && Math.Abs(offY)>1)return offY>0?Buttons.Up:Buttons.Down;

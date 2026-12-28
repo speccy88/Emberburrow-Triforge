@@ -115,5 +115,5 @@ if __name__=='__main__':
     parser.add_argument('--shots',type=lambda x:list(map(int,x.split(','))),default=[])
     args=parser.parse_args()
     r=tape(args.capture) if args.capture else json.loads(Path(args.recording).read_text())
-    run=play(args.label,args.data,r,title=args.title,fast=not args.normal,audio=args.audio,wav=args.wav,offset=args.offset,shots=args.shots,until=args.until,timeout=140 if not args.normal else 620,lang=args.lang)
+    run=play(args.label,args.data,r,title=args.title,fast=not args.normal,audio=args.audio,wav=args.wav,offset=args.offset,shots=args.shots,until=args.until,timeout=max(210,r['end']//(26 if args.normal else 285)+100),lang=args.lang)
     if not args.until: inspect(run,r)

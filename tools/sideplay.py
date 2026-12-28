@@ -24,6 +24,9 @@ def exercise(label,previous,scenario,data,shots=(),pack=None):
     run=native(label,data=data,boot='',use_mod=True,previous=previous,slot=0,fast=True,
         hold=hold,keys=keys,frames={*shots,end,end+6,end+60,end+90,end+120,end+180,end+210},
         settings={'display':{'showFps':'off'}},**args)
+    return verify(run,orig,scenario)
+
+def verify(run,orig,scenario):
     a,b=[json.loads((run/f'profile/saves/save{n}.sav.mods').read_text())['FileData'] for n in (0,1)]
     assert a['MapEvents']==b['MapEvents'] and a['Triforge']==b['Triforge']
     state=b['MapEvents']
@@ -40,8 +43,15 @@ def exercise(label,previous,scenario,data,shots=(),pack=None):
         assert state['V13']==orig['V13']-3 and state['V18']==0
         assert log.count('Found echo')==4 and log.count('stone 2 · 0/3')>=1
         for spell in (6,7,10): assert log.count(f'Cast {spell} ·')==3
+    elif scenario=='refuges':
+        assert all(not orig.get(f'S{n}') and state[f'S{n}'] for n in range(690,694))
+        assert all(state[f'S{n}'] for n in [*range(680,688),700,701,704,705,708,709,710,712,713,714,715])
+        assert not state.get('S733') and state['V18']==0
+        assert log.count('Together ')==11
     else: raise ValueError(scenario)
-    report=dict(scenario=scenario,switched=state['S9'],goldChange=state['V12']-orig['V12'],potions=[state['V6'],state['V7']],arrows=state['V13'],echoes=[state.get('V'+str(n),0) for n in range(23,27)],goldInVault=state['V12'],items=[state.get(f'V{n}',0) for n in range(32,80)],verified_reload=True)
+    report=dict(scenario=scenario,switched=state['S9'],vaultChange=state.get('V12',0)-orig.get('V12',0),potions=[state['V6'],state['V7']],arrows=state['V13'],echoes=[state.get('V'+str(n),0) for n in range(23,27)],goldInVault=state.get('V12',0),items=[state.get(f'V{n}',0) for n in range(32,80)],verified_reload=True)
+    if scenario=='refuges':
+        report.update(refuges=4,bridges=8,pairs=11,crossings=state['V29']-orig['V29'])
     (run/'verified.json').write_text(json.dumps(report,indent=2)+'\n')
     print('Verified',report)
     return run

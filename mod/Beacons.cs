@@ -91,12 +91,27 @@ public sealed partial class Valbois
             foreach(var o in area.Objects.Where(o=>o.Kind=="lens"))
             {
                 var pt=Game.World.PointOn(p,o.X*16+8,o.Y*16+3);
-                var d=new Vector2(1,SlashLens(o)?-1:1)*8*s;
-                p.Circle(pt,s*12,Dark*.89f);
-                p.Line(pt-d,pt+d,4.5f*s,Violet);
-                p.Line(pt-d,pt+d,2.1f*s,Cream);
-                p.Circle(pt+d,2.5f*s,Gold);
-                p.Circle(pt-d,2.5f*s,Gold);
+                var d=new Vector2(1,SlashLens(o)?-1:1)*7.55f*s;
+                var normal=new Vector2(-d.Y,d.X);
+                var glass=Shadow?Violet:Aqua;
+                bool lit=rays.Any(r=>r.dark==Shadow && r.tx==o.X && r.ty==o.Y);
+                p.Circle(pt+new Vector2(0,1.5f*s),s*12.9f,Dark*.77f);
+                p.Circle(pt,s*12.2f,Bronze);
+                p.Circle(pt-new Vector2(0,.61f*s),s*11.25f,lit?Gold:Trim);
+                p.Circle(pt,s*10.2f,Ink);
+                p.Circle(pt,s*9.1f,glass*(lit?.44f:.25f));
+                p.Line(pt-d,pt+d,5.67f*s,Dark);
+                p.Line(pt-d,pt+d,4.12f*s,glass);
+                p.Line(pt-d+normal*.088f,pt+d+normal*.088f,1.51f*s,Cream);
+                for(int k=-1;k<=1;k+=2)
+                {
+                    p.Circle(pt+normal*k*.87f,1.15f*s,Bronze);
+                    p.Circle(pt+normal*k*.87f,.67f*s,Gold);
+                    p.Circle(pt+d*k,2.61f*s,Dark);
+                    p.Circle(pt+d*k,1.98f*s,Gold);
+                    p.Circle(pt+d*k-new Vector2(0,.58f*s),1.02f*s,Cream);
+                }
+                if(lit)p.Glow(pt,19*s,19*s,glass*(glint*.43f));
             }
         }
         foreach(var o in area.Objects)

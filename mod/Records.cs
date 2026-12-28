@@ -22,7 +22,9 @@ public sealed partial class Valbois
             g.P.Circle(g.V(x+split-27,yy+17),5*g.S,S(Seal(i))?Aqua:Bronze);
         }
         g.Fill(x+split,y,1,412,Bronze);
-        g.Fill(x+split-6,y+38+top*34,3,168,Trim);
+        // Scale position and height to the same eleven-row viewport.
+        float page=374f/book.Trials.Length;
+        g.Fill(x+split-6,y+37+top*page,3,11*page,Trim);
         bool met=cursor==0 || cursor>=17 || cursor<=V(4)||S(320+cursor) ||cursor==floor;
         var rite=book.Trials[cursor];
         g.Tile(pane,y,75,true);
@@ -42,7 +44,7 @@ public sealed partial class Valbois
                 25=>T("Le gong au sud-est ramène le wagon au départ. Place-toi derrière le wagon pour le pousser d’un arrêt.","The gong to the southeast resets the cart. Stand behind it to push it one stop."),
                 26=>T("La roue bleue ouvre le pont ouest dans les cendres. La roue d’or ouvre le pont est au soleil.","Blue opens the west bridge in ashes. Gold opens the east bridge in daylight."),
                 27=>T("Le dernier éclat de la luciole brille à droite de la grande salle du jour.","The firefly’s final glimmer shines to the right of the great sunlit hall."),
-                28=>T("Tu as une minute. Moins de trente secondes rapporte un point de talent.","You have one minute. Finish within thirty seconds to earn a skill point."),
+                28=>T("Tu as une minute. Trente secondes ou moins rapportent un point de talent.","You have one minute. Finish within thirty seconds to earn a skill point."),
                 _=>T("Le feu à droite de la mine donne accès à la gare. La pendule du quai te ramène sur la ligne pour améliorer ton temps.","The signal beside the mine leads to the station. Use the platform clock to try for a faster time.")
             };
             g.Body(advice,pane,y+292,wd,Cream,.95f);

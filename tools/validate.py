@@ -252,7 +252,7 @@ def validate(path):
         assert (event['X'],event['Y'])==(r['x'],r['y'])
         assert all(book['Switches'][k-1] for k in (r['flag'],r['requires']) if k)
         present('world/'+r['sprite']+'.png')
-    for key in ['miaou','cristal','lueur','lantern','miroir','glas','cendres','stream','birds','wind','tap','hit','parry','lever','blade','gem','spell']:
+    for key in ['miaou','cristal','lueur','lantern','miroir','glas','cendres','essieu','vapeur','ecluse','prisme','stream','birds','wind','tap','hit','parry','lever','blade','gem','spell']:
         present('sounds/'+key+'.wav')
     for k in ['mirror','knell','map','bell']:present('items/'+k+'-76.png')
     assert len(meta['foes'])==35 and len(meta['people'])==20

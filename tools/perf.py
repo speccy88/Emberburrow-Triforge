@@ -9,17 +9,18 @@ import json, argparse, os, re
 BOOT="150-154:8;300-303:8;450-454:8;600-604:8"
 BALANCED={name:True for name in ["water","waterSurface","waterFoam","reflections","lights","cloudShadows","atmosphere","softShadows"]}
 
-def benchmark(label, data, record, mode='fast', end=4770, audio=False):
-    config={'display':dict(renderLines=720,showFps="screen",aspectRatio="16:9",fpsLimit=60,vSync=True)}
+def benchmark(label, data, record, mode='fast', end=4770, audio=False, resolution='auto',lines=720,vsync=True,shots=True,fill=False,smooth=True):
+    config={'display':dict(resolution=resolution,fillScreen=fill,motionSmoothing=smooth,renderLines=lines,showFps="screen",aspectRatio="16:9",fpsLimit=60,vSync=vsync)}
     if mode=='balanced': config['effects']=BALANCED
     capture_frames=[120,257,360,551,833,957,1110,*range(1350,end,240),end]
+    if not shots: capture_frames=[833,end]
     sequence=';'.join([BOOT]+[f'{a}-{b}:{c}' for a,b,c in record['hold'] if a<=end])
     os.environ['VALBOIS_PROFILE_RENDER']='on'
     folder=native(label,data=data,boot='',settings=config,frames=capture_frames,hold=sequence,fast=False,use_mod=True,timeout=max(135,int(end/25)),audio=audio,wav=True)
     stats=json.loads((folder/'process.json').read_text())
     # Exclude app startup and title; these are samples of this native process only.
     readings=[(cpu,mem/1024) for t,cpu,mem in stats['samples'] if t>18]
-    report=dict(preset=mode,frames=end,elapsed=round(stats['elapsed'],2),samples=len(readings),
+    report=dict(preset=mode,fill=fill,motionSmoothing=smooth,vsync=vsync,resolution=resolution,renderLines=lines,frames=end,elapsed=round(stats['elapsed'],2),samples=len(readings),
                 cpu_pct=round(median(r[0] for r in readings),1),rss_median_MiB=round(median(r[1] for r in readings),1),
                 rss_peak_MiB=round(max(mem for _,mem in readings),1))
     log=(folder/'profile/Mods/mods.log').read_text()
@@ -32,7 +33,8 @@ def benchmark(label, data, record, mode='fast', end=4770, audio=False):
     report['counters']={}
     for n in capture_frames:
         with Image.open(folder/f'rgb/shot_{n}.png') as im:
-            crop=im.crop((im.width-112,0,im.width,42))
+            report['output']=list(im.size)
+            crop=im.crop((im.width-200,0,im.width,78))
             crop.save(folder/f'fps-{n}.png')
             report['counters'][n]=None
     (folder/'metrics.json').write_text(json.dumps(report,indent=2)+'\n')
@@ -45,8 +47,14 @@ if __name__=='__main__':
     p.add_argument('--mode',choices=['fast','balanced'],default='fast')
     p.add_argument('--end',type=int,default=4770)
     p.add_argument('--data',type=Path,default=ROOT/'data')
+    p.add_argument('--resolution',default='auto',choices=['auto','1280x720','1152x648','960x540'])
+    p.add_argument('--lines',default=720,type=int)
+    p.add_argument('--fill',action='store_true')
+    p.add_argument('--no-smoothing',action='store_true')
+    p.add_argument('--no-vsync',action='store_true')
+    p.add_argument('--sparse',action='store_true')
     p.add_argument('--capture')
     p.add_argument('--audio',action='store_true')
     args=p.parse_args()
     record=tape(args.capture) if args.capture else json.loads((ROOT/'tests/campaign.json').read_text())
-    benchmark(args.label,args.data,record,args.mode,args.end,args.audio)
+    benchmark(args.label,args.data,record,args.mode,args.end,args.audio,args.resolution,args.lines,not args.no_vsync,not args.sparse,args.fill,not args.no_smoothing)

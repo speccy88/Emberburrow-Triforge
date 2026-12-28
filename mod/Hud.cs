@@ -8,7 +8,7 @@ public sealed partial class Valbois
         if (!S(1)) return T("Parle à Léon sur la place","Speak to Léon in the square");
         for (int i=1;i<=4;i++)
             if (S(2*i) && !S(2*i+1)) return T("Rapporte la flamme à Léon","Bring the flame to Léon");
-        if (S(9))return AfterLight();
+        if (floor==0 && S(9))return AfterLight();
         if (MirrorObjective() is { } hint) return hint;
         if (floor==0) return T("Traverse le pont au nord","Cross the north bridge");
         if (area.Brake!=0 && !S(40+floor))
@@ -34,11 +34,13 @@ public sealed partial class Valbois
         drawWatch.Restart();
     }
 
+    partial void CheckPanels(Paint g);
     private void Hud(UiPainter p)
     {
         if (drawWatch!=null && area!=null) DrawSample();
         if (area==null || !Game.World.IsPlaying) return;
         var g=new Paint(p, root);
+        CheckPanels(g);
         if (panel != Panel.None) { Menu(g); return; }
         Status(g);
         if (V(2)>0) { Conversation(g,book.Lines[V(2)]); return; }
@@ -60,6 +62,8 @@ public sealed partial class Valbois
         else if (toastTime>0) Prompt(g,toast,"");
         else if (floor==0 && !S(1)) Prompt(g,T("Flèches   Marcher      X   Parler      H   Aide","Arrows   Move      X   Talk      H   Help"),"");
         else if(floor==0 && Shadow && S(3) && frame-arrival<260 && !S(690)) Prompt(g,T("Les refuges   ·   J puis gauche   ·   Volière au nord-ouest","The refuges   ·   J then left   ·   Aviary to the northwest"),"");
+        else if (floor==0 && S(3) && !S(733) && (!Shadow || S(690)) && FeetY<16*16)
+            Prompt(g,T("Le dernier convoi   ·   X au feu rouge à droite de la mine","Last train   ·   X at the red signal to the right of the mine"),"");
         else if (floor==0 && S(220) && frame-arrival<260)Prompt(g,T("X   Panneaux de route       S   Carte       J   Journal","X   Road signs       S   Map       J   Journal"),"");
         else if (floor==1 && frame-arrival<330) Prompt(g,T("Z   Épée       A   Objet       Entrée   Sac       S   Carte","Z   Sword       A   Item       Enter   Bag       S   Map"),"");
     }
@@ -102,7 +106,9 @@ public sealed partial class Valbois
             g.Key("D",20,147);
             if(Shadow) g.Edge(21,117,51,53,Violet,2);
         }
-        float w=312, right=g.W-(counter?122:20), left=right-w;
+        // The engine places its counter inside the game's picture, which may
+        // have black margins at non-integer window sizes.
+        float w=312, right=counter?Math.Min(g.W-122,g.P.GameView.Right/g.S-116):g.W-20, left=right-w;
         g.Box(left,20,w,95);
         g.Head((floor==0||Wild?"":$"{floor:00}   ")+L(area),left+17,27,Cream,w-36,.99f);
         g.Hint(Objective(),left+17,57,Shadow?Violet:Tints[area.Zone],w-32);
@@ -117,9 +123,14 @@ public sealed partial class Valbois
     private static string Icon(Item item) => item.Id switch {
         <=4 => "items/lamp"+item.Id+"-80", 5=>"items/bell-76",6=>"items/hud8",7=>"items/hud9",8=>"items/hud4",9=>"items/hud5",_=>"items/hud7"
     };
+    private const float DialogueZoom=1.02f;
+    private static float DialogueHeight(Paint g,List<string> lines) =>
+        Math.Max(174,MathF.Ceiling(100+lines.Count*g.Leading(DialogueZoom)));
     private void Conversation(Paint g,Line msg)
     {
-        float w=Math.Min(g.W-80,874),h=174,x=(g.W-w)/2,y=g.H-h-32;
+        float w=Math.Min(g.W-80,874);
+        var lines=g.Lines(L(msg),w-202,DialogueZoom);
+        float h=DialogueHeight(g,lines),x=(g.W-w)/2,y=g.H-h-32;
         int who=msg.Speaker;
         string label=who>=0 ? book.People[who].Name : who==-2 ? T("Carnet de Lio","Lio’s notebook") : who<=-4 ? L(book.Items[-who-4]) : L(area);
         string pic=who>=0 ? "portraits/"+who : who==-2 ? "items/hud7" : who<=-4 ? "items/lamp"+(-who-3)+"-80" : "system/portrait";
@@ -128,7 +139,7 @@ public sealed partial class Valbois
         g.Pic(pic,x+22,y+22,130,130);
         g.Head(label,x+180,y+13,Gold,325,1.04f);
         if (who>=0) g.Hint(L(book.People[who]),x+w-30-g.WidthOf(L(book.People[who]),UiTextSize.Small),y+20,Mist);
-        g.Body(L(msg),x+180,y+52,w-202,Cream,1.02f);
+        g.Body(lines,x+180,y+52,Cream,DialogueZoom);
         if (msg.Choice)
         {
             g.Key("X",x+w-274,y+h-39);g.Hint(T("Accepter","Accept"),x+w-239,y+h-37,Aqua);

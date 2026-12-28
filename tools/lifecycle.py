@@ -46,16 +46,16 @@ def run(label,data,steps):
         assert stored['V29']==b['MapEvents']['V29']==2
         check(r,file=1,fromWorld='data.m2',toWorld='data.m1',crossings=2)
     if 'cold' in steps:
-        r=play('cold',[12,90,240,335,410,515],boot='',slot=0,previous=label+'-quit',
-            hold='80-165:128;230-258:16;315-317:4',keys='240-242:LeftShift,F3;410-412:LeftShift,F4')
+        r=play('cold',[12,90,240,335,360,385,460,515],boot='',slot=0,previous=label+'-quit',
+            hold='80-165:128;230-258:16;315-317:4;335-352:128;372-374:4',keys='240-242:LeftShift,F3;460-462:LeftShift,F4')
         a,b,c=[files(r,i) for i in [0,2,3]]
         assert a['Triforge']['World']==b['Triforge']['World']=='data.m2'
         assert c['Triforge']['World']=='data.m19'
         for k in ['S61','V32','V13','V17','V6','S220']:assert a['MapEvents'][k]==b['MapEvents'][k]==c['MapEvents'][k]
         assert c['MapEvents']['V29']==3
         lines=(r/'profile/Mods/mods.log').read_text()
-        assert 'restored True' in lines
-        check(r,restored=True,crossings=3,mirror='data.m19')
+        assert 'restored True' in lines and 'Mirror blocked 1 · 17,22' in lines
+        check(r,restored=True,blocked=[17,22],crossings=3,mirror='data.m19')
     if 'death' in steps:
         r=play('death',[952,1510,2200,2270,2600,2900,3320],boot='m:11:19:10:0',
             hold='2240-2243:256;2750-2830:16',keys='2900-2903:LeftShift,F1')

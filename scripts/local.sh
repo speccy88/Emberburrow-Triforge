@@ -1,4 +1,4 @@
-# Shared by the two double-click launchers. Resolve the independent game only.
+# Shared by the double-click launchers. Resolve the independent game only.
 set -euo pipefail
 workspace="$(cd "$(dirname "$0")" && pwd)"
 triforge="/Applications/Triforge.app/Contents/Resources/Triforge"

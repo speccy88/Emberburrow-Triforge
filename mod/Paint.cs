@@ -63,13 +63,18 @@ public sealed partial class Valbois
             Label(value,x,y,color,UiTextSize.Large,zoom,max,center);
         public void Hint(string value,float x,float y,Color color,float max=0,bool center=false) =>
             Label(value,x,y,color,UiTextSize.Small,1,max,center);
-        public void Body(string value,float x,float y,float w,Color color,float zoom=1)
+        public List<string> Lines(string value,float width,float zoom=1) =>
+            P.Wrap(Render(value),U(width)/zoom,UiTextSize.Normal);
+        public float Leading(float zoom=1) => P.LineHeight(UiTextSize.Normal)*zoom/S+2;
+        public void Body(string value,float x,float y,float w,Color color,float zoom=1) =>
+            Body(Lines(value,w,zoom),x,y,color,zoom);
+        public void Body(List<string> lines,float x,float y,Color color,float zoom)
         {
-            var size=UiTextSize.Normal;
-            foreach (string line in P.Wrap(Render(value),U(w)/zoom,size))
+            float advance=Leading(zoom);
+            foreach(string line in lines)
             {
-                Label(line,x,y,color,size,zoom);
-                y+=P.LineHeight(size)*zoom/S+2;
+                Label(line,x,y,color,UiTextSize.Normal,zoom);
+                y+=advance;
             }
         }
         public void Key(string key,float x,float y,float width=26)

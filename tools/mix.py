@@ -60,7 +60,7 @@ def measure(run):
         return dict(at_s=round(peak/RATE,3),score=round(float(scores[peak]),4),gain=round(float(score[peak]/xx),4))
     report=dict(duration_s=round(duration,2),peak=peak,clipped=int(clipped),music={},sounds={})
     for file in sorted((source/'music').glob('*.mp3')):report['music'][file.stem]=find(file)
-    for key in ['miroir','cendres','glas','lantern','cristal','miaou','lueur','tap','blade','hit','gem','lever','coffer','cloth']:
+    for key in ['miroir','cendres','glas','lantern','cristal','miaou','lueur','essieu','vapeur','ecluse','prisme','tap','blade','hit','gem','lever','coffer','cloth']:
         report['sounds'][key]=find(source/'sounds'/f'{key}.wav')
     report["lantern_events"]=check_lanterns(path,source)
     print(json.dumps(report))

@@ -48,6 +48,7 @@ public sealed partial class Valbois
         }
         Current(p);
         MirrorLight(p);
+        BladeLight(p);
         if(!Shadow && floor==0 && V(2)==0 && (!S(1)||S(2)&&!S(3)||S(4)&&!S(5)||S(6)&&!S(7)||S(8)&&!S(9)))
         {
             var leon=area.Objects.FirstOrDefault(o=>o.Kind=="npc" && o.Index==8);
