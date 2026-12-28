@@ -57,10 +57,10 @@ internal sealed class Area : Pair
     public int Zone { get; set; }
     public int Width { get; set; }
     public int Height { get; set; }
-    public int Deck {get;set;}
-    public int[] Ripples {get;set;}=[];
-    public int[] Bridges {get;set;}=[];
-    public int[][] Spans {get;set;}=[];
+    public int Deck { get; set; }
+    public int[] Ripples { get; set; } = [];
+    public int[] Bridges { get; set; } = [];
+    public int[][] Spans { get; set; } = [];
     public int Bend { get; set; }
     public int Brake { get; set; }
     public int Boss { get; set; }
@@ -80,7 +80,7 @@ internal sealed class Gear : Pair
     public int Price { get; set; }
     public int Bonus { get; set; }
     public int Variable { get; set; }
-    public int Icon => Kind==1 && Grade<3?6+Grade:Kind;
+    public int Icon => Kind == 1 && Grade < 3 ? 6 + Grade : Kind;
 }
 internal sealed class Echo : Pair
 {
@@ -91,27 +91,27 @@ internal sealed class Echo : Pair
 }
 internal sealed class Rite : Pair
 {
-    public int Depth {get;set;}
-    public int EventId {get;set;}
-    public int X {get;set;}
-    public int Y {get;set;}
-    public int Action {get;set;}
-    public bool Shadow {get;set;}
-    public string Sprite {get;set;}
-    public int Requires {get;set;}
-    public int Flag {get;set;}
+    public int Depth { get; set; }
+    public int EventId { get; set; }
+    public int X { get; set; }
+    public int Y { get; set; }
+    public int Action { get; set; }
+    public bool Shadow { get; set; }
+    public string Sprite { get; set; }
+    public int Requires { get; set; }
+    public int Flag { get; set; }
 }
 internal sealed class Trial : Pair
 {
-    public string HintFr {get;set;}
-    public string HintEn {get;set;}
+    public string HintFr { get; set; }
+    public string HintEn { get; set; }
 }
 internal sealed class Catalog
 {
-    public string[] Rail {get;set;}
-    public Rite[] Rites {get;set;}
-    public Trial[] Trials {get;set;}
-    public Pair[] Souls {get;set;}
+    public string[] Rail { get; set; }
+    public Rite[] Rites { get; set; }
+    public Trial[] Trials { get; set; }
+    public Pair[] Souls { get; set; }
     public int Version { get; set; }
     public int Seed { get; set; }
     public Area[] Areas { get; set; }

@@ -1,10 +1,10 @@
 {
   "display": {
-    "resolution": "auto",
+    "resolution": "1280x720",
     "renderLines": 720,
     "fullscreen": false,
-    "fillScreen": false,
-    "vSync": true,
+    "fillScreen": true,
+    "vSync": false,
     "fpsLimit": 60,
     "aspectRatio": "16:9",
     "tallerScreen": false,
@@ -44,8 +44,8 @@
     "darkMiasma": false,
     "atmosphere": false,
     "softShadows": false,
-    "worldMap": "realWorld",
-    "mapNames": "parchment",
+    "worldMap": "original",
+    "mapNames": "off",
     "zoomEffects": false,
     "noSpriteLimit": false,
     "wideCamera": true

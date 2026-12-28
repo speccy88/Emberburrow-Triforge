@@ -82,4 +82,3 @@ When you carry more than 960 coins, Ninon takes deposits of 300 for safekeeping.
 ## After the fourth lantern
 
 Press **X** to keep playing. Miette still needs you. Read the names on the crypt stones, find Oswin west of the square in Valcendre, and follow the trails to the orchard, mill and marsh. The abbey and the two wells hold the last part of her story.
-

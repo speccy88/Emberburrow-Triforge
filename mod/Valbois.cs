@@ -43,14 +43,14 @@ public sealed partial class Valbois : Mod
         book = JsonSerializer.Deserialize<Catalog>(File.ReadAllText(FileAt("valbois.json")), new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
         if (book?.Version != 4 || book.Areas.Length != 60) throw new InvalidDataException("Valbois format");
         var preset = Path.Combine(ctx.Folder, "..", "..", "valbois.txt");
-        var settings=Path.Combine(ctx.Folder,"..","..","settings.json");
+        var settings = Path.Combine(ctx.Folder, "..", "..", "settings.json");
         if (File.Exists(settings))
         {
             try
             {
-                using var json=JsonDocument.Parse(File.ReadAllText(settings));
-                counter=json.RootElement.TryGetProperty("display",out var d) && d.TryGetProperty("showFps",out var fps)
-                    && string.Equals(fps.ToString(),"screen",StringComparison.OrdinalIgnoreCase);
+                using var json = JsonDocument.Parse(File.ReadAllText(settings));
+                counter = json.RootElement.TryGetProperty("display", out var d) && d.TryGetProperty("showFps", out var fps)
+                    && string.Equals(fps.ToString(), "screen", StringComparison.OrdinalIgnoreCase);
             }
             catch (Exception e) when (e is JsonException or IOException) { LogWarning("Could not check the FPS display."); }
         }
@@ -61,11 +61,11 @@ public sealed partial class Valbois : Mod
             ctx.AddControl(key, title, title, ControlInput.OfKey(code), ControlInput.OfController(pad)).Pressed.Subscribe(() => Toggle(which));
         Shortcut("journal", "Journal", Keys.J, "L2", Panel.Journal);
         Shortcut("map", "Carte / Map", Keys.K, "R2", Panel.Map);
-        ctx.AddControl("equipment","Équipement / Gear","Équipement / Gear",ControlInput.OfKey(Keys.E),null)
-            .Pressed.Subscribe(()=> Toggle(Panel.Gear));
-        ctx.AddControl("fieldguide","Aide / Help","Guide de jeu / Field guide",ControlInput.OfKey(Keys.H),null)
-            .Pressed.Subscribe(()=> Toggle(Panel.Help));
-        ctx.AddControl("mirror","Miroir / Mirror","Valbois ↔ Valcendre",ControlInput.OfKey(Keys.D),null)
+        ctx.AddControl("equipment", "Équipement / Gear", "Équipement / Gear", ControlInput.OfKey(Keys.E), null)
+            .Pressed.Subscribe(() => Toggle(Panel.Gear));
+        ctx.AddControl("fieldguide", "Aide / Help", "Guide de jeu / Field guide", ControlInput.OfKey(Keys.H), null)
+            .Pressed.Subscribe(() => Toggle(Panel.Help));
+        ctx.AddControl("mirror", "Miroir / Mirror", "Valbois ↔ Valcendre", ControlInput.OfKey(Keys.D), null)
             .Pressed.Subscribe(RequestMirror);
         Game.Events.Input.Read.Subscribe(ButtonsRead);
         Game.Events.Game.StateLoaded.Subscribe(_ => RestoreSession());
@@ -73,8 +73,8 @@ public sealed partial class Valbois : Mod
         Game.Ui.Hud.AddUnder(Lighting);
         Game.Ui.Hud.AddFixed(Hud);
         RegisterCombat(ctx);
-        audioContext=ctx;
-        Log($"Loaded {book.Areas.Length} maps, {book.Lines.Length-1} messages, seed {book.Seed}.");
+        audioContext = ctx;
+        Log($"Loaded {book.Areas.Length} maps, {book.Lines.Length - 1} messages, seed {book.Seed}.");
     }
     private void Bind()
     {
@@ -85,12 +85,12 @@ public sealed partial class Valbois : Mod
         foreach (var chain in messages)
             for (int i = 1; i < chain.Count; i++)
             {
-                var start = chain[i-1];
+                var start = chain[i - 1];
                 if (chain[i].Op != "text" || start.Op != "variable" || start.N.Length < 5 || start.N[0] != 2) continue;
                 int key = start.N[4];
                 if (key <= 0 || key >= book.Lines.Length) continue;
                 // The underlying runner owns the wait, branching and progression. Leave other editor text untouched.
-                FollowText(key,chain[i].T);
+                FollowText(key, chain[i].T);
                 if (book.Lines[key].Choice) chain.RemoveAt(i--);
                 else { chain[i].Op = "waitkey"; chain[i].N = [3, 5]; }
                 converted++;
@@ -98,9 +98,9 @@ public sealed partial class Valbois : Mod
         FollowEvents();
         ReadTilesets();
         foreach (var part in Enum.GetValues<HudPart>()) Game.Ui.Hud.SetPart(part, 0, 0, true);
-        foreach (var part in new[]{HudPart.Rupees,HudPart.Bombs,HudPart.Arrows,HudPart.Keys})
-            Game.Ui.Hud.HideNumber(part,true);
-        Game.Ui.Hud.ArrowsPicture=HudArrows.None;
+        foreach (var part in new[] { HudPart.Rupees, HudPart.Bombs, HudPart.Arrows, HudPart.Keys })
+            Game.Ui.Hud.HideNumber(part, true);
+        Game.Ui.Hud.ArrowsPicture = HudArrows.None;
         Welcome();
         bound = true;
         Log($"Bound {events.Count} events and {converted} text panels.");
@@ -111,15 +111,15 @@ public sealed partial class Valbois : Mod
         // the same map can survive. Reuse this exact book to stop the old
         // commands and re-evaluate pages against the restored file.
         if (bound && Game.Scripts.IsRunning) Game.Scripts.Use(Game.Scripts.Book);
-        floor=-1;
-        area=null;
-        panel=Panel.None;
-        reloaded=true;
-        requestMirror=false;
-        lookingAcross=false;
-        lastLine=0;
-        prior=Buttons.None;
-        mirrorToast=0;
+        floor = -1;
+        area = null;
+        panel = Panel.None;
+        reloaded = true;
+        requestMirror = false;
+        lookingAcross = false;
+        lastLine = 0;
+        prior = Buttons.None;
+        mirrorToast = 0;
     }
     private bool reloaded;
     private void Tick(int now)
@@ -133,11 +133,11 @@ public sealed partial class Valbois : Mod
             return;
         }
         Game.Link.IsHidden = true;
-        if (map-1 != area?.Index && Game.World.IsPlaying)
+        if (map - 1 != area?.Index && Game.World.IsPlaying)
         {
-            floor = SurfaceIndex(map-1);
-            area = book.Areas[map-1];
-            requestMirror=false; lookingAcross=false;
+            floor = SurfaceIndex(map - 1);
+            area = book.Areas[map - 1];
+            requestMirror = false; lookingAcross = false;
             FollowPaint(world);
             SyncDecks();
             arrival = frame;
@@ -146,28 +146,28 @@ public sealed partial class Valbois : Mod
             toastTime = 0;
             if (reloaded && V(2) != 0) Set(2, 0);
             Log($"Area {Site} · {area.Fr} at {Game.Link.X},{Game.Link.Y} · HP {before} · V1 {V(1)} · V4 {V(4)} · S9 {S(9)}");
-            echo=Shadow ? null : book.Echoes.FirstOrDefault(e=>e.Depth==floor); bladeTouched=false;
+            echo = Shadow ? null : book.Echoes.FirstOrDefault(e => e.Depth == floor); bladeTouched = false;
             CheckOutfit();
             EnterCombat(reloaded);
-            if(!reloaded) recovery=48;
+            if (!reloaded) recovery = 48;
             OnCrossing();
             reloaded = false;
         }
         if (area == null) return;
         if (Game.World.IsPlaying)
         {
-            if(V(2)<0 || V(2)>=book.Lines.Length) Set(2,0);
-            if(MirrorFrame()) return;
-            if(Refuge && !busy) ResolveFootprints();
-            if(Works && !busy) WorkshopTick();
+            if (V(2) < 0 || V(2) >= book.Lines.Length) Set(2, 0);
+            if (MirrorFrame()) return;
+            if (Refuge && !busy) ResolveFootprints();
+            if (Works && !busy) WorkshopTick();
             // Triforge's fourth digit shifts the native item icons past their hidden
             // HUD rectangles. Keep surplus gold at the village bank, in full 300s.
-            if (Game.Link.Rupees>960)
+            if (Game.Link.Rupees > 960)
             {
-                int deposit=(Game.Link.Rupees-661)/300*300;
-                Set(12,V(12)+deposit);
-                Game.Link.Rupees-=deposit;
-                Alert(T($"{deposit} pièces déposées chez Ninon",$"{deposit} coins deposited with Ninon"),200);
+                int deposit = (Game.Link.Rupees - 661) / 300 * 300;
+                Set(12, V(12) + deposit);
+                Game.Link.Rupees -= deposit;
+                Alert(T($"{deposit} pièces déposées chez Ninon", $"{deposit} coins deposited with Ninon"), 200);
                 Log($"Vault +{deposit} · purse {Game.Link.Rupees} · balance {V(12)}");
             }
             if (Game.Link.Health < before) Play("miaou", .26f);
@@ -175,7 +175,8 @@ public sealed partial class Valbois : Mod
             if (lastLine != V(2))
             {
                 lastLine = V(2);
-                if (lastLine > 0) {
+                if (lastLine > 0)
+                {
                     int who = book.Lines[lastLine].Speaker;
                     Play(who <= -4 ? "lantern" : "tap", who <= -4 ? .55f : .27f);
                     Log($"Line {lastLine} · frame {frame} · floor {floor} · V1 {V(1)}");

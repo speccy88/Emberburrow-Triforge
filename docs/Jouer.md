@@ -84,4 +84,3 @@ Quand la bourse dépasse 960 pièces, le surplus est placé par tranches de 300 
 Appuie sur **X** pour continuer. Il reste l’histoire de Miette à résoudre. Cherche les noms sur les stèles des cryptes, retrouve Oswin à l’ouest de la place de Valcendre et suis les pistes du verger, du moulin et du marais. L’abbaye et les deux puits donnent un sens à ce que les habitants racontent depuis le début.
 
 Si une énigme te résiste, [les solutions sont séparées](Solutions.md) pour laisser les découvertes intactes.
-

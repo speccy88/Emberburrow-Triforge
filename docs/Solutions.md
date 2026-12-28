@@ -90,4 +90,3 @@ Suis le rayon depuis sa source à gauche. Avec **X**, fais pivoter les glaces. D
 Quatre flammes remises et trois offrandes donnent accès à l’abbaye au nord de Valcendre. Le Sonneur livre un combat en trois manches. Quand sa garde devient dorée, passe sur la rive opposée. Tire sur la cible ouest du jardin à l’arc, puis lors de la deuxième manche vise le prisme est de l’abbaye au bâton. Pour la dernière, vise le brasier central du jardin au givre. Après chaque tir, retraverse et reprends le combat. Récupère le grelot au nord dans l’abbaye.
 
 Chaque crypte recèle une stèle, distincte de la page de carnet dans la mine. Le journal **Les deux rives** indique les noms retrouvés. Rapporte-les à Oswin, à l’ouest de la place de Valcendre, par groupes de quatre. Une fois les seize noms inscrits et le grelot récupéré, parle à Miette à Valcendre. Traverse vers Valbois et retrouve-la au puits.
-
