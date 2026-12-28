@@ -1,0 +1,8 @@
+{
+  "test": "shield",
+  "world": "data.m10",
+  "kills": 12,
+  "blocked": true,
+  "reflected": true,
+  "shooterDefeated": true
+}

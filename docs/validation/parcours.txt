@@ -1,0 +1,192 @@
+21:50:23 [Valbois] Loaded 60 maps, 409 messages, seed 4105.
+21:50:27 [Valbois] Bound 463 events and 511 text panels.
+21:50:33 [Valbois] Mirror 0 → 17 · 20,22 · frame 1000
+21:50:34 [Valbois] Mirror 17 → 0 · 20,20 · frame 1109
+21:50:36 [Valbois] Mirror 1 → 18 · 30,8 · frame 1939
+21:50:37 [Valbois] Mirror 18 → 1 · 19,6 · frame 2313
+21:50:37 [Valbois] Mirror 2 → 19 · 7,8 · frame 3169
+21:50:37 [Valbois] Mirror 19 → 2 · 15,8 · frame 3358
+21:50:37 [Valbois] Defeat 2/16 · XP 9 · kills 4 · boss True
+21:50:38 [Valbois] Mirror 2 → 19 · 27,16 · frame 3758
+21:50:38 [Valbois] Mirror 19 → 2 · 26,8 · frame 3986
+21:50:38 [Valbois] Mirror 3 → 20 · 9,25 · frame 4875
+21:50:38 [Valbois] Mirror 20 → 3 · 18,10 · frame 5268
+21:50:39 [Valbois] Defeat 3/17 · XP 9 · kills 7 · boss True
+21:50:39 [Valbois] Mirror 3 → 20 · 18,10 · frame 5421
+21:50:39 [Valbois] Mirror 20 → 3 · 19,8 · frame 6122
+21:50:40 [Valbois] Mirror 4 → 21 · 10,24 · frame 6781
+21:50:40 [Valbois] Mirror 21 → 4 · 31,8 · frame 7232
+21:50:40 [Valbois] Mirror 4 → 21 · 31,8 · frame 7315
+21:50:40 [Valbois] Mirror 21 → 4 · 20,9 · frame 7690
+21:50:40 [Valbois] Defeat 4/18 · XP 10 · kills 11 · boss True
+21:50:40 [Valbois] Mirror 4 → 21 · 20,9 · frame 7917
+21:50:41 [Valbois] Defeat 21/26 · XP 24 · kills 12 · boss True
+21:50:41 [Valbois] Mirror 21 → 4 · 20,6 · frame 8057
+21:50:42 [Valbois] Mirror 53 → 58 · 10,24 · frame 8628
+21:50:43 [Valbois] Mirror 58 → 53 · 23,18 · frame 8873
+21:50:43 [Valbois] Mirror 53 → 58 · 12,8 · frame 9304
+21:50:43 [Valbois] Express 773 · best 773 · frame 9379
+21:50:43 [Valbois] Mirror 58 → 53 · 16,5 · frame 9477
+21:50:44 [Valbois] Mirror 54 → 59 · 16,13 · frame 9841
+21:50:44 [Valbois] Mirror 4 → 21 · 19,25 · frame 9984
+21:50:44 [Valbois] Mirror 21 → 4 · 19,5 · frame 10282
+21:50:45 [Valbois] Mirror 5 → 22 · 10,10 · frame 11407
+21:50:45 [Valbois] Mirror 22 → 5 · 10,16 · frame 11671
+21:50:46 [Valbois] Defeat 6/19 · XP 6 · kills 19 · boss True
+21:50:46 [Valbois] Mirror 6 → 23 · 30,25 · frame 13355
+21:50:46 [Valbois] Mirror 23 → 6 · 30,22 · frame 13450
+21:50:46 [Valbois] Mirror 6 → 23 · 27,17 · frame 13580
+21:50:47 [Valbois] Mirror 23 → 6 · 8,13 · frame 13936
+21:50:47 [Valbois] Mirror 7 → 24 · 20,22 · frame 14814
+21:50:48 [Valbois] Mirror 24 → 7 · 30,16 · frame 15039
+21:50:48 [Valbois] Mirror 7 → 24 · 9,15 · frame 15375
+21:50:48 [Valbois] Mirror 24 → 7 · 30,7 · frame 15751
+21:50:48 [Valbois] Mirror 7 → 24 · 30,7 · frame 15849
+21:50:48 [Valbois] Mirror 24 → 7 · 9,16 · frame 16253
+21:50:48 [Valbois] Mirror 7 → 24 · 7,17 · frame 16368
+21:50:48 [Valbois] Mirror 24 → 7 · 17,8 · frame 16613
+21:50:49 [Valbois] Mirror 8 → 25 · 8,16 · frame 17422
+21:50:49 [Valbois] Mirror 25 → 8 · 15,13 · frame 17628
+21:50:49 [Valbois] Defeat 8/20 · XP 8 · kills 32 · boss True
+21:50:49 [Valbois] Mirror 8 → 25 · 19,9 · frame 17839
+21:50:49 [Valbois] Defeat 25/27 · XP 22 · kills 33 · boss True
+21:50:49 [Valbois] Mirror 25 → 8 · 19,5 · frame 18008
+21:50:49 [Valbois] Mirror 0 → 17 · 17,19 · frame 18249
+21:50:49 [Valbois] Mirror 17 → 0 · 10,28 · frame 18517
+21:50:52 [Valbois] Mirror 9 → 26 · 8,25 · frame 23555
+21:50:52 [Valbois] Mirror 26 → 9 · 24,25 · frame 23812
+21:50:52 [Valbois] Mirror 9 → 26 · 30,19 · frame 23995
+21:50:53 [Valbois] Mirror 26 → 9 · 25,18 · frame 24162
+21:50:54 [Valbois] Mirror 10 → 27 · 29,7 · frame 25613
+21:50:55 [Valbois] Mirror 27 → 10 · 20,7 · frame 25848
+21:50:55 [Valbois] Defeat 10/21 · XP 19 · kills 46 · boss True
+21:50:55 [Valbois] Mirror 10 → 27 · 17,17 · frame 26165
+21:50:55 [Valbois] Mirror 27 → 10 · 17,17 · frame 26242
+21:50:55 [Valbois] Mirror 10 → 27 · 19,17 · frame 26333
+21:50:55 [Valbois] Mirror 27 → 10 · 19,17 · frame 26410
+21:50:55 [Valbois] Mirror 10 → 27 · 21,17 · frame 26501
+21:50:55 [Valbois] Mirror 27 → 10 · 20,7 · frame 26935
+21:50:56 [Valbois] Mirror 11 → 28 · 20,22 · frame 27656
+21:50:56 [Valbois] Mirror 28 → 11 · 25,17 · frame 28003
+21:50:56 [Valbois] Mirror 11 → 28 · 27,16 · frame 28149
+21:50:56 [Valbois] Mirror 28 → 11 · 19,17 · frame 29126
+21:50:56 [Valbois] Mirror 11 → 28 · 24,16 · frame 29300
+21:50:56 [Valbois] Mirror 28 → 11 · 24,8 · frame 29623
+21:50:57 [Valbois] Mirror 12 → 29 · 12,14 · frame 30763
+21:50:57 [Valbois] Mirror 29 → 12 · 19,9 · frame 31091
+21:50:57 [Valbois] Defeat 12/22 · XP 40 · kills 56 · boss True
+21:50:57 [Valbois] Mirror 12 → 29 · 19,8 · frame 31219
+21:50:57 [Valbois] Defeat 29/28 · XP 54 · kills 57 · boss True
+21:50:57 [Valbois] Mirror 29 → 12 · 19,6 · frame 31461
+21:50:57 [Valbois] Mirror 0 → 17 · 17,19 · frame 31712
+21:50:58 [Valbois] Mirror 17 → 0 · 10,28 · frame 31952
+21:50:59 [Valbois] Defeat 13/23 · XP 62 · kills 65 · boss True
+21:50:59 [Valbois] Mirror 13 → 30 · 20,9 · frame 34432
+21:50:59 [Valbois] Mirror 30 → 13 · 21,8 · frame 34940
+21:50:59 [Valbois] Mirror 13 → 30 · 10,16 · frame 35198
+21:51:00 [Valbois] Mirror 30 → 13 · 19,5 · frame 35571
+21:51:00 [Valbois] Mirror 14 → 31 · 7,17 · frame 36343
+21:51:00 [Valbois] Mirror 31 → 14 · 28,8 · frame 37297
+21:51:01 [Valbois] Defeat 15/24 · XP 56 · kills 80 · boss True
+21:51:01 [Valbois] Mirror 14 → 31 · 19,10 · frame 39313
+21:51:01 [Valbois] Mirror 31 → 14 · 12,17 · frame 39528
+21:51:02 [Valbois] Mirror 14 → 31 · 11,17 · frame 40159
+21:51:02 [Valbois] Mirror 31 → 14 · 18,7 · frame 40395
+21:51:02 [Valbois] Mirror 15 → 32 · 19,25 · frame 40553
+21:51:02 [Valbois] Mirror 32 → 15 · 20,17 · frame 41313
+21:51:03 [Valbois] Mirror 16 → 33 · 30,16 · frame 42403
+21:51:03 [Valbois] Mirror 33 → 16 · 19,9 · frame 42681
+21:51:04 [Valbois] Defeat 16/25 · XP 2 · kills 91 · boss True
+21:51:04 [Valbois] Mirror 16 → 33 · 19,16 · frame 42941
+21:51:05 [Valbois] Defeat 33/29 · XP 32 · kills 94 · boss True
+21:51:05 [Valbois] Mirror 33 → 16 · 18,6 · frame 43269
+21:51:05 [Valbois] Mirror 0 → 17 · 17,19 · frame 43545
+21:51:05 [Valbois] Mirror 17 → 0 · 7,21 · frame 43744
+21:51:05 [Valbois] Mirror 34 → 38 · 14,19 · frame 44237
+21:51:05 [Valbois] Mirror 38 → 34 · 11,8 · frame 44719
+21:51:06 [Valbois] Cart 50 · 17,24 · frame 44991
+21:51:06 [Valbois] Cart 50 · 20,24 · frame 45046
+21:51:06 [Valbois] Mirror 50 → 55 · 20,25 · frame 45126
+21:51:06 [Valbois] Cart 55 · 20,21 · frame 45177
+21:51:06 [Valbois] Cart 55 · 20,18 · frame 45223
+21:51:07 [Valbois] Mirror 55 → 50 · 21,18 · frame 45302
+21:51:07 [Valbois] Cart 50 · 17,18 · frame 45353
+21:51:07 [Valbois] Cart 50 · 14,18 · frame 45411
+21:51:07 [Valbois] Mirror 50 → 55 · 14,19 · frame 45489
+21:51:07 [Valbois] Cart 55 · 14,15 · frame 45540
+21:51:07 [Valbois] Cart 55 · 14,12 · frame 45586
+21:51:07 [Valbois] Mirror 55 → 50 · 13,13 · frame 45654
+21:51:07 [Valbois] Cart 50 · 17,12 · frame 45707
+21:51:07 [Valbois] Cart 50 · 20,12 · frame 45762
+21:51:07 [Valbois] Cart 50 · 23,12 · frame 45818
+21:51:07 [Valbois] Cart 50 · 26,12 · frame 45874
+21:51:08 [Valbois] Mirror 35 → 39 · 13,23 · frame 46663
+21:51:08 [Valbois] Mirror 39 → 35 · 20,17 · frame 46917
+21:51:08 [Valbois] Mirror 35 → 39 · 29,8 · frame 47363
+21:51:08 [Valbois] Mirror 56 → 51 · 15,26 · frame 47554
+21:51:08 [Valbois] Weir 51 · 1 · keys False False · frame 47639
+21:51:08 [Valbois] Mirror 51 → 56 · 12,24 · frame 47662
+21:51:09 [Valbois] Mirror 56 → 51 · 12,17 · frame 47778
+21:51:09 [Valbois] Mirror 51 → 56 · 12,16 · frame 47847
+21:51:09 [Valbois] Weir 56 · 2 · keys True False · frame 48182
+21:51:09 [Valbois] Mirror 56 → 51 · 28,24 · frame 48197
+21:51:09 [Valbois] Mirror 51 → 56 · 28,18 · frame 48302
+21:51:09 [Valbois] Weir 56 · 6 · keys True True · frame 48367
+21:51:10 [Valbois] Mirror 40 → 36 · 12,24 · frame 49097
+21:51:10 [Valbois] Mirror 36 → 40 · 15,17 · frame 49292
+21:51:10 [Valbois] Mirror 40 → 36 · 13,9 · frame 49900
+21:51:11 [Valbois] Ray 52 · 0 · 2 segments · 0 · False · frame 50031
+21:51:11 [Valbois] Ray 52 · 1 · 4 segments · 1 · False · frame 50128
+21:51:11 [Valbois] Mirror 52 → 57 · 17,14 · frame 50224
+21:51:11 [Valbois] Ray 57 · 1 · 4 segments · 1 · False · frame 50263
+21:51:11 [Valbois] Ray 57 · 3 · 5 segments · 1 · False · frame 50289
+21:51:11 [Valbois] Ray 57 · 7 · 8 segments · 3 · False · frame 50397
+21:51:12 [Valbois] Mirror 57 → 52 · 27,22 · frame 50505
+21:51:12 [Valbois] Ray 52 · 7 · 8 segments · 3 · False · frame 50544
+21:51:12 [Valbois] Ray 52 · 15 · 7 segments · 3 · True · frame 50570
+21:51:12 [Valbois] Mirror 36 → 40 · 18,28 · frame 51184
+21:51:13 [Valbois] Mirror 46 → 42 · 25,26 · frame 51718
+21:51:13 [Valbois] Together 42 · 700 · gateway 680=True · frame 51876
+21:51:14 [Valbois] Mirror 42 → 46 · 10,16 · frame 52126
+21:51:14 [Valbois] Together 46 · 701 · gateway 681=True · frame 52425
+21:51:14 [Valbois] Mirror 46 → 42 · 20,8 · frame 52600
+21:51:14 [Valbois] Mirror 47 → 43 · 9,25 · frame 53196
+21:51:14 [Valbois] Together 43 · 704 · gateway 682=True · frame 53590
+21:51:15 [Valbois] Mirror 43 → 47 · 7,14 · frame 54068
+21:51:15 [Valbois] Together 47 · 705 · gateway 683=True · frame 54495
+21:51:15 [Valbois] Mirror 48 → 44 · 29,26 · frame 55204
+21:51:15 [Valbois] Together 44 · 708 · gateway 684=True · frame 55566
+21:51:16 [Valbois] Mirror 44 → 48 · 9,14 · frame 56257
+21:51:16 [Valbois] Together 48 · 709 · gateway 685=False · frame 56588
+21:51:16 [Valbois] Mirror 48 → 44 · 9,17 · frame 56892
+21:51:16 [Valbois] Together 44 · 710 · gateway 685=True · frame 57222
+21:51:17 [Valbois] Mirror 49 → 45 · 8,29 · frame 58271
+21:51:17 [Valbois] Together 45 · 712 · gateway 686=False · frame 58704
+21:51:17 [Valbois] Mirror 45 → 49 · 8,24 · frame 59096
+21:51:17 [Valbois] Together 49 · 713 · gateway 686=True · frame 59659
+21:51:17 [Valbois] Mirror 49 → 45 · 26,14 · frame 60008
+21:51:17 [Valbois] Together 45 · 714 · gateway 687=False · frame 60209
+21:51:17 [Valbois] Mirror 45 → 49 · 26,17 · frame 60320
+21:51:18 [Valbois] Together 49 · 715 · gateway 687=True · frame 60522
+21:51:18 [Valbois] Mirror 17 → 0 · 20,20 · frame 60832
+21:51:18 [Valbois] Mirror 0 → 17 · 20,10 · frame 60980
+21:51:18 [Valbois] Gilt 1 · 41 · frame 61301
+21:51:19 [Valbois] Mirror 41 → 37 · 15,18 · frame 61399
+21:51:20 [Valbois] Mirror 37 → 41 · 20,17 · frame 61578
+21:51:20 [Valbois] Belfry 1 · 41 · frame 61690
+21:51:20 [Valbois] Defeat 41/30 · XP 16 · kills 103 · boss True
+21:51:20 [Valbois] Mirror 41 → 37 · 20,16 · frame 61716
+21:51:20 [Valbois] Gilt 2 · 37 · frame 61838
+21:51:20 [Valbois] Mirror 37 → 41 · 25,17 · frame 61931
+21:51:20 [Valbois] Mirror 41 → 37 · 21,17 · frame 62095
+21:51:20 [Valbois] Belfry 2 · 37 · frame 62229
+21:51:20 [Valbois] Defeat 37/31 · XP 30 · kills 104 · boss True
+21:51:20 [Valbois] Mirror 37 → 41 · 21,15 · frame 62248
+21:51:20 [Valbois] Gilt 3 · 41 · frame 62359
+21:51:20 [Valbois] Mirror 41 → 37 · 21,21 · frame 62441
+21:51:20 [Valbois] Mirror 37 → 41 · 20,20 · frame 62543
+21:51:21 [Valbois] Belfry 3 · 41 · frame 62702
+21:51:21 [Valbois] Defeat 41/30 · XP 44 · kills 105 · boss True
+21:51:21 [Valbois] Line 224 · frame 63147 · floor 0 · V1 4
+21:51:21 [Valbois] Mirror 17 → 0 · 22,20 · frame 63184
+21:51:21 [Valbois] Line 233 · frame 63272 · floor 0 · V1 4

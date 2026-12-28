@@ -1,0 +1,169 @@
+{
+  "duration_s": 1061.83,
+  "peak": 22640,
+  "clipped": 0,
+  "music": {
+    "aqueducs": {
+      "at_s": 887.292,
+      "score": 0.5956,
+      "gain": 0.5122
+    },
+    "creuset": {
+      "at_s": 594.942,
+      "score": 0.7521,
+      "gain": 0.5237
+    },
+    "galeries": {
+      "at_s": 58.758,
+      "score": 0.7778,
+      "gain": 0.4972
+    },
+    "gardiens": {
+      "at_s": 424.025,
+      "score": 0.7906,
+      "gain": 0.523
+    },
+    "geodes": {
+      "at_s": 414.525,
+      "score": 0.7243,
+      "gain": 0.5256
+    },
+    "ouverture": {
+      "at_s": 6.775,
+      "score": 0.6684,
+      "gain": 0.5101
+    },
+    "valbois": {
+      "at_s": 533.225,
+      "score": 0.7263,
+      "gain": 0.5183
+    },
+    "valcendre": {
+      "at_s": 965.492,
+      "score": 0.5602,
+      "gain": 0.4467
+    }
+  },
+  "sounds": {
+    "miroir": {
+      "at_s": 725.75,
+      "score": 0.4027,
+      "gain": 0.7809
+    },
+    "cendres": {
+      "at_s": 997.583,
+      "score": 0.2445,
+      "gain": 0.2413
+    },
+    "glas": {
+      "at_s": 1045.05,
+      "score": 0.8642,
+      "gain": 0.7399
+    },
+    "lantern": {
+      "at_s": 868.862,
+      "score": 0.0907,
+      "gain": 2.1865
+    },
+    "cristal": {
+      "at_s": 869.242,
+      "score": 0.1036,
+      "gain": 2.2749
+    },
+    "miaou": {
+      "at_s": 373.483,
+      "score": 0.3315,
+      "gain": 0.3366
+    },
+    "lueur": {
+      "at_s": 742.036,
+      "score": 0.0689,
+      "gain": 4.5892
+    },
+    "essieu": {
+      "at_s": 753.733,
+      "score": 0.5072,
+      "gain": 0.5163
+    },
+    "vapeur": {
+      "at_s": 156.314,
+      "score": 0.6552,
+      "gain": 0.3552
+    },
+    "ecluse": {
+      "at_s": 803.033,
+      "score": 0.3203,
+      "gain": 0.675
+    },
+    "prisme": {
+      "at_s": 381.572,
+      "score": 0.0932,
+      "gain": 1.9731
+    },
+    "tap": {
+      "at_s": 620.717,
+      "score": 0.6527,
+      "gain": 0.5553
+    },
+    "blade": {
+      "at_s": 742.45,
+      "score": 0.219,
+      "gain": 0.5767
+    },
+    "hit": {
+      "at_s": 524.1,
+      "score": 0.7844,
+      "gain": 0.7055
+    },
+    "gem": {
+      "at_s": 183.65,
+      "score": 0.2956,
+      "gain": 0.7773
+    },
+    "lever": {
+      "at_s": 36.75,
+      "score": 0.4955,
+      "gain": 0.6934
+    },
+    "coffer": {
+      "at_s": 204.9,
+      "score": 0.8588,
+      "gain": 0.6517
+    },
+    "cloth": {
+      "at_s": 0.078,
+      "score": 0.1371,
+      "gain": 0.0062
+    }
+  },
+  "lantern_events": [
+    {
+      "floor": 4,
+      "frame": 8142,
+      "second": 135.7,
+      "gain": 0.55,
+      "score": 0.9566
+    },
+    {
+      "floor": 8,
+      "frame": 18060,
+      "second": 301.0,
+      "gain": 0.55,
+      "score": 0.9563
+    },
+    {
+      "floor": 12,
+      "frame": 31523,
+      "second": 525.3833,
+      "gain": 0.5501,
+      "score": 0.9637
+    },
+    {
+      "floor": 16,
+      "frame": 43342,
+      "second": 722.3667,
+      "gain": 0.5502,
+      "score": 0.9633
+    }
+  ]
+}

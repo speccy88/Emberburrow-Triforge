@@ -1,0 +1,8 @@
+{
+  "keys": "D, L, E, A, J, V, S, H, X, Z, Enter, arrows, Shift+F1..4, F1, F3",
+  "mirror": true,
+  "blocked": true,
+  "restore": "data.m18",
+  "equipped": "Project.Own8",
+  "language": "en"
+}

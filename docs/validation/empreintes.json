@@ -1,0 +1,34 @@
+{
+  "firstCrossing": 51718,
+  "states": [
+    [
+      "data.m43",
+      700,
+      47,
+      false,
+      false
+    ],
+    [
+      "data.m47",
+      0,
+      0,
+      false,
+      false
+    ],
+    [
+      "data.m43",
+      0,
+      0,
+      true,
+      true
+    ],
+    [
+      "data.m43",
+      700,
+      47,
+      false,
+      false
+    ]
+  ],
+  "verified": true
+}

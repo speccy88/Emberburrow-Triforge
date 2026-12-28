@@ -1,0 +1,43 @@
+{
+  "workshops": 0,
+  "expressTicks": 0,
+  "chimes": 0,
+  "refuges": 0,
+  "boundPairs": 0,
+  "shelteredHits": 0,
+  "abbey": false,
+  "dawn": false,
+  "crossings": 52,
+  "names": 0,
+  "miette": false,
+  "wards": 4,
+  "tasks": 0,
+  "pages": 0,
+  "hero": "data.m1",
+  "visited": 34,
+  "lanterns": 4,
+  "rank": 13,
+  "kills": 64,
+  "knight": 6,
+  "sword": 4,
+  "itemCount": 10,
+  "equipped": "Project.Own10",
+  "steps": [
+    [
+      "09",
+      320,
+      306
+    ],
+    [
+      "09",
+      356,
+      312
+    ],
+    [
+      "09",
+      320,
+      306
+    ]
+  ],
+  "trace": "63947506e1c43f0833d65e6bb788322b72b9eaf6e5c1eda5439ba064a2b93974"
+}

@@ -186,6 +186,7 @@ if __name__ == "__main__":
     parser.add_argument("--wav", action="store_true")
     parser.add_argument("--title", action="store_true")
     parser.add_argument("--normal", action="store_true")
+    parser.add_argument("--hide-counter", action="store_true", help="Hide the FPS counter in screenshots")
     parser.add_argument("--data", type=Path, default=ROOT / "data")
     parser.add_argument("--offset", type=int, default=0)
     parser.add_argument("--until", type=int)
@@ -206,6 +207,7 @@ if __name__ == "__main__":
         until=args.until,
         timeout=max(210, r["end"] // (26 if args.normal else 285) + 100),
         lang=args.lang,
+        settings={"display": {"showFps": "off"}} if args.hide_counter else None,
     )
     if not args.until:
         inspect(run, r)

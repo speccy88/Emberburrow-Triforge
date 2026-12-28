@@ -1,0 +1,4 @@
+21:48:05 [Valbois] Reading FR · 138 passages · min scale 0,92 · clipped 0
+21:48:05 [Valbois] Reading EN · 138 passages · min scale 0,92 · clipped 0
+21:48:05 [Valbois] Text FR · 409 messages · max 221 at 365 · resized 99 · clipped 0
+21:48:05 [Valbois] Text EN · 409 messages · max 221 at 295 · resized 81 · clipped 0

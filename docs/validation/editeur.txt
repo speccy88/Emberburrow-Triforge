@@ -1,0 +1,123 @@
+Map 01 · Valbois · 41x35 · 897 upper · 28 events OK
+Valbois · native brush, undo and redo OK
+Map 02 · Puits abandonné · 39x33 · 224 upper · 10 events OK
+Map 03 · Atelier du Fracasseur · 39x33 · 159 upper · 12 events OK
+Map 04 · Salle des automates · 39x33 · 192 upper · 10 events OK
+Map 05 · Grand treuil · 39x33 · 165 upper · 12 events OK
+Map 06 · Écluses · 39x33 · 195 upper · 13 events OK
+Map 07 · Station de pompage · 39x33 · 197 upper · 11 events OK
+Map 08 · Canal oublié · 39x33 · 168 upper · 14 events OK
+Map 09 · Réservoir · 39x33 · 209 upper · 10 events OK
+Map 10 · Champignonnière · 39x33 · 186 upper · 13 events OK
+Map 11 · Forge de quartz · 39x33 · 174 upper · 13 events OK
+Map 12 · Géodes · 39x33 · 198 upper · 12 events OK
+Map 13 · Faille de cristal · 39x33 · 199 upper · 10 events OK
+Map 14 · Armurerie · 39x33 · 118 upper · 12 events OK
+Map 15 · Hauts fourneaux · 39x33 · 178 upper · 12 events OK
+Map 16 · Conseil des braises · 39x33 · 161 upper · 13 events OK
+Map 17 · Cœur de la mine · 39x33 · 152 upper · 11 events OK
+Map 18 · Valcendre · 41x35 · 986 upper · 21 events OK
+Map 19 · Porche sans lune · 39x33 · 146 upper · 3 events OK
+Map 20 · Cloître du pendule · 39x33 · 134 upper · 3 events OK
+Map 21 · Beffroi fendu · 39x33 · 127 upper · 5 events OK
+Map 22 · Fosse du Limier · 39x33 · 113 upper · 2 events OK
+Map 23 · Vannes funèbres · 39x33 · 160 upper · 3 events OK
+Map 24 · Nef submergée · 39x33 · 151 upper · 4 events OK
+Map 25 · Crypte des marées · 39x33 · 138 upper · 4 events OK
+Map 26 · Baptistère · 39x33 · 121 upper · 2 events OK
+Map 27 · Chapelle des reflets · 39x33 · 165 upper · 3 events OK
+Map 28 · Nef du silence · 39x33 · 121 upper · 5 events OK
+Map 29 · Transept brisé · 39x33 · 158 upper · 5 events OK
+Map 30 · Œil de verre · 39x33 · 111 upper · 2 events OK
+Map 31 · Chambre du glas · 39x33 · 158 upper · 4 events OK
+Map 32 · Four des reliques · 39x33 · 121 upper · 5 events OK
+Map 33 · Veillée rouge · 39x33 · 146 upper · 4 events OK
+Map 34 · Trône de suie · 39x33 · 156 upper · 3 events OK
+Map 35 · Verger des rubans · 41x35 · 719 upper · 8 events OK
+Map 36 · Moulin de l’île · 41x35 · 670 upper · 6 events OK
+Map 37 · Marais des lucioles · 41x35 · 651 upper · 7 events OK
+Map 38 · Jardin du matin · 41x35 · 555 upper · 6 events OK
+Map 39 · Verger des épines · 41x35 · 716 upper · 6 events OK
+Map 40 · Moulin des noyés · 41x35 · 707 upper · 7 events OK
+Map 41 · Marais des âmes · 41x35 · 667 upper · 6 events OK
+Map 42 · Abbaye du dernier glas · 41x35 · 604 upper · 5 events OK
+Map 43 · Volière des aulnes · 41x35 · 466 upper · 5 events OK
+Map 44 · Phare des marées · 41x35 · 481 upper · 5 events OK
+Map 45 · Serre de lierre · 41x35 · 478 upper · 6 events OK
+Map 46 · Observatoire · 41x35 · 482 upper · 7 events OK
+Map 47 · Volière de fer · 41x35 · 525 upper · 5 events OK
+Map 48 · Phare des naufragés · 41x35 · 525 upper · 5 events OK
+Map 49 · Serre des ronces · 41x35 · 525 upper · 6 events OK
+Map 50 · Tour de l’éclipse · 41x35 · 525 upper · 7 events OK
+Map 51 · Pressoir des rubans · 41x35 · 257 upper · 5 events OK
+Map 52 · Chambre des écluses · 41x35 · 378 upper · 5 events OK
+Map 53 · Fanal du marais · 41x35 · 296 upper · 10 events OK
+Map 54 · Ligne du levant · 41x35 · 307 upper · 5 events OK
+Map 55 · Gare des lanternes · 41x35 · 257 upper · 12 events OK
+Map 56 · Cellier des ronces · 41x35 · 249 upper · 4 events OK
+Map 57 · Citerne des noyés · 41x35 · 354 upper · 6 events OK
+Map 58 · Crypte aux prismes · 41x35 · 315 upper · 7 events OK
+Map 59 · Convoi nocturne · 41x35 · 321 upper · 6 events OK
+Map 60 · Quai des ombres · 41x35 · 266 upper · 12 events OK
+Save on the disposable copy OK
+Map 01 · Valbois · 41x35 · 897 upper · 28 events OK
+Map 02 · Puits abandonné · 39x33 · 224 upper · 10 events OK
+Map 03 · Atelier du Fracasseur · 39x33 · 159 upper · 12 events OK
+Map 04 · Salle des automates · 39x33 · 192 upper · 10 events OK
+Map 05 · Grand treuil · 39x33 · 165 upper · 12 events OK
+Map 06 · Écluses · 39x33 · 195 upper · 13 events OK
+Map 07 · Station de pompage · 39x33 · 197 upper · 11 events OK
+Map 08 · Canal oublié · 39x33 · 168 upper · 14 events OK
+Map 09 · Réservoir · 39x33 · 209 upper · 10 events OK
+Map 10 · Champignonnière · 39x33 · 186 upper · 13 events OK
+Map 11 · Forge de quartz · 39x33 · 174 upper · 13 events OK
+Map 12 · Géodes · 39x33 · 198 upper · 12 events OK
+Map 13 · Faille de cristal · 39x33 · 199 upper · 10 events OK
+Map 14 · Armurerie · 39x33 · 118 upper · 12 events OK
+Map 15 · Hauts fourneaux · 39x33 · 178 upper · 12 events OK
+Map 16 · Conseil des braises · 39x33 · 161 upper · 13 events OK
+Map 17 · Cœur de la mine · 39x33 · 152 upper · 11 events OK
+Map 18 · Valcendre · 41x35 · 986 upper · 21 events OK
+Map 19 · Porche sans lune · 39x33 · 146 upper · 3 events OK
+Map 20 · Cloître du pendule · 39x33 · 134 upper · 3 events OK
+Map 21 · Beffroi fendu · 39x33 · 127 upper · 5 events OK
+Map 22 · Fosse du Limier · 39x33 · 113 upper · 2 events OK
+Map 23 · Vannes funèbres · 39x33 · 160 upper · 3 events OK
+Map 24 · Nef submergée · 39x33 · 151 upper · 4 events OK
+Map 25 · Crypte des marées · 39x33 · 138 upper · 4 events OK
+Map 26 · Baptistère · 39x33 · 121 upper · 2 events OK
+Map 27 · Chapelle des reflets · 39x33 · 165 upper · 3 events OK
+Map 28 · Nef du silence · 39x33 · 121 upper · 5 events OK
+Map 29 · Transept brisé · 39x33 · 158 upper · 5 events OK
+Map 30 · Œil de verre · 39x33 · 111 upper · 2 events OK
+Map 31 · Chambre du glas · 39x33 · 158 upper · 4 events OK
+Map 32 · Four des reliques · 39x33 · 121 upper · 5 events OK
+Map 33 · Veillée rouge · 39x33 · 146 upper · 4 events OK
+Map 34 · Trône de suie · 39x33 · 156 upper · 3 events OK
+Map 35 · Verger des rubans · 41x35 · 719 upper · 8 events OK
+Map 36 · Moulin de l’île · 41x35 · 670 upper · 6 events OK
+Map 37 · Marais des lucioles · 41x35 · 651 upper · 7 events OK
+Map 38 · Jardin du matin · 41x35 · 555 upper · 6 events OK
+Map 39 · Verger des épines · 41x35 · 716 upper · 6 events OK
+Map 40 · Moulin des noyés · 41x35 · 707 upper · 7 events OK
+Map 41 · Marais des âmes · 41x35 · 667 upper · 6 events OK
+Map 42 · Abbaye du dernier glas · 41x35 · 604 upper · 5 events OK
+Map 43 · Volière des aulnes · 41x35 · 466 upper · 5 events OK
+Map 44 · Phare des marées · 41x35 · 481 upper · 5 events OK
+Map 45 · Serre de lierre · 41x35 · 478 upper · 6 events OK
+Map 46 · Observatoire · 41x35 · 482 upper · 7 events OK
+Map 47 · Volière de fer · 41x35 · 525 upper · 5 events OK
+Map 48 · Phare des naufragés · 41x35 · 525 upper · 5 events OK
+Map 49 · Serre des ronces · 41x35 · 525 upper · 6 events OK
+Map 50 · Tour de l’éclipse · 41x35 · 525 upper · 7 events OK
+Map 51 · Pressoir des rubans · 41x35 · 257 upper · 5 events OK
+Map 52 · Chambre des écluses · 41x35 · 378 upper · 5 events OK
+Map 53 · Fanal du marais · 41x35 · 296 upper · 10 events OK
+Map 54 · Ligne du levant · 41x35 · 307 upper · 5 events OK
+Map 55 · Gare des lanternes · 41x35 · 257 upper · 12 events OK
+Map 56 · Cellier des ronces · 41x35 · 249 upper · 4 events OK
+Map 57 · Citerne des noyés · 41x35 · 354 upper · 6 events OK
+Map 58 · Crypte aux prismes · 41x35 · 315 upper · 7 events OK
+Map 59 · Convoi nocturne · 41x35 · 321 upper · 6 events OK
+Map 60 · Quai des ombres · 41x35 · 266 upper · 12 events OK
+PASS · 60 maps compared before and after editor save

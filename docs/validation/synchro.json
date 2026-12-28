@@ -1,0 +1,191 @@
+{
+  "vapeur": [
+    {
+      "frame": 9379,
+      "delta_ms": 0.0,
+      "score": 0.6588
+    }
+  ],
+  "essieu": [
+    {
+      "frame": 44991,
+      "delta_ms": 16.67,
+      "score": 0.3222
+    },
+    {
+      "frame": 45046,
+      "delta_ms": 16.67,
+      "score": 0.3887
+    },
+    {
+      "frame": 45177,
+      "delta_ms": 16.67,
+      "score": 0.3921
+    },
+    {
+      "frame": 45223,
+      "delta_ms": 16.67,
+      "score": 0.5351
+    },
+    {
+      "frame": 45353,
+      "delta_ms": 16.67,
+      "score": 0.365
+    },
+    {
+      "frame": 45411,
+      "delta_ms": 16.67,
+      "score": 0.3109
+    },
+    {
+      "frame": 45540,
+      "delta_ms": 16.67,
+      "score": 0.3906
+    },
+    {
+      "frame": 45586,
+      "delta_ms": 16.67,
+      "score": 0.5061
+    },
+    {
+      "frame": 45707,
+      "delta_ms": 16.67,
+      "score": 0.3719
+    },
+    {
+      "frame": 45762,
+      "delta_ms": 16.67,
+      "score": 0.3301
+    },
+    {
+      "frame": 45818,
+      "delta_ms": 16.67,
+      "score": 0.3865
+    },
+    {
+      "frame": 45874,
+      "delta_ms": 16.67,
+      "score": 0.365
+    }
+  ],
+  "ecluse": [
+    {
+      "frame": 47639,
+      "delta_ms": 0.0,
+      "score": 0.2906
+    },
+    {
+      "frame": 48182,
+      "delta_ms": 0.0,
+      "score": 0.3155
+    }
+  ],
+  "prisme": [
+    {
+      "frame": 50128,
+      "delta_ms": 0.0,
+      "score": 0.6964
+    },
+    {
+      "frame": 50289,
+      "delta_ms": 0.0,
+      "score": 0.6965
+    },
+    {
+      "frame": 50397,
+      "delta_ms": 0.0,
+      "score": 0.697
+    },
+    {
+      "frame": 50570,
+      "delta_ms": 0.0,
+      "score": 0.272
+    }
+  ],
+  "cristal": [
+    {
+      "frame": 51876,
+      "delta_ms": 0.0,
+      "score": 0.9952
+    },
+    {
+      "frame": 52425,
+      "delta_ms": 0.0,
+      "score": 0.9974
+    },
+    {
+      "frame": 53590,
+      "delta_ms": 0.0,
+      "score": 0.9933
+    },
+    {
+      "frame": 54495,
+      "delta_ms": 0.0,
+      "score": 0.9177
+    },
+    {
+      "frame": 55566,
+      "delta_ms": 0.0,
+      "score": 0.996
+    },
+    {
+      "frame": 57222,
+      "delta_ms": 0.0,
+      "score": 0.9929
+    },
+    {
+      "frame": 59659,
+      "delta_ms": 0.0,
+      "score": 0.9974
+    },
+    {
+      "frame": 60522,
+      "delta_ms": 0.0,
+      "score": 0.9973
+    }
+  ],
+  "lueur": [
+    {
+      "frame": 56588,
+      "delta_ms": 0.0,
+      "score": 0.6625
+    },
+    {
+      "frame": 58704,
+      "delta_ms": 0.0,
+      "score": 0.5698
+    },
+    {
+      "frame": 60209,
+      "delta_ms": 0.0,
+      "score": 0.4365
+    }
+  ],
+  "miroir": [
+    {
+      "frame": 1000,
+      "delta_ms": 0.0,
+      "score": 0.3911
+    },
+    {
+      "frame": 18249,
+      "delta_ms": 0.02,
+      "score": 0.386
+    },
+    {
+      "frame": 31712,
+      "delta_ms": 0.02,
+      "score": 0.4035
+    },
+    {
+      "frame": 43545,
+      "delta_ms": 0.0,
+      "score": 0.4015
+    },
+    {
+      "frame": 60980,
+      "delta_ms": 0.0,
+      "score": 0.3977
+    }
+  ]
+}

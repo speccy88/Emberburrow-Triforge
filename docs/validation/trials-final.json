@@ -1,0 +1,51 @@
+[
+  {
+    "scenario": "clock",
+    "start": "data.m59",
+    "end": "data.m59",
+    "passed": true,
+    "expired": true,
+    "originalTicks": 773,
+    "resumedTicks": 773
+  },
+  {
+    "scenario": "station",
+    "start": "data.m60",
+    "end": "data.m5",
+    "passed": true,
+    "unvisited": 6,
+    "declined": true,
+    "visited": 4,
+    "onePress": true
+  },
+  {
+    "scenario": "cart",
+    "start": "data.m56",
+    "end": "data.m51",
+    "passed": true,
+    "pushes": 9
+  },
+  {
+    "scenario": "sluice",
+    "start": "data.m52",
+    "end": "data.m57",
+    "passed": true,
+    "keys": 2
+  },
+  {
+    "scenario": "prism",
+    "start": "data.m53",
+    "end": "data.m53",
+    "passed": true,
+    "segments": 7,
+    "wells": 2
+  },
+  {
+    "scenario": "abbey",
+    "start": "data.m42",
+    "end": "data.m42",
+    "passed": true,
+    "phase": 3,
+    "restoredBoss": true
+  }
+]

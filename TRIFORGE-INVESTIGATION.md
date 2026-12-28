@@ -1,5 +1,7 @@
 # Triforge 1.0.6 – Mac M2 verification and Emberburrow design
 
+> Historical notes from the initial prototype. See the [current validation results](docs/Validation.md) for the full game, completed editor tests and measured performance.
+
 Date: 2026-12-27. Official release v1.0.6, API 14.5, ARM64. Installed /Applications/Triforge.app (316 MiB). Download SHA-256 matched the release checksums: 3a359d623601186141df405562d7e3a8a53bad7abc0b234f0fc07dc919770feb. Ad hoc signature verifies, not Apple-notarized; normal launch succeeded, Gatekeeper global assessments remained enabled, and no security attributes were stripped. The user-provided USA ROM was recognized, imported by the official launcher, and the original file hash stayed identical. Existing Snes9x and saves were not changed. Data resides in the normal Triforge application-support structure.
 
 ## Real local verification

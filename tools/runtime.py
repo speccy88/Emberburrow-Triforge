@@ -19,12 +19,29 @@ RUNTIME = WORK / "runtime"
 
 
 def source_data():
-    code = (ROOT / "project-id.txt").read_text().strip()
+    # The original workstation keeps the prototype ID outside Git. A clone
+    # can use a separate copy of the shared Emberburrow project in Triforge.
+    code = os.environ.get("VALBOIS_PROJECT_ID", "").strip()
+    if not code:
+        selected = next(
+            (f for f in [ROOT / "project-id.txt", ROOT / "local-project-id.txt"] if f.is_file()), None
+        )
+        if selected is None:
+            raise ValueError(
+                "Import Emberburrow in Triforge, then set VALBOIS_PROJECT_ID. See docs/Developper.md"
+            )
+        code = selected.read_text().strip()
     if not re.fullmatch("[A-Fa-f0-9]{40}", code):
         raise ValueError("Expected private project identifier")
     path = HOME / "LauncherData/roms" / code
     meta = json.loads((path / "rom.json").read_text())
-    assert meta.get("edited") and meta["base"] != code and meta["name"].startswith("Emberburrow")
+    if not (
+        meta.get("edited")
+        and meta.get("base")
+        and meta["base"] != code
+        and meta.get("name", "").startswith("Emberburrow")
+    ):
+        raise ValueError("Choose an imported Emberburrow game, not the player's base data")
     return path
 
 
@@ -164,7 +181,9 @@ def native(
     if project is None:
         project = folder / "base"
         stage(project, data)
-    assert Path(project).resolve().is_relative_to(WORK)
+    project = Path(project).resolve()
+    if not project.is_relative_to(WORK) or not (project / "zelda3_assets.dat").is_file():
+        raise ValueError(f"Expected a staged project with local data in .work, got {project}")
     profile = folder / "profile"
     profile.mkdir()
     if previous:
@@ -211,7 +230,11 @@ def native(
     if hold:
         args += ["--TF_HOLD=" + hold]
     invoke(args + list(extra), folder, timeout, runtime)
-    assert len(capture(folder)) == len(frames)
+    shots = capture(folder)
+    missing = set(frames).difference(item["frame"] for item in shots)
+    if missing:
+        issue = (folder / "stdout.txt").read_text(errors="replace")[-640:]
+        raise RuntimeError(f"{label} missing frames {sorted(missing)}. {issue}")
     for file in [folder / "stdout.txt", profile / "Mods/mods.log", folder / "engine.log"]:
         if file.exists():
             for line in file.read_text(errors="replace").splitlines():
