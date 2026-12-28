@@ -66,7 +66,7 @@ class Art:
         for d in ('characters','system','music','items','sounds','world','portraits'):
             (self.db/d).mkdir(exist_ok=True,parents=True)
         self.new={k:list(sheet_cells(SOURCES/(k+'.png'),w,h)) for k,w,h in
-                  [('sanctuaires',4,3),('veilleursdujour',4,3),('nocturnes',4,3),('aube',4,3),('lisiere',4,3),('valcendre',4,3),('veilleurs',4,3),('faille',4,3),('arsenal',4,3),('lio',4,3),('valbois',2,2),('chaton',4,3),('lanternes',2,2),('portes',4,2),('gardiens-alpha',4,2)]}
+                  [('profondeurs',4,3),('mausolees',4,3),('sanctuaires',4,3),('veilleursdujour',4,3),('nocturnes',4,3),('aube',4,3),('lisiere',4,3),('valcendre',4,3),('veilleurs',4,3),('faille',4,3),('arsenal',4,3),('lio',4,3),('valbois',2,2),('chaton',4,3),('lanternes',2,2),('portes',4,2),('gardiens-alpha',4,2)]}
         self.looks={}
     @lru_cache(maxsize=128)
     def full(self,atlas):

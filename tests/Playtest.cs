@@ -153,8 +153,18 @@ public sealed partial class Valbois
         if (padFrame%100==0 || padFrame>=1285 && padFrame<1318) Log($"Pair {padFrame} · aim {dx},{dy} · {Game.Link.Facing} · swing {Game.Link.SwordFrames} · hp {s.Health} · {Game.Link.IsSwingingSword} · sword {Game.Items[Equipment.Sword].Level} · prior {prior}");
         if (padFrame-lastSwing<=6) return Buttons.B;
         if (Game.Link.StunFrames>0 || Game.Link.IsSwingingSword) return Buttons.None;
+        int reach=s==guardian?27:19;
+        if (d>reach+5 || Math.Min(Math.Abs(dx),Math.Abs(dy))>reach)
+        {
+            // A shrine or chest can block the longer leg of the diagonal.
+            if (!CanMove(FeetX+DirX[dir]*4,FeetY+DirY[dir]*4,6))
+            {
+                if (dir<2 && dx!=0)dir=dx<0?2:3;
+                else if (dir>=2 && dy!=0)dir=dy<0?0:1;
+            }
+            return Way[dir];
+        }
         if ((int)Game.Link.Facing!=dir && d>3) return Way[dir];
-        if (d>(s==guardian?25:18)) return Way[dir];
         if (padFrame-lastSwing>17)
         {
             lastSwing=padFrame;

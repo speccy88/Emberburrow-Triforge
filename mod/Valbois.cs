@@ -144,7 +144,7 @@ public sealed partial class Valbois : Mod
             if(MirrorFrame()) return;
             if(Refuge && !busy) ResolveFootprints();
             // Triforge's fourth digit shifts the native item icons past their hidden
-            // HUD rectangles. Keep surplus gold at the village bank, in full 30s.
+            // HUD rectangles. Keep surplus gold at the village bank, in full 300s.
             if (Game.Link.Rupees>960)
             {
                 int deposit=(Game.Link.Rupees-661)/300*300;

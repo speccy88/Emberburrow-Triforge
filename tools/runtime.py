@@ -121,6 +121,10 @@ def native(label, *, data=ROOT/'data', project=None, boot='start', frames=(1000,
         if file.exists():
             for line in file.read_text(errors='replace').splitlines():
                 if re.search(r'Saving slot|Loading slot|error|crash|Exception|not played|\[World\]|\[Events\]', line,re.I):print(line[:300])
+    if use_mod or playtest:
+        log=(profile/'Mods/mods.log').read_text(errors='replace')
+        if '[Valbois] loaded:' not in log or re.search(r'Exception|\[error\]',log,re.I):
+            raise RuntimeError(f'Mod failed to load or crashed in {folder.name}')
     if (profile/'bug-log.jsonl').exists():
         for line in (profile/'bug-log.jsonl').read_text().splitlines()[-14:]:
             if '"gameFile","mod":"MapEvents"' in line:print(line[:500])

@@ -102,6 +102,10 @@ def validate(path):
         assert str(m['Music']) in db['music']
         assert (m['Width'],m['Height'])==(info['width'],info['height'])
         w,h=m['Width'],m['Height']
+        for lamp in info['lights']:
+            assert len(lamp)==4 and all(type(v) is int for v in lamp), (mid,lamp)
+            x,y,r,c=lamp
+            assert 0<=x<16*w and 0<=y<16*h and 0<r<192 and c in range(4), (mid,lamp)
         with Image.open(present(f'system/survey{mid-1}.png')) as mini:
             assert mini.size==(8*w,8*h)
         ts=tiles[m['Tileset']]

@@ -71,7 +71,7 @@ class Place:
             n=max(1,round(w*.67))
             self.block(round(x-(n-1)/2),round(y)-block+1,n,block)
     def light(self,x,y,r=38,col=0):
-        self.lights.append([round(x*16+8),round(y*16+8),r,col])
+        self.lights.append([round(x*16+8),round(y*16+8),round(r),col])
         shade(self.ground,x*16+8,y*16+8,r,74,[(255,173,60),(23,222,244),(212,116,255),(255,86,20)][col])
     def water(self,style=0):
         # Pixelated ripples in the palette of the corresponding Emberburrow chapter.
@@ -269,26 +269,23 @@ BOSSES={2:16,3:17,4:18,6:19,8:20,10:21,12:22,13:23,15:24,16:25}
 def mine(art,d,seed):
     m=Place(art,d,seed)
     rng,z=m.rng,m.zone
-    # Rounded rock chambers and straight metal galleries, cut from a solid field.
-    for i,(x,y) in enumerate(HUBS):
-        a,b=(6,4) if i==1 and d in BOSSES else (rng.randint(4,5),rng.randint(3,4))
-        if i in (7,4):a,b=5,4
-        m.rooms.append((x,y,a,b))
-        bevel=(1,2,3,1)[z]
-        for row in range(-b,b+1):
-            pad=max(0,abs(row)+bevel-b)
-            m.rect(x-a+pad,y+row,2*(a-pad)+1,1,'.')
-    for i,j in ((0,3),(2,5),(3,4),(4,5),(4,1),(6,7),(7,8),(1,0),(1,2),(3,6),(5,8),(4,7)):
-        if (i,j)==(4,7) and d in BENDS:continue
-        if (i,j)==(3,6) and BENDS.get(d)==1:continue
-        if (i,j)==(5,8) and BENDS.get(d)==-1:continue
-        if (i,j) in ((1,0),(1,2)) and (d in BOSSES or d%3==0):continue
-        if (i,j)==(6,7) and d%4==0: continue
-        if (i,j)==(7,8) and d%4==2 and d not in BENDS:continue
-        ax,ay=HUBS[i];bx,by=HUBS[j]
-        margin=rng.choice([1,1,2]) if i!=4 else 2
-        if ax==bx:m.rect(ax-margin,min(ay,by),margin*2+1,abs(ay-by)+1,'b' if (z==0 or i!=4) else '.')
-        else:m.rect(min(ax,bx),ay-margin,abs(bx-ax)+1,2*margin+1,'b' if z!=2 else '.')
+    from . import plans
+    if d==1:
+        # The first landing is a generous, rounded gallery around the wooden bridge.
+        for i,(x,y) in enumerate(HUBS):
+            a,b=(rng.randint(4,5),rng.randint(3,4))
+            if i in (7,4):a,b=5,4
+            m.rooms.append((x,y,a,b))
+            for row in range(-b,b+1):
+                pad=max(0,abs(row)+1-b)
+                m.rect(x-a+pad,y+row,2*(a-pad)+1,1,'.')
+        for i,j in ((0,3),(2,5),(3,4),(4,5),(4,1),(6,7),(7,8),(1,0),(1,2),(3,6),(5,8),(4,7)):
+            ax,ay=HUBS[i];bx,by=HUBS[j]
+            margin=rng.choice([1,1,2]) if i!=4 else 2
+            if ax==bx:m.rect(ax-margin,min(ay,by),margin*2+1,abs(ay-by)+1,'b')
+            else:m.rect(min(ax,bx),ay-margin,abs(bx-ax)+1,2*margin+1,'b')
+    else:
+        plans.spans(m,d)
     # The walkable bridge is the only crossing here, regardless of biome.
     m.rect(17,3,5,7,'.')
     m.rect(17,24,5,6,'.')
@@ -296,16 +293,9 @@ def mine(art,d,seed):
         if y==4:m.block(x-2,y-2,5,2)
         if y==4:m.block(x-2,y);m.block(x+2,y)
         if y==29:m.block(x-2,30,5,2)
-    # Liquid and stone cut through the central isthmus, respecting the route allowed on this floor.
-    m.rect(12,20,15,2,'~',SOLID)
-    if d not in BENDS: m.rect(17,19,5,4,'b')
-    if z==1:
-        for x in (2,23,34):
-            for y in (11,21):m.rect(x,y,3,2,'~',SOLID)
-        for x in (6,30):
-            if m.types[14,x]==FLOOR:m.rect(x,14,2,1,'s',SHALLOWS)
-    if z==2:
-        m.rect(17,11,5,2,'i',ICE)
+    if d==1:
+        m.rect(12,20,15,2,'~',SOLID)
+        m.rect(17,19,5,4,'b')
     if z==3:
         for x,y in [(15,16),(23,16),(6,8),(32,24),(16,25),(22,25)]:
             if m.types[y,x]==0:m.rect(x,y,1,1,'!',SPIKE)
@@ -332,10 +322,10 @@ def mine(art,d,seed):
     for y,x in zip(*np.where(m.climate=='!')):
         m.stamp('mineGear',9,int(x),int(y),1,1,False)
         m.light(int(x),int(y),19,3)
-    if d not in BENDS:m.bridge(17,19,5,4)
-    if z==0:m.rails(19,10,19 if d not in BENDS else 20)
-    if z==3:
-        for x in [17,21]:m.rails(x,11,19,4)
+    if d==1:
+        m.bridge(17,19,5,4)
+        m.rails(19,10,19)
+    else:plans.inlay(m,d,False)
     # Elevation is visual. The dark base of each wall is impassable.
     for y in range(1,m.h-1):
         for x in range(1,m.w-1):
@@ -351,24 +341,7 @@ def mine(art,d,seed):
             group=[('mineGear',[2,3,7]),('mineProps',[3,10,12]),('mineGear',[8,11,11]),('mineGear',[6,9,10])][z]
             m.stamp(group[0],rng.choice(group[1]),sx,sy,1.95,2.2,True,1,177,sign==1)
             m.light(sx,sy-.4,39,z)
-    for x,y in [(16,6),(22,6),(16,14),(22,14),(16,24),(22,24)]:
-        if m.types[y,x]==SOLID:continue
-        s,k=[('mineGear',3),('grove',4),('mineProps',7),('mineGear',6)][z]
-        m.stamp(s,k,x,y,1.75,2.4,True,1,148,x>19)
-        m.light(x,y-.85,49,z)
-    for i in [0,2,6,8]:
-        x,y=HUBS[i]
-        m.stamp('caches',rng.choice([8,9,12]),x-2,y+2,1.35,1.35,True,1,165)
-        m.stamp('caches',rng.choice([8,13]),x+2,y-1,1.45,1.45,True,1,155)
-    # A local landmark for each landing. Group props along a chamber's far wall
-    # instead of obscuring the floor where the player, the levers and the doors are.
-    feature={1:5,2:4,3:4,4:5,5:6,6:6,7:7,8:7,9:8,10:9,11:9,12:9,13:10,14:11,15:10,16:11}[d]
-    side={1:4,2:5,3:5,4:4,5:7,6:7,7:6,8:6,9:9,10:8,11:8,12:8,13:11,14:10,15:11,16:10}[d]
-    for x,y,n,scale in [(13,14,feature,3),(25,14,side,2.4),(13,5,feature,2.6),(25,5,feature,2.6)]:
-        m.stamp('lio',n,x,y,scale,scale,True,1,152,x>19)
-        m.light(x,y-.6,33 if n!=11 else 44,z)
-    for x in [5,33]:
-        m.stamp('lio',feature,x,22,2.25,2.25,True,1,176,x==33)
+    plans.dress(m,d,False)
     m.stamp('portes',z+4,19,4,4.25,4.25,False,0,180)
     m.stamp('portes',z,19,31,4.7,4.7,False,0,186)
     for x,y in ((19,5),(19,28)):m.light(x,y,47,z)

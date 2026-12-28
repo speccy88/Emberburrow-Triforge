@@ -84,29 +84,11 @@ def cloister(art,d,seed):
     v=new(art,d,seed)
     z,rng=v.zone,v.rng
     v.rect(0,0,39,33,'#',SOLID)
-    def vault(x,y,a,b,t='.'):
-        for row in range(-b,b+1):
-            step=max(0,abs(row)+min(3,b)-b)
-            v.rect(x-a+step,y+row,(a-step)*2+1,1,t)
+    from . import plans
+    plans.spans(v,d,True)
     def hall(x0,y0,x1,y1,margin=1):
         if x0==x1:v.rect(x0-margin,min(y0,y1),margin*2+1,abs(y1-y0)+1,'h')
         else:v.rect(min(x0,x1),y0-margin,abs(x1-x0)+1,margin*2+1,'h')
-    # Each inscription is a different plan for the nave. x denotes a place
-    # on the far side of an intentional break which has to be reached by crossing.
-    abbey=d%4==0
-    vault(19,8,8 if abbey else 6,5)
-    vault(19,25,6,4)
-    vault(19,16,7 if d in (10,13,14) else 5,4)
-    for x in (7,31):
-        for y in (7,16,25):vault(x,y,rng.randint(4,5),rng.randint(3,4))
-    # Horizontal galleries, ordered north to south. L or R is a single buttress.
-    pattern=['','BLR','BRB','BBL','BBB','LLB','BRR','RBL','BLB','LBR','RBL','BBR','BRB','BLR','RBB','LBR','BBB'][d]
-    for y,marks in zip((7,16,25),pattern):
-        if marks in 'LB':hall(7,y,19,y,2 if y==16 else 1)
-        if marks in 'RB':hall(19,y,31,y,2 if y==16 else 1)
-    for x in (7,19,31):
-        if x==19 or d%5!=x%5:hall(x,7,x,16,2 if x==19 else 1)
-        if x==19 or d%3!=x%3:hall(x,16,x,25,2 if x==19 else 1)
     # The tide blocks the south crossing. On these levels the bridge in
     # Emberburrow is essential, even though both ends lie in the crypt.
     if d in SHELVES:v.rect(0,20,39,2,'~',SOLID)
@@ -130,10 +112,6 @@ def cloister(art,d,seed):
         v.rect(19,13,1,1,'p')
         hall(7,7,7,16,1)
         hall(7,7,19,7,1)
-    if z==1:
-        for x in (8,29):v.rect(x,8,2,1,'w',SHALLOWS)
-    if z==2:
-        for x in (17,20):v.rect(x,23,2,2,'i',ICE)
     if z==3:
         for x,y in [(11,7),(27,7),(17,9),(21,9),(14,16),(24,16),(18,23),(20,23)]:
             if v.types[y,x]==FLOOR:v.rect(x,y,1,1,'!',SPIKE)
@@ -171,27 +149,10 @@ def cloister(art,d,seed):
     for y,x in zip(*np.where(v.climate=='!')):
         v.stamp('mineGear',9,int(x),int(y),1,1,False)
         v.light(int(x),int(y),20,3)
-    # No props obstruct ritual objects, their approach tiles or the archery sight lines.
-    for x in [7,31]:
-        for y in (7,16,25):
-            for sign in (-1,1):
-                a,b=x+sign*3,y-2
-                if v.types[b,a]==SOLID:continue
-                t=rng.choice([[8,9,4],[4,5,6],[8,10,5],[9,6,8]][z])
-                v.stamp('valcendre',t,a,b,2.2 if t!=10 else 2.6,3.1,True,1,164,sign==1)
-                if t in (5,9,10):v.light(a,b-1,47,[3,1,2,3][z])
-    for y in (5,14,23):
-        for x in [15,23]:
-            if v.types[y,x]==SOLID:continue
-            v.stamp('valcendre',8 if y!=5 else 6,x,y,1.7 if y!=5 else 2.5,3.6,True,1,188)
-            v.light(x,y-1,46,[1,1,2,3][z])
-    for x,y in [(16,18),(22,18),(16,27),(22,27),(16,9),(22,9)]:
-        if v.types[y,x]==FLOOR:
-            v.stamp('valcendre',5,x,y,1.1,2.35,True,1,162)
-            v.light(x,y-1,49,[1,1,2,3][z])
-    v.stamp('valcendre',[9,7,10,0][z],19,4,5,5,False,0,172)
+    plans.inlay(v,d,True)
+    plans.dress(v,d,True)
     v.block(17,3,5,2)
-    if d==1:v.block(22,4)
+    if d==1:v.block(22,3,1,2)
     v.light(19,4,57,z)
     v.light(19,25,64,2)
     return v

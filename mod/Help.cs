@@ -30,7 +30,7 @@ public sealed partial class Valbois
                 ("V",T("Passer à l’objet suivant","Cycle through items")),
                 ("A",T("Utiliser l’objet équipé","Use equipped item"))],
             _=>[
-                ("Z",T("Maintenir puis relâcher : vrille","Hold then release to spin")),
+                ("Z",T("Maintenir, relâcher pour la vrille","Hold then release to spin")),
                 ("X",T("Dans le sac, équiper un objet","Equip an item in the bag")),
                 ("A",T("Tirer dans la direction du regard","Shoot in the facing direction")),
                 ("E",T("Enfiler une pièce d’équipement","Wear a piece of equipment")),

@@ -51,7 +51,9 @@ public sealed partial class Valbois
                 sets.TryGetValue(map.GetProperty("Tileset").GetInt32(),out var tiles))
             {
                 int index=map.GetProperty("Id").GetInt32()-1;
+                if(index<0 || index>=book.Areas.Length)continue;
                 paint[index]=(own.GetBytesFromBase64(),tiles);
+                PreviewCollision(book.Areas[index],map.GetProperty("Width").GetInt32(),map.GetProperty("Height").GetInt32());
                 atlasNames[index]=images[map.GetProperty("Tileset").GetInt32()];
             }
     }
@@ -60,6 +62,38 @@ public sealed partial class Valbois
         if (map.stencil==null || 2*n+1>=map.stencil.Length) return null;
         int index=BinaryPrimitives.ReadUInt16LittleEndian(map.stencil.AsSpan(2*n))-1;
         return index<0 || index>=map.types.Length?null:(TileBehavior)map.types[index];
+    }
+    private static char Passability(TileBehavior? tile,char old)=>tile switch {
+        null=>old,TileBehavior.Solid or TileBehavior.DeepWater or TileBehavior.Pit=>'1',
+        TileBehavior.Spikes=>'D',TileBehavior.Ice=>'E',TileBehavior.ShallowWater=>'9',_=>'0'
+    };
+    // The very first mirror landing on an edited map must also respect GD.
+    // BehaviorAt can only read the current world. Inspect the twin's saved
+    // own layer now, then defer to the live behavior when that map opens.
+    private void PreviewCollision(Area a,int width,int height)
+    {
+        if (width!=a.Width || height!=a.Height) return;
+        var own=paint[a.Index];
+        vacated.TryGetValue(a.Index,out var stale);
+        int diff=0;
+        for(int y=0;y<height;y++)
+        {
+            var row=a.Grid[y].ToCharArray();
+            for(int x=0;x<width;x++)
+            {
+                var tile=Painted(own,y*width+x);
+                if(stale!=null)
+                {
+                    if(stale.Contains((x,y)))tile=TileBehavior.Floor;
+                    if(a.Objects.Any(o=>o.Solid && o.X==x && o.Y==y))tile=TileBehavior.Solid;
+                }
+                char next=Passability(tile,row[x]);
+                if(next!=row[x])diff++;
+                row[x]=next;
+            }
+            a.Grid[y]=new string(row);
+        }
+        if(diff>0)Log($"Editor collision · site {a.Index} · {diff} changes");
     }
     private void FollowPaint(ModWorld map)
     {
@@ -93,10 +127,7 @@ public sealed partial class Valbois
                     if(stale.Contains((x,y))) tile=TileBehavior.Floor;
                     if(area.Objects.Any(o=>o.Solid && o.X==x && o.Y==y)) tile=TileBehavior.Solid;
                 }
-                row[x]=tile switch {
-                    null=>old,TileBehavior.Solid or TileBehavior.DeepWater or TileBehavior.Pit=>'1',
-                    TileBehavior.Spikes=>'D',TileBehavior.Ice=>'E',TileBehavior.ShallowWater=>'9',_=>'0'
-                };
+                row[x]=Passability(tile,old);
                 if(row[x]!=old) diff++;
             }
             grid[y]=new string(row);
