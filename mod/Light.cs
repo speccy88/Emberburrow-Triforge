@@ -25,7 +25,8 @@ public sealed partial class Valbois
             if (q.X < -size || q.Y < -size || q.X>p.Width+size || q.Y>p.Height+size) continue;
             p.Glow(q,size,size,Tints[l[3]+1]*(floor>0?.16f:.085f));
         }
-        if(floor==0 && V(2)==0 && (!S(1)||S(2)&&!S(3)||S(4)&&!S(5)||S(6)&&!S(7)||S(8)&&!S(9)))
+        MirrorLight(p);
+        if(!Shadow && floor==0 && V(2)==0 && (!S(1)||S(2)&&!S(3)||S(4)&&!S(5)||S(6)&&!S(7)||S(8)&&!S(9)))
         {
             var leon=area.Objects.FirstOrDefault(o=>o.Kind=="npc" && o.Index==8);
             if (leon==null || Range(FeetX-leon.X*16-8,FeetY-leon.Y*16-8)<24) return;

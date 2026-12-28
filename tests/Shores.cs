@@ -1,0 +1,76 @@
+// Controller-only: find a path through both projections. It has no game-state writes.
+namespace Emberburrow;
+public sealed partial class Valbois
+{
+    private Buttons Use(int key)
+    {
+        var a=book.Areas[key/100];
+        var mark=a.Objects.First(o=>o.EventId==key);
+        Target(key,mark.Fr);
+        return Navigate(mark.X,mark.Y,true,a.Index>=17);
+    }
+    private bool onlyArm;
+    private Buttons Ritual(Rite r)
+    {
+        Target(r.EventId,r.Fr);
+        if(r.Action<0)return Use(r.EventId);
+        int range=r.Action==0?1:floor==6?4:2;
+        int dx=r.X*16+8-FeetX,dy=(r.Y+range)*16+8-FeetY;
+        if(r.Action==6 && V(13)==0) return Use((17+floor)*100+30);
+        if(Shadow!=r.Shadow || Range(dx,dy)>=9)return Navigate(r.X,r.Y+range,false,r.Shadow);
+        if(Math.Abs(dx)>2)return dx<0?Buttons.Left:Buttons.Right;
+        if(Math.Abs(dy)>2)return dy<0?Buttons.Up:Buttons.Down;
+        if(Game.Link.StunFrames>0 || Game.Link.IsSwingingSword || padFrame<rest) return Buttons.None;
+        if(r.Action>0 && Equipped?.Id!=r.Action)
+        {
+            useNext=r.Action; onlyArm=true;return Tap(Buttons.Start);
+        }
+        if((int)Game.Link.Facing!=0)return Buttons.Up;
+        var tap=Tap(r.Action==0?Buttons.B:Buttons.Y);
+        if(tap!=Buttons.None)rest=padFrame+44;
+        return tap;
+    }
+    private Buttons Navigate(int tx,int ty,bool action,bool dark=false)
+    {
+        int cx=FeetX>>4,cy=FeetY>>4,dx=tx-cx,dy=ty-cy;
+        if(Math.Abs(dx)+Math.Abs(dy)<=1 && action && dark==Shadow)
+        {
+            int toward=dx<0?2:dx>0?3:dy<0?0:1;
+            if ((dx!=0 || dy!=0) && (int)Game.Link.Facing!=toward) return Way[toward];
+            return Tap(Buttons.A,12);
+        }
+        if(cx==tx && cy==ty && dark==Shadow) return Buttons.None;
+        var lit=book.Areas[floor];
+        var shade=book.Areas[floor+17];
+        bool gate(bool other,int x,int y)=>!other && (floor==0 ? y==8 && x>=19 && x<=21 : (y==4||y==29) && x>=18 && x<=20);
+        bool free(Area a,int x,int y)=> a.Free(x,y) && a.Grid[y][x]!='D';
+        PriorityQueue<(int x,int y,int dir,bool other),int> queue=new();
+        var cost=new int[2,area.Width,area.Height];
+        queue.Enqueue((cx,cy,-1,Shadow),1);
+        bool allowed=S(1);
+        int dir=-1;
+        while(queue.TryDequeue(out var v,out int priority))
+        {
+            int t=v.other?1:0;
+            if(v.x==tx && v.y==ty && dark==v.other) { dir=v.dir;break; }
+            if(cost[t,v.x,v.y]!=0)continue;
+            cost[t,v.x,v.y]=priority;
+            var here=v.other?shade:lit;
+            for(int i=0;i<4;i++)
+            {
+                int x=v.x+DirX[i],y=v.y+DirY[i],way=v.dir<0?i:v.dir;
+                bool target=x==tx && y==ty && dark==v.other;
+                if (!target && (!free(here,x,y) || gate(v.other,x,y)))continue;
+                if(cost[t,x,y]==0)queue.Enqueue((x,y,way,v.other),priority+1);
+            }
+            if(allowed && !gate(false,v.x,v.y) && free(v.other?lit:shade,v.x,v.y) && free(here,v.x,v.y) && cost[1-t,v.x,v.y]==0)
+                queue.Enqueue((v.x,v.y,v.dir<0?4:v.dir,!v.other),priority+9);
+        }
+        if(dir<0)return Buttons.None;
+        if(dir==4)return Tap(Buttons.Select,15);
+        int offX=FeetX%16-8,offY=FeetY%16-8;
+        if(dir<=1 && Math.Abs(offX)>1)return offX>0?Buttons.Left:Buttons.Right;
+        if(dir>=2 && Math.Abs(offY)>1)return offY>0?Buttons.Up:Buttons.Down;
+        return Way[dir];
+    }
+}

@@ -28,7 +28,7 @@ public sealed partial class Valbois
     {
         if (area == null || !Game.World.IsPlaying || V(2) != 0 || panel==Panel.End) return;
         panel = panel==next ? Panel.None : next;
-        training=-1; chapter=0;
+        training=-1; chapter=0; lookingAcross=false;
         cursor = panel==Panel.Bag ? Math.Max(0,Owned().IndexOf(Equipped)) : 0;
         if (panel==Panel.Gear) { counterTab=AtCounter(Nearby()); UpdateStock(null); }
         Play("tap",.25f);
@@ -42,7 +42,7 @@ public sealed partial class Valbois
         prior=input.Held;
         if (Game.Ui.Title.IsShown || Game.Ui.FileSelect.IsAnyShown) { WelcomeInput(input,pressed); return; }
         if (area==null || !Game.World.IsPlaying) return;
-        if (V(2)>0)
+        if (V(2)>0 && V(2)<book.Lines.Length)
         {
             input.Held &= book.Lines[V(2)].Choice ? Buttons.A|Buttons.B : Buttons.A;
             return;
@@ -57,7 +57,7 @@ public sealed partial class Valbois
         if (panel==Panel.None)
         {
             if (has(Buttons.Start)) Toggle(Panel.Bag);
-            else if (has(Buttons.Select)) Toggle(Panel.Journal);
+            else if (has(Buttons.Select)) RequestMirror();
             else if (has(Buttons.X)) Toggle(Panel.Map);
             else if (has(Buttons.L)) Toggle(Panel.Gear);
             else if (has(Buttons.R)) Cycle();
@@ -81,10 +81,11 @@ public sealed partial class Valbois
             if (has(Buttons.A|Buttons.B|Buttons.Start)) { panel=Panel.None; SetFlag(19); }
         }
         else if (has(Buttons.Start|Buttons.Select|Buttons.B|Buttons.X) || (panel==Panel.Map && has(Buttons.A))) { panel=Panel.None; Play("tap",.22f); }
+        else if (panel==Panel.Map && has(Buttons.Left|Buttons.Right|Buttons.Y)) { lookingAcross=!lookingAcross; cursor=0; Play("tap"); }
         else if (panel==Panel.Journal && has(Buttons.Left|Buttons.Right))
         {
-            chapter=(chapter+(has(Buttons.Left)?3:1))%4;
-            cursor=chapter==1 && floor>0 ? floor-1:0;
+            chapter=(chapter+(has(Buttons.Left)?4:1))%5;
+            cursor=chapter==4?floor:chapter==1 && floor>0 ? floor-1:0;
             Play("tap",.22f);
         }
         else if (panel==Panel.Bag && has(Buttons.Y | Buttons.L)) Toggle(Panel.Gear);

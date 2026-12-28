@@ -149,9 +149,11 @@ class Place:
         path.parent.mkdir(exist_ok=True)
         atlas.save(path)
         mid=self.d+1
-        return dict(Id=mid,Name=SCENES[self.d],Folder=self.zone+1,Width=self.w,Height=self.h,
-            Look=44 if not self.d else 67,Music=2 if not self.d else [18,17,20,22][self.zone],Tileset=mid,
-            Tiles=encode([0]*len(lower)),Own=encode(lower),Upper=encode(top,32)),dict(Id=mid,Name=SCENES[self.d],Picture=rel,Types=types)
+        name=self.name if hasattr(self,"name") else SCENES[self.d]
+        music=self.music if hasattr(self,"music") else 2 if not self.d else [18,17,20,22][self.zone]
+        return dict(Id=mid,Name=name,Folder=getattr(self,"folder",self.zone+1),Width=self.w,Height=self.h,
+            Look=44 if not self.d else 67,Music=music,Tileset=mid,
+            Tiles=encode([0]*len(lower)),Own=encode(lower),Upper=encode(top,32)),dict(Id=mid,Name=name,Picture=rel,Types=types)
 
 def village(art,seed):
     v=Place(art,0,seed)

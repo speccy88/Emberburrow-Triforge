@@ -1,5 +1,6 @@
 """Build Triforge events. Branches, transfers and inventory live in the editor's EventBook."""
 import random, textwrap, unicodedata
+from . import twilight as tw, reflection as dark
 from .equipment import equipment, SEALS
 from .world import BOSSES, LOCKS, BENDS, DOWN, UP, BACK, LAND, ARRIVE, MINE, SCENES, EN
 from .lore import NAMES, ROLES, FOES, PRIZES, STORIES, POOLS, LAMPS, LOCALS, BIOMES, AREAS, RELICS
@@ -46,6 +47,12 @@ class Book:
             self.flags[i*2]=fr+' en poche'
             self.flags[i*2+1]=fr+' à Valbois'
         for d,m in enumerate(places):
+            if d>=17:
+                depth=d-17
+                z=0 if depth==0 else m.zone+1
+                self.maps.append(dict(index=d,fr=dark.NAMES[depth],en=dark.TITLES[depth],zoneFr=dark.ZONES[z],zoneEn=dark.REGIONS[z],width=m.w,height=m.h,
+                    zone=z,lights=m.lights,objects=[],spawns=[],grid=[],bend=0,brake=0,boss=-1))
+                continue
             z=0 if d==0 else m.zone+1
             self.maps.append(dict(index=d,fr=SCENES[d],en=EN[d],zoneFr=BIOMES[z],zoneEn=AREAS[z],width=m.w,height=m.h,
                 zone=z,lights=m.lights,objects=[],spawns=[],grid=[],bend=BENDS.get(d,0),brake=(1+LOCKS[d] if d in LOCKS else 0),boss=BOSSES.get(d,-1)))
@@ -55,22 +62,31 @@ class Book:
         self.inventory()
         self.town()
         for d in range(1,17):self.mine(d,seed)
+        tw.add_campaign(self,seed)
         self.journal()
         for m,entry in zip(places,self.maps):
             entry['grid']=[''.join(format(int(n),'X') for n in row) for row in m.types]
     def write(self):
         vars=['Lanternes','Réplique','Réponse','Palier le plus bas','Minerai','Potions de vie','Potions de mana','Créatures repoussées','Lame forgée','Rang','Expérience','Dépôt','Flèches','Points de talent','Style de combat','Langue','Récits lus','Étage actuel','Chevalier','Projectile','Éclaireuse','Arcaniste']
         vars.extend([f'Accord · {fr}' for _,_,_,_,fr,_ in SEALS])
-        vars.extend(['']*(31-len(vars)))
+        vars.extend(['Noms du registre','Tirs du carquois','Traversées','Rive','Étage des groupes de combat'])
         found={'drop':'Trouvaille','shop':'Boutique','chest':'Coffre','echo':'Écho'}
         vars.extend([f"{found[g['origin']]} · {g['fr']}" for g in self.gear])
+        vars.extend(['']*(99-len(vars)))
+        vars.extend(['Santé · '+m['fr'] for m in self.maps])
+        vars.extend(['']*(139-len(vars)))
+        vars.extend(['Ennemis repoussés · '+m['fr'] for m in self.maps])
         eventbook=dict(Version=1,Switches=[self.flags.get(i,'') for i in range(1,max(self.flags)+1)],Variables=vars,
             Events=sorted(self.events,key=lambda e:e['Id']),Common=self.common,NextEventId=max(e['Id'] for e in self.events)+1,NextCommonId=1+max(c['Id'] for c in self.common))
         people=[dict(name=n,fr=r[0],en=r[1]) for n,r in zip(NAMES,ROLES)]
-        foes=[dict(fr=f,en=e) for f,e,_ in FOES]
+        people.extend([dict(name='Miette',fr='Voix du puits',en='Voice in the well'),dict(name='Oswin',fr='Scribe des disparus',en='Scribe of the lost')])
+        foes=[dict(fr=f,en=e) for f,e,_ in FOES]+[dict(fr=f,en=e) for f,e in dark.SPIRITS]
         prizes=[dict(index=d,fr=p[0],en=p[1]) for d,p in PRIZES.items()]
         echoes=[dict(index=i,depth=d,x=x,y=y,kind=k,fr=f,en=e) for i,(d,x,y,k,f,e) in enumerate(SEALS)]
-        meta=dict(version=1,gear=self.gear,echoes=echoes,people=people,foes=foes,prizes=prizes,notes=[dict(fr=fr,en=en) for fr,en in STORIES],areas=self.maps,lines=self.lines,items=self.items,tasks=self.tasks)
+        rites=[stage for d in tw.RITES for stage in tw.steps(d)]
+        trials=[dict(index=i,fr=f,en=e,hintFr=h,hintEn=a) for i,(f,e,h,a) in enumerate(tw.TRIALS)]
+        souls=[dict(index=i,name=n,fr=f,en=e) for i,(n,f,e) in enumerate(tw.MEMORIES,1)]
+        meta=dict(version=2,rites=rites,trials=trials,souls=souls,gear=self.gear,echoes=echoes,people=people,foes=foes,prizes=prizes,notes=[dict(fr=fr,en=en) for fr,en in STORIES],areas=self.maps,lines=self.lines,items=self.items,tasks=self.tasks)
         dbitems=[dict(id=i['id'],name=i['fr'],does='common',icon=i['icon'],common=i['id'],magic=0) for i in self.items]
         return eventbook,meta,dbitems
     def line(self,i,fr,en,choice=False):
@@ -117,8 +133,8 @@ class Book:
         talk=lambda fr,en:self.line(8,fr,en)
         intro=talk('Lio, notre apprenti, n’est pas remonté. Quatre lanternes guidaient les équipes jusqu’au puits. Elles se sont toutes éteintes.',
                    'Our apprentice Lio is still down there. Four lanterns once guided the crews back to the well. Every flame has gone out.')
-        intro+=talk('Traverse le pont au nord. Le Gardien du treuil a la lanterne de cuivre, à l’étage 4. Utilise la cloche de rappel pour revenir.',
-                    'Cross the bridge to the north. The Winch Keeper holds the copper lantern on floor 4. Use the return bell to get home.')
+        intro+=talk('Prends le miroir. Ici, presse D pour voir Valcendre. Parle à Miette sur la place, puis reviens avec D. Tu trouveras la première flamme à l’étage 4.',
+                    'Take this mirror. Press D here to see Valcendre. Speak to Miette in the square, then come back with D. The first flame is on floor 4.')
         intro+=[sw(1),sw(14),item(5),item(8),item(9),inc(6,3),inc(7,1),var(9,1),var(10,1),inc(13,12),snd(0x20B)]
         pages=[pg(intro),pg(talk(*STORIES[1]),1)]
         thanks=[
@@ -221,7 +237,7 @@ class Book:
             # The left rail always returns to floor one. The central and right rails serve the deepest reached floor.
             p=[touch(self.line(-1,'Léon t’attend sur la place, au sud du pont.','Léon is waiting in the square south of the bridge.'))]
             for d in range(1,2 if dx<0 else 17):
-                p.append(touch([transfer(d,LAND)],1,0 if d==1 else 120+d))
+                p.append(touch(on(220,[transfer(d,LAND)],self.line(-1,'Le grelot est muet. Presse D et parle à Miette sur la place de Valcendre.','The bell is silent. Press D and talk to Miette in the square in Valcendre.')),1,0 if d==1 else 120+d))
             self.ev(0,20+k,(MINE[0]+dx,MINE[1]),'Mine · '+str(k+1),p,'gate',index=dx)
         for j,x in enumerate([15,17,23,25],1):
             fr,en=LAMPS[j-1]
@@ -285,6 +301,7 @@ class Book:
             msg=self.line(-1,f'Le frein est serré. Cherche le levier à l’{side}, à mi-hauteur de la galerie.',
                 'Brake engaged. Look halfway down the '+('west' if LOCKS[d]==0 else 'east')+' tunnel for a lever.')
             route+=cond((0,40+d,0),msg+[op('exit')])
+        route+=cond((0,tw.seal(d),0),[*self.line(-1,*tw.TRIALS[d][2:]),op('exit')])
         if d in BOSSES:
             fr,en,_=FOES[BOSSES[d]]
             route+=cond((0,20+d,0),[*self.line(-1,fr+' garde le passage. Frappe après sa charge.',en+' guards the way. Strike after the charge.'),op('exit')])

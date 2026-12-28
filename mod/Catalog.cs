@@ -85,8 +85,28 @@ internal sealed class Echo : Pair
     public int X { get; set; }
     public int Y { get; set; }
 }
+internal sealed class Rite : Pair
+{
+    public int Depth {get;set;}
+    public int EventId {get;set;}
+    public int X {get;set;}
+    public int Y {get;set;}
+    public int Action {get;set;}
+    public bool Shadow {get;set;}
+    public string Sprite {get;set;}
+    public int Requires {get;set;}
+    public int Flag {get;set;}
+}
+internal sealed class Trial : Pair
+{
+    public string HintFr {get;set;}
+    public string HintEn {get;set;}
+}
 internal sealed class Catalog
 {
+    public Rite[] Rites {get;set;}
+    public Trial[] Trials {get;set;}
+    public Pair[] Souls {get;set;}
     public int Version { get; set; }
     public int Seed { get; set; }
     public Area[] Areas { get; set; }

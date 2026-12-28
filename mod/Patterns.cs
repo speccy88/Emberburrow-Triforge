@@ -4,12 +4,12 @@ public sealed partial class Valbois
     // Wind-ups adapt the original mine's rushes, marked ground, guards and area attacks.
     // Targets lock at the beginning of a move. A dodge remains valid while the keeper turns.
     private enum MoveKind { Rush, Fan, Mark, Shock }
-    private static bool MayGuard(Fighter f) => f.Kind is 6 or 10 or 12 or 14 or 18 or 21 or 22 or 23;
+    private static bool MayGuard(Fighter f) => f.Kind is 6 or 10 or 12 or 14 or 18 or 21 or 22 or 23 or 28;
     private MoveKind NextMove(Fighter f,int distance)
     {
         int turn=f.Phase+1;
         if (f.Elite && distance<=48 && turn%(f.Kind is 16 or 22 or 25 ? 2:3)==0) return MoveKind.Shock;
-        if (turn%2==0 && f.Kind is 9 or 13 or 15 or 19 or 20 or 21 or 24 or 25) return MoveKind.Mark;
+        if (turn%2==0 && f.Kind is 9 or 13 or 15 or 19 or 20 or 21 or 24 or 25 or 27 or 29) return MoveKind.Mark;
         return f.Archer || f.Kind==25 || f.Elite && turn%3==0 ? MoveKind.Fan : MoveKind.Rush;
     }
     private bool Sight(int x,int y,int tx,int ty)
@@ -22,8 +22,8 @@ public sealed partial class Valbois
     private static int Radius(Fighter f) => f.Action==MoveKind.Shock ? 45 : f.Elite ? 24:18;
     private void CallForHelp(Sprite s,Fighter f)
     {
-        if (S(200+floor)) return;
-        int kind=f.Kind switch { 16=>2,17=>3,18=>5,19=>8,20=>9,21=>10,22=>11,23=>7,24=>4,_=>13 };
+        if (S(WaveFlag)) return;
+        int kind=f.Kind switch { 26=>3,27=>9,28=>10,29=>14,16=>2,17=>3,18=>5,19=>8,20=>9,21=>10,22=>11,23=>7,24=>4,_=>13 };
         // All positions are evaluated in the live map. An occupied landing is never a spawn.
         ReadOnlySpan<(int,int)> points=[(-45,0),(45,0),(-32,-25),(32,-25),(0,46),(0,-39)];
         foreach (var (dx,dy) in points)
@@ -35,11 +35,11 @@ public sealed partial class Valbois
             var a=creature.Spawn(x,y);
             if (a==null) return;
             var helper=a.Data<Fighter>();
-            helper.Stage=floor; helper.Index=93; helper.Kind=kind;
+            helper.Stage=Site; helper.Index=93; helper.Kind=kind;
             helper.Max=helper.Hp=Math.Max(2,f.Max/9);
             helper.Wait=44; helper.Alerted=true; helper.Style=2;
             foes.Add(a);
-            SetFlag(200+floor);
+            SetFlag(WaveFlag);
             FloatText(a,T("Renfort","Reinforcement"),Aqua,58);
             Log($"Reinforcement {floor} · {kind} · {x},{y}");
             Play("lever",.23f);

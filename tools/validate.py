@@ -26,12 +26,12 @@ def reachable(walkable,start,stops):
 def validate(path):
     path=Path(path).resolve()
     world,book,db,meta=load(path)
-    assert world['Kind']=='Empty' and world['Version']==book['Version']==meta['version']==1
+    assert world['Kind']=='Empty' and world['Version']==book['Version']==1 and meta['version']==2
     assert world['Start']=={'Map':1,'X':20,'Y':24}
     maps={m['Id']:m for m in world['Maps']}
     tiles={s['Id']:s for s in world['Tilesets']}
-    assert len(world['Maps'])==len(world['Tilesets'])==len(meta['areas'])==17
-    assert set(maps)==set(tiles)==set(range(1,18))
+    assert len(world['Maps'])==len(world['Tilesets'])==len(meta['areas'])==34
+    assert set(maps)==set(tiles)==set(range(1,35))
     assert {m['Folder'] for m in maps.values()}=={0}|{f['Id'] for f in world['Folders']}
     assert world['NextMapId']>max(maps)
     assets=path/'zelda3_database'
@@ -95,6 +95,7 @@ def validate(path):
             assert depth==0
     problems=[]
     total=0
+    grids={}
     for mid,m in maps.items():
         info=meta['areas'][mid-1]
         assert mid==info['index']+1
@@ -115,8 +116,8 @@ def validate(path):
         events=[e for e in ev.values() if e['Map']==f'map:{mid:X}']
         assert len(events)==len({(e['X'],e['Y']) for e in events})
         stops={(e['X'],e['Y']) for e in events if e['Pages'][0]['Trigger']=='Touch'}
-        assert stops<=walk and dests[mid]<=walk-stops
-        locations=[(pt,'arrival') for pt in dests[mid]]
+        assert stops<=walk and dests.get(mid,set())<=walk-stops, (mid,dests.get(mid,set())-(walk-stops))
+        locations=[(pt,'arrival') for pt in dests.get(mid,set())]
         for obj in info['objects']:
             x,y=obj['x'],obj['y']
             e=ev[obj['eventId']]
@@ -125,19 +126,67 @@ def validate(path):
             for k in ('sprite','opened'):
                 if obj[k]:present(('characters/' if obj['kind']=='npc' else 'world/')+obj[k]+'.png')
             locations.append(((x,y),e['Name']))
+            if obj['solid']: assert (x,y) not in walk
         for s in info['spawns']:
             p=(s['x'],s['y'])
             assert p in walk-stops and s['hp']>0
             present('characters/foe%d.png'%s['foe'])
             locations.append((p,'spawn'))
-        for start in dests[mid]:
-            seen=reachable(walk,start,stops)
-            for pos,label in locations:
-                if pos in walk:ok=pos in seen
-                else:ok=any(q in seen-stops for q in adjacent(*pos))
-                if not ok:problems.append((mid-1,start,pos,label))
-        if mid!=1:assert mid-1 in graph[mid]
-        if mid!=17:assert mid+1 in graph[mid]
+        safe={(x,y) for x,y in walk-stops if info['grid'][y][x]!='D' and y>1}
+        grids[mid]=(safe,stops,locations)
+        if 1<mid<=17:assert mid-1 in graph[mid]
+        if mid<17:assert mid+1 in graph[mid]
+    pairs=0
+    for i in range(1,18):
+        j=i+17
+        landing=grids[i][0]&grids[j][0]
+        assert landing
+        pairs+=len(landing)
+        for start in dests[i]:
+            visited={i:set(),j:set()}
+            queue=deque([(i,start)])
+            while queue:
+                k,pt=queue.popleft()
+                allowed=grids[k][0]
+                if pt in visited[k] or pt not in allowed:continue
+                visited[k].add(pt)
+                if pt in landing:queue.append((i+j-k,pt))
+                queue.extend((k,q) for q in adjacent(*pt))
+            assert landing<=visited[i] and landing<=visited[j],(i,'isolated mirror cells',landing-visited[i])
+            for k in (i,j):
+                for point,label in grids[k][2]:
+                    if label in ('arrival','spawn'):ok=point in visited[k]
+                    else:ok=any(p in visited[k] for p in adjacent(*point)) or point in visited[k]
+                    if label=='Cible de tir' and k==24:
+                        ok=(19,17) in visited[k] and point==(19,13)
+                    if not ok:problems.append((k,start,point,label))
+                if i-1 in (3,7,11,14) and start==(19,26):
+                    assert (19,4) not in reachable(grids[i][0]|grids[i][1],start,grids[i][1])
+            for r in meta['rites']:
+                if r['depth']!=i-1:continue
+                k=j if r['shadow'] else i
+                if r['action']>=0:
+                    dist=1 if r['action']==0 else 4 if i==7 else 2
+                    assert (r['x'],r['y']+dist) in visited[k], (k,r)
+    print(f'{pairs} bidirectional mirror positions · no unavoidable spikes · four broken light crossings')
+    assert len(meta['trials'])==17 and len(meta['souls'])==16
+    assert len({r['eventId'] for r in meta['rites']})==len(meta['rites'])
+    for r in meta['rites']:
+        event=ev[r['eventId']]
+        assert (event['X'],event['Y'])==(r['x'],r['y'])
+        assert all(book['Switches'][k-1] for k in (r['flag'],r['requires']) if k)
+        present('world/'+r['sprite']+'.png')
+    for key in ['miaou','cristal','lueur','lantern','miroir','glas','cendres','stream','birds','wind','tap','hit','parry','lever','blade','gem','spell']:
+        present('sounds/'+key+'.wav')
+    for k in ['mirror','knell','map','bell']:present('items/'+k+'-76.png')
+    assert len(meta['foes'])==30 and len(meta['people'])==15
+    assert len({g['variable'] for g in meta['gear']})==len(meta['gear'])
+    for g in meta['gear']:
+        assert book['Variables'][g['variable']-1].endswith(g['fr'])
+        n=(6+g['grade']) if g['kind']==1 and g['grade']<3 else g['kind']
+        present('items/gear%d.png'%n)
+        present('world/gear%d.png'%n)
+    for l in meta['lines'][1:]:assert l['fr'] and l['en'] and l['speaker']<len(meta['people'])
     assert not problems,problems[:24]
     print(f'OK · {len(maps)} maps · {total} tiles · {len(ev)} events · {sum(len(ds) for ds in dests.values())} unique transfer/start destinations · {len(pngs)} PNG · {len(db["sounds"])} sound slots')
     return graph

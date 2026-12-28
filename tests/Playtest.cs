@@ -40,13 +40,13 @@ public sealed partial class Valbois
         if (padFrame%220==0 || prevHp!=Game.Link.Health && Game.Link.Health<24)
         {
             prevHp=Game.Link.Health;
-            Log($"Spot {padFrame} · floor {floor} · feet {FeetX},{FeetY} · HP {prevHp} · {goalLabel} · {V(2)} · {panel} · left {foes.Count(f=>f.IsAlive)}");
+            Log($"Spot {padFrame} · site {Site} · feet {FeetX},{FeetY} · HP {prevHp} · {goalLabel} · {V(2)} · {panel} · left {foes.Count(f=>f.IsAlive)}");
         }
-        if (lastLocation!=floor)
+        if (lastLocation!=Site)
         {
-            lastLocation=floor;
+            lastLocation=Site;
             goalId=-99;
-            useNext=0;
+            useNext=0;onlyArm=false;
             delayAt=padFrame+10;
         }
         if (padFrame<delayAt) return Buttons.None;
@@ -74,6 +74,7 @@ public sealed partial class Valbois
         if (useNext>0)
         {
             if (Equipped?.Id!=useNext) return Tap(Buttons.Start);
+            if(onlyArm){onlyArm=false;useNext=0;return Buttons.None;}
             var b=Tap(Buttons.Y);
             if (b!=Buttons.None) { useNext=0; rest=padFrame+65; }
             return b;
@@ -89,6 +90,10 @@ public sealed partial class Valbois
         {
             if (!S(1) || Enumerable.Range(1,4).Any(n=>S(n*2) && !S(n*2+1)))
                 return Use(9);
+            if(!S(220))return Use(1701);
+            if(All && V(27)>=4 && !S(220+V(27)/4))return Use(1702);
+            if(All && S(9) && S(224) && !S(225))return Use(1701);
+            if(All && S(225) && Shadow)return Navigate(20,22,false);
             if (All)
             {
                 foreach(var task in book.Tasks)
@@ -106,7 +111,7 @@ public sealed partial class Valbois
         }
         var nearby=foes.Where(s=>s.IsAlive && s.Data<Fighter>().Hp>0)
             .OrderBy(s=>Range(s.X-Game.Link.X,s.Y-Game.Link.Y)).FirstOrDefault();
-        if (nearby!=null && Range(nearby.X-Game.Link.X,nearby.Y-Game.Link.Y)<(nearby==guardian?45:31))
+        if (nearby!=null && Range(nearby.X-Game.Link.X,nearby.Y-Game.Link.Y)<(nearby==guardian?45:31) && Sight(FeetX,FeetY,nearby.X+8,nearby.Y+14))
             return Duel(nearby);
         if (All)
         {
@@ -114,15 +119,21 @@ public sealed partial class Valbois
             if (floor==15 && S(95) && !S(115)) { Target(1502,"Go back to Raoul");return Navigate(19,29,false); }
             foreach (var kind in new[]{"tablet","chest","ore","brake","relic"})
             {
-                var mark=area.Objects.FirstOrDefault(o=>o.Kind==kind);
+                var mark=book.Areas[floor].Objects.FirstOrDefault(o=>o.Kind==kind);
                 if (mark!=null && !(kind=="tablet"?S(180+floor):S(mark.Flag))) return Use(mark.EventId);
             }
         }
-        if (area.Brake!=0 && !S(40+floor)) return Use(100*floor+10);
-        if (guardian?.IsAlive==true && !S(20+floor))
+        if (book.Areas[floor].Brake!=0 && !S(40+floor)) return Use(100*floor+10);
+        if(All && !S(300+floor))return Use((floor+17)*100+15);
+        bool needsLight=book.Areas[floor].Boss>=0 && !S(20+floor);
+        if(needsLight && Shadow) return Navigate(19,9,false);
+        if(!needsLight && NextRite is {} r)return Ritual(r);
+        bool needsDark=floor%4==0 && !S(240+floor);
+        if(needsDark && !needsLight && !Shadow) return Navigate(19,9,false,true);
+        if (guardian?.IsAlive==true && !S(KeeperFlag))
         {
-            Target(20+floor,"Keeper");
-            return Navigate((guardian.X+8)>>4,(guardian.Y+14)>>4,false);
+            Target(KeeperFlag,"Keeper");
+            return Navigate((guardian.X+8)>>4,(guardian.Y+14)>>4,false,Shadow);
         }
         Target(floor*100+5,"North");
         return Navigate(19,4,false);
@@ -143,44 +154,5 @@ public sealed partial class Valbois
             return Buttons.B;
         }
         return Buttons.None;
-    }
-    private Buttons Use(int key)
-    {
-        var mark=area.Objects.First(o=>o.EventId==key);
-        Target(key,mark.Fr);
-        return Navigate(mark.X,mark.Y,true);
-    }
-    private Buttons Navigate(int tx,int ty,bool action)
-    {
-        int cx=FeetX>>4,cy=FeetY>>4,dx=tx-cx,dy=ty-cy;
-        if(Math.Abs(dx)+Math.Abs(dy)<=1 && action)
-        {
-            int toward=dx<0?2:dx>0?3:dy<0?0:1;
-            if ((dx!=0 || dy!=0) && (int)Game.Link.Facing!=toward) return Way[toward];
-            return Tap(Buttons.A,12);
-        }
-        if (cx==tx && cy==ty) return Buttons.None;
-        bool blocked(int x,int y) => !area.Free(x,y) || (area.Grid[y][x]=='D' && (tx!=x || ty!=y)) ||
-            (floor!=0 && y==29 && x>=18 && x<=20 && ty!=29 || floor!=0 && y==4 && x>=18 && x<=20 && ty!=4);
-        Queue<(int x,int y,int dir)> queue=new();
-        bool[,] seen=new bool[area.Width,area.Height];
-        queue.Enqueue((cx,cy,-1));seen[cx,cy]=true;
-        int dir=-1;
-        while (queue.Count!=0 && dir<0)
-        {
-            var v=queue.Dequeue();
-            for(int i=0;i<4;i++)
-            {
-                int x=v.x+DirX[i],y=v.y+DirY[i],way=v.dir<0?i:v.dir;
-                if (x==tx && y==ty) { dir=way; break; }
-                if (blocked(x,y) || seen[x,y]) continue;
-                seen[x,y]=true;queue.Enqueue((x,y,way));
-            }
-        }
-        if(dir<0) return Buttons.None;
-        int offX=FeetX%16-8, offY=FeetY%16-8;
-        if(dir<=1 && Math.Abs(offX)>1) return offX>0?Buttons.Left:Buttons.Right;
-        if(dir>=2 && Math.Abs(offY)>1) return offY>0?Buttons.Up:Buttons.Down;
-        return Way[dir];
     }
 }

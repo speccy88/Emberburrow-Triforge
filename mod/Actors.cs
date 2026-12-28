@@ -9,8 +9,10 @@ public sealed partial class Valbois
     private static int FeetX => Game.Link.X + 8;
     private static int FeetY => Game.Link.Y + 16;
     private static int Blade => Math.Clamp((int)Game.Items[Equipment.Sword].Level,1,4);
-    private bool Blocked => area.Brake != 0 && !S(40+floor) || area.Boss >= 0 && !S(20+floor);
+    private bool Blocked => !S(Seal(floor)) || area.Brake != 0 && !S(40+floor) || area.Boss >= 0 && !S(20+floor);
     private bool Visible(Mark o) => o.Kind switch {
+        "npc" when o.Index==13=>Shadow?!S(225):S(225),
+        "device" when floor==10=>o.Flag==NextRite?.Flag,
         "ore" or "relic" => !S(o.Flag),
         "stand" => S(o.Flag),
         _ => true
@@ -29,6 +31,7 @@ public sealed partial class Valbois
         foreach (var o in area.Objects)
         {
             int cx = o.X*16+8, ground = o.Y*16+16;
+            if (o.Kind == "npc" && !Visible(o)) continue;
             if (o.Kind == "npc")
             {
                 if (o.Index==12 && !S(8))
@@ -63,6 +66,7 @@ public sealed partial class Valbois
             else Game.Graphics.DrawWorld(Image("world/"+sprite),0,cx-24,ground-48-lift);
         }
 
+        RiteWeapon();
         EchoStones();
         var hero = Game.Link;
         int dir = (int)hero.Facing, x=FeetX, y=FeetY+2-hero.Z;

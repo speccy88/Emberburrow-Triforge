@@ -35,7 +35,7 @@ public sealed partial class Valbois
     };
     private int Nearby()
     {
-        if (area==null || floor!=0) return -1;
+        if (area==null || Shadow || floor!=0) return -1;
         foreach (var obj in area.Objects)
             if (obj.Kind=="npc" && Range(FeetX-obj.X*16-8,FeetY-obj.Y*16-8)<=33) return obj.Index;
         return -1;

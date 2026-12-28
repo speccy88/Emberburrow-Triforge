@@ -1,0 +1,42 @@
+namespace Emberburrow;
+public sealed partial class Valbois
+{
+    private void ShoreJournal(Paint g,float x,float y,float w)
+    {
+        float split=w*.38f, pane=x+split+24, wd=w-split-28;
+        g.Hint(T("Épreuves","Trials")+$"    {book.Trials.Count(t=>S(Seal(t.Index)))} / 17",x+4,y+1,Gold);
+        int top=Math.Clamp(cursor-5,0,6);
+        for (int i=top;i<Math.Min(top+11,17);i++)
+        {
+            float yy=y+37+(i-top)*34;
+            if(i==cursor)
+            {
+                g.Fill(x,yy,split-11,33,Bronze*.65f);
+                g.Edge(x,yy,split-11,33,Trim);
+            }
+            bool known=i==0 || i<=V(4)||S(320+i) || i==floor;
+            string title=known ? L(book.Trials[i]) : T("À découvrir","Undiscovered");
+            g.Hint(i==0?"•":$"{i:00}",x+9,yy+6,i==floor?Gold:Mist,28);
+            g.Hint(title,x+48,yy+6,known?Cream:Mist,split-109);
+            if(i>0 && S(300+i))g.P.Circle(g.V(x+split-48,yy+17),4.5f*g.S,Violet);
+            g.P.Circle(g.V(x+split-27,yy+17),5*g.S,S(Seal(i))?Aqua:Bronze);
+        }
+        g.Fill(x+split,y,1,412,Bronze);
+        g.Fill(x+split-6,y+38+top*34,3,168,Trim);
+        bool met=cursor==0 || cursor<=V(4)||S(320+cursor) ||cursor==floor;
+        var rite=book.Trials[cursor];
+        g.Tile(pane,y,75,true);
+        if(cursor>0 && cursor%4==0 && met) g.Pic("characters/foe"+(25+cursor/4),pane+3,y+2,69,69,piece:new Rectangle(0,0,52,52));
+        else g.Pic("items/mirror-76",pane+3,y+2,69,69);
+        g.Head(met?L(rite):T("Palier inconnu","Unknown landing"),pane+91,y+3,Gold,wd-96);
+        g.Hint(met? L(book.Areas[cursor])+"  /  "+L(book.Areas[cursor+17]) : "—",pane+92,y+44,Violet,wd-98);
+        g.Body(met?T(rite.HintFr,rite.HintEn):T("Trouve le prochain escalier dans la mine.","Find the next stairway in the mine."),pane,y+101,wd,Cream,.98f);
+        g.Fill(pane,y+239,wd,1,Bronze);
+        g.Hint(T("Registre d’Oswin","Oswin’s ledger")+$"     {V(27)} / 16",pane,y+253,Gold,wd*.56f);
+        g.Hint(T("Traversées    ","Crossings    ")+V(29),pane+wd*.6f,y+253,Aqua,wd*.4f);
+        var soul=cursor==0?null:book.Souls[cursor-1];
+        string clue=cursor>0 && S(300+cursor)?soul.Name+"   ·   "+L(soul):T("Une stèle par crypte. Rapporte les noms à Oswin, à l’ouest de la place de Valcendre.","One stone per crypt. Bring the names to Oswin, west of the square in Valcendre.");
+        g.Body(clue,pane,y+293,wd,Cream,.96f);
+        g.Hint(T("D   Miroir       S   Comparer les cartes","D   Mirror       S   Compare maps"),pane,y+384,Aqua,wd);
+    }
+}

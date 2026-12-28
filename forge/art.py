@@ -66,7 +66,7 @@ class Art:
         for d in ('characters','system','music','items','sounds','world','portraits'):
             (self.db/d).mkdir(exist_ok=True,parents=True)
         self.new={k:list(sheet_cells(SOURCES/(k+'.png'),w,h)) for k,w,h in
-                  [('arsenal',4,3),('lio',4,3),('valbois',2,2),('chaton',4,3),('lanternes',2,2),('portes',4,2),('gardiens-alpha',4,2)]}
+                  [('valcendre',4,3),('veilleurs',4,3),('faille',4,3),('arsenal',4,3),('lio',4,3),('valbois',2,2),('chaton',4,3),('lanternes',2,2),('portes',4,2),('gardiens-alpha',4,2)]}
         self.looks={}
     @lru_cache(maxsize=128)
     def full(self,atlas):
@@ -148,7 +148,17 @@ class Art:
                 k=(18,20,22,25).index(i)
                 frames=[('gardiens-alpha',n,h) for n,h in [(k,1),(k,.94),(k+4,1),(k,1)]]
             self.actor('foe'+str(i),fr,frames,0x40+i,size,size)
+        from .reflection import SPIRITS
+        for j,(fr,en) in enumerate(SPIRITS):
+            self.actor('foe'+str(26+j),fr,[('veilleurs',j+offset,height) for offset,height in [(0,1),(0,.95),(4,1),(8,1)]],0x40+26+j,52,52)
+        for j,name in enumerate(['Miette','Oswin']):
+            self.actor('local'+str(13+j),name,[('faille',4+2*j+n,1) for n in [0,1,1,0]],0x1D+j,36,36)
+            cell(self.sprite('faille',4+j*2,132,142),144,144).save(self.db/f'portraits/{13+j}.png')
     def objects(self,relics):
+        for key,n in [('mirror',0),('ritual',1),('awake',2),('knell',3),('valve',8),('target',9),('prism',10),('brazier',11),('grave',4)]:
+            source='valcendre' if key=='grave' else 'faille'
+            cell(self.sprite(source,n,72,72),76,76).save(self.db/f'items/{key}-76.png')
+            cell(self.sprite(source,n,28,32),48,48).save(self.db/f'world/{key}.png')
         kinds={'chest':('caches',4),'open':('caches',7),'brake':('mineProps',13),'pulled':('mineProps',14),
                'ore':('mineGear',9),'herb':('wildflower',2),'coin':('loot',4),'heart':('loot',0),
                'well':('props',7),'tablet':('mineProps',4),'shop':('mineProps',5),'closed':('mineGear',4),
@@ -191,7 +201,7 @@ class Art:
         for name,choices in cues['cues'].items():
             for i,(start,length) in enumerate(choices):
                 wav(name+('' if i==0 else str(i)),bank[start:start+length])
-        originals={k:decode(HERE/f'assets/sound/{k}.wav') for k in ['cristal','miaou','lueur']}
+        originals={k:decode(HERE/f'assets/sound/{k}.wav') for k in ['cristal','miaou','lueur','miroir','cendres','glas']}
         for name,w in originals.items():wav(name,w)
         # A flint clicks first, followed by a soft chime.
         click=originals['lueur']
@@ -215,7 +225,7 @@ class Art:
                 alt=i%len(cues['cues'][group])
                 sounds[f'0x{code:03X}']=f'sounds/{group}{alt or ""}.wav'
         levels={k: (0 if k in ('0x20C','0x129') else 12 if k=='0x12B' else 38 if k[:3]=='0x1' else 46) for k in sounds}
-        pick={1:'ouverture',2:'valbois',11:'ouverture',17:'aqueducs',18:'galeries',20:'geodes',21:'gardiens',22:'creuset'}
+        pick={1:'ouverture',2:'valbois',11:'ouverture',17:'aqueducs',18:'galeries',20:'geodes',21:'gardiens',22:'creuset',24:'geodes',25:'creuset',26:'galeries',27:'aqueducs',28:'geodes'}
         # Cover startup, file select, incidental stingers, defeat and unplanned engine track requests.
-        tracks={str(k):dict(file='music/'+pick.get(k,'valbois')+'.mp3',volume=52) for k in range(1,35)}
+        tracks={str(k):dict(file='music/'+pick.get(k,'valbois')+'.mp3',volume=32 if 24<=k<=28 else 52) for k in range(1,35)}
         return dict(music=tracks,sounds=sounds,soundVolumes=levels)

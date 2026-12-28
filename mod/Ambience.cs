@@ -5,11 +5,11 @@ public sealed partial class Valbois
     // The original bank already contains the brook, the mine draft and three
     // bird recordings. Keep their levels well below dialogue and combat cues.
     private ModContext audioContext;
-    private SoundLoop water, wind;
+    private SoundLoop water, wind, ash;
     private int nextBird, birdIndex;
     private void EnvironmentSound()
     {
-        bool village=floor==0;
+        bool village=floor==0 && !Shadow;
         bool quiet=busy || music;
         int y=FeetY;
         float stream=village?Math.Clamp(1-Math.Abs(y-229)/150f,0,1)*.102f :
@@ -27,6 +27,7 @@ public sealed partial class Valbois
             if(loop==null) return;
             loop.Volume=volume; loop.Pan=pan;
         }
+        Mix(ref ash,"cendres",Shadow?(quiet?.074f:.195f):0,MathF.Sin(frame/140f)*.23f);
         Mix(ref water,"stream",stream,Math.Clamp((330-FeetX)/510f,-.48f,.48f));
         Mix(ref wind,"wind",draft,MathF.Sin(frame/175f)*.24f);
         if (village && !quiet && frame>=nextBird)
@@ -40,6 +41,7 @@ public sealed partial class Valbois
     }
     private void Quiet()
     {
+        ash?.Stop(.3); ash=null;
         wind?.Stop(.3); wind=null;
         water?.Stop(.3); water=null;
         nextBird=frame+55;

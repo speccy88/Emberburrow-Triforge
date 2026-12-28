@@ -2,7 +2,7 @@ namespace Emberburrow;
 public sealed partial class Valbois
 {
     private int chapter;
-    private int EntryCount => chapter switch { 0=>book.Tasks.Length, 1=>book.Notes.Length, 2=>book.Prizes.Length, _=>book.Echoes.Length };
+    private int EntryCount => chapter switch { 0=>book.Tasks.Length, 1=>book.Notes.Length, 2=>book.Prizes.Length,4=>book.Trials.Length,_=>book.Echoes.Length };
     private void Archives(Paint g,float x,float y,float w)
     {
         bool pages=chapter==1;
@@ -48,5 +48,5 @@ public sealed partial class Valbois
             unlocked ? L(book.Foes[place.Boss]) : T("Gardien de la galerie","Gallery keeper");
         g.Hint(footer,pane+6,y+384,Aqua,wd-12);
     }
-    private Mark[] Neighbors => area.Objects.Where(o=>o.Kind=="npc" && (o.Index!=12||S(8))).OrderBy(o=>o.Index==8?-1:o.Index).ToArray();
+    private Mark[] Neighbors => Survey.Objects.Where(o=>o.Kind=="npc" && (o.Index!=13 || (Survey.Index>=17?!S(225):S(225))) && (o.Index!=12||S(8))).OrderBy(o=>o.Index==8?-1:o.Index).ToArray();
 }

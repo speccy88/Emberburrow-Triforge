@@ -28,6 +28,8 @@ class Progress(TestCase):
         self.assertEqual((self.v[6],self.v[7],self.v[13]),(4,1,12))
         self.p.action(9)
         self.assertEqual(self.v[6],4)
+        for k in [20,21,22]:self.assertIsNone(self.p.action(k))
+        self.p.action(1701)
         for k in [20,21,22]:self.assertEqual(self.p.action(k),(1,19,26))
         for d in range(1,17):self.p.action(100*d+90)
         self.p.action(190)
@@ -41,6 +43,7 @@ class Progress(TestCase):
 
     def test_four_return_trips_and_rewards_exactly_once(self):
         self.p.action(9)
+        self.p.action(1701)
         for d in range(1,17):
             a=CAT['areas'][d]
             self.p.action(d*100+90)
@@ -56,6 +59,8 @@ class Progress(TestCase):
                 for k in (4,5,6):
                     self.assertIsNone(self.p.action(d*100+k))
                 self.flags.add(20+d) # Only the native guardian's defeat sets this flag
+            for k in (4,5,6): self.assertIsNone(self.p.action(d*100+k))
+            self.flags.add((240 if d%4==0 else 280)+d)
             exit_target=(0,20,18) if d%4==0 else (d+1,19,26)
             self.assertEqual(self.p.action(d*100+4),exit_target)
             if a['boss']>=0:self.assertIn(160+d,self.flags)
@@ -83,6 +88,7 @@ class Progress(TestCase):
 
     def test_sixteen_notes_chests_ore_and_reentry(self):
         self.p.action(9)
+        self.p.action(1701)
         for d in range(1,17):
             self.p.action(100*d+90)
             before=self.p.gold

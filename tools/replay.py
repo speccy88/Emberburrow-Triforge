@@ -38,7 +38,7 @@ def inspect(path,record):
         data=obj['FileData']
         s,h=data['MapEvents'],data['Triforge']
         assert h['World']=='data.m1',h['World']
-        assert set(h['Worlds.Visited'])=={f'data.m{i}' for i in range(1,18)}
+        assert set(h['Worlds.Visited'])=={f'data.m{i}' for i in range(1,35)}
         assert all(s.get('S'+str(i)) for i in range(1,10))
         assert s['V1']==4 and s['V4']==16 and s['V18']==0
         assert {f'Project.Own{i}' for i in range(1,11)}==set(h['ModItems.Owned'])
@@ -47,7 +47,13 @@ def inspect(path,record):
         assert tasks==record['tasks']
         assert all(s.get(f'S{n+20}') and s.get(f'S{n+160}') for n in (2,3,4,6,8,10,12,13,15,16))
         assert all(s.get(f'S{n+40}') for n in (2,5,7,9,11,13,15,16))
+        assert s.get('S220') and s['V29']>=34 and s['V30']==0
+        assert all(s.get(f'S{240+n}') for n in (4,8,12,16))
+        assert all(s.get(f'S{280+n}') for n in (1,2,3,5,6,7,9,10,11,13,14,15,16))
+        assert all(s.get(f'S{320+n}') for n in range(17))
         if record['tasks']==12:
+            assert all(s.get(f'S{i}') for i in [221,222,223,224,225,*range(301,317)])
+            assert s['V27']==16
             assert all(s.get(f'S{n+i}') for n in range(1,17) for i in (60,120,140,180))
         states.append([s,h])
     assert states[0]==states[1]
@@ -56,7 +62,7 @@ def inspect(path,record):
     trace={int(n):(m,int(x),int(y)) for n,m,_,_,x,y in (r.split() for r in (path/'trace.txt').read_text().splitlines())}
     f=(record['end']+160)//30*30
     assert trace[f][0]=='09' and trace[f+60][1]>trace[f][1]+20 and trace[f+120]==trace[f],(trace[f],trace[f+60],trace[f+120])
-    summary=dict(tasks=tasks,pages=s.get('V17',0),hero=h['World'],visited=len(set(h['Worlds.Visited'])),lanterns=s['V1'],rank=s['V10'],kills=s['V8'],knight=s['V19'],sword=s['V9'],itemCount=len(h['ModItems.Owned']),equipped=h['ModItems.Equipped'],steps=[trace[f],trace[f+60],trace[f+120]],trace=hashlib.sha256((path/'trace.txt').read_bytes()).hexdigest())
+    summary=dict(crossings=s["V29"],names=s.get("V27",0),miette=s.get("S225",False),wards=4,tasks=tasks,pages=s.get('V17',0),hero=h['World'],visited=len(set(h['Worlds.Visited'])),lanterns=s['V1'],rank=s['V10'],kills=s['V8'],knight=s['V19'],sword=s['V9'],itemCount=len(h['ModItems.Owned']),equipped=h['ModItems.Equipped'],steps=[trace[f],trace[f+60],trace[f+120]],trace=hashlib.sha256((path/'trace.txt').read_bytes()).hexdigest())
     (path/'verified.json').write_text(json.dumps(summary,indent=2)+'\n')
     print('Verified',summary)
     return summary

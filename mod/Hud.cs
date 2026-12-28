@@ -8,6 +8,7 @@ public sealed partial class Valbois
         for (int i=1;i<=4;i++)
             if (S(2*i) && !S(2*i+1)) return T("Rapporte la flamme à Léon","Bring the flame to Léon");
         if (S(9)) return T("Les quatre lanternes brillent","All four lanterns are burning");
+        if (MirrorObjective() is { } hint) return hint;
         if (floor==0) return T("Traverse le pont au nord","Cross the north bridge");
         if (area.Brake!=0 && !S(40+floor))
             return area.Brake==1 ? T("Tire le frein à l’ouest","Release the west brake") : T("Tire le frein à l’est","Release the east brake");
@@ -41,6 +42,7 @@ public sealed partial class Valbois
         Status(g);
         if (V(2)>0) { Conversation(g,book.Lines[V(2)]); return; }
         if (EnemyHud(g)) return;
+        if(mirrorToast>frame && toastTime>0){Prompt(g,toast,"");return;}
         if (NearEcho) { EchoHint(g); return; }
         var choice=FacingObject();
         if (choice!=null)
@@ -87,10 +89,17 @@ public sealed partial class Valbois
             g.Pic(Icon(item),x-24,y-25,48,48);
             g.Key("A",x-37,y+19);
         }
+        if(S(1)) {
+            bool possible=CanCross(FeetX>>4,FeetY>>4);
+            g.Box(20,116,53,55);
+            g.Pic("items/mirror-76",25,119,44,44,possible?1:.42f);
+            g.Key("D",20,147);
+            if(Shadow) g.Edge(21,117,51,53,Violet,2);
+        }
         float w=312, right=g.W-(counter?122:20), left=right-w;
         g.Box(left,20,w,95);
         g.Head((floor==0?"":$"{floor:00}   ")+L(area),left+17,27,Cream,w-36,.99f);
-        g.Hint(Objective(),left+17,57,Tints[area.Zone],w-32);
+        g.Hint(Objective(),left+17,57,Shadow?Violet:Tints[area.Zone],w-32);
         for (int j=0;j<4;j++)
         {
             float xx=left+12+j*29;

@@ -41,7 +41,7 @@ public sealed partial class Valbois : Mod
         Log("Opening Valbois");
         if (!File.Exists(FileAt("valbois.json"))) { LogWarning("No Valbois project in this profile."); return; }
         book = JsonSerializer.Deserialize<Catalog>(File.ReadAllText(FileAt("valbois.json")), new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-        if (book?.Version != 1 || book.Areas.Length != 17) throw new InvalidDataException("Valbois format");
+        if (book?.Version != 2 || book.Areas.Length != 34) throw new InvalidDataException("Valbois format");
         var preset = Path.Combine(ctx.Folder, "..", "..", "valbois.txt");
         var settings=Path.Combine(ctx.Folder,"..","..","settings.json");
         if (File.Exists(settings))
@@ -63,8 +63,10 @@ public sealed partial class Valbois : Mod
         Shortcut("map", "Carte / Map", Keys.K, "R2", Panel.Map);
         ctx.AddControl("equipment","Équipement / Gear","Équipement / Gear",ControlInput.OfKey(Keys.E),null)
             .Pressed.Subscribe(()=> Toggle(Panel.Gear));
+        ctx.AddControl("mirror","Miroir / Mirror","Valbois ↔ Valcendre",ControlInput.OfKey(Keys.D),null)
+            .Pressed.Subscribe(RequestMirror);
         Game.Events.Input.Read.Subscribe(ButtonsRead);
-        Game.Events.Game.StateLoaded.Subscribe(f => { floor = -1; panel = Panel.None; reloaded = true; });
+        Game.Events.Game.StateLoaded.Subscribe(f => { floor = -1; area=null; panel = Panel.None; reloaded = true; requestMirror=false; lookingAcross=false; });
         Game.Events.Frame.Ended.Subscribe(f => Tick((int)f.Frame));
         Game.Ui.Hud.AddUnder(Lighting);
         Game.Ui.Hud.AddFixed(Hud);
@@ -113,25 +115,30 @@ public sealed partial class Valbois : Mod
             return;
         }
         Game.Link.IsHidden = true;
-        if (map-1 != floor && Game.World.IsPlaying)
+        if (map-1 != area?.Index && Game.World.IsPlaying)
         {
-            floor = map-1;
-            area = book.Areas[floor];
+            floor = (map-1)%17;
+            area = book.Areas[map-1];
+            requestMirror=false; lookingAcross=false;
             FollowPaint(world);
             arrival = frame;
             before = Game.Link.Health;
             panel = Panel.None;
             toastTime = 0;
             if (reloaded && V(2) != 0) Set(2, 0);
-            Log($"Area {floor} · {area.Fr} at {Game.Link.X},{Game.Link.Y} · HP {before} · V1 {V(1)} · V4 {V(4)} · S9 {S(9)}");
-            echo=book.Echoes.FirstOrDefault(e=>e.Depth==floor); bladeTouched=false;
+            Log($"Area {Site} · {area.Fr} at {Game.Link.X},{Game.Link.Y} · HP {before} · V1 {V(1)} · V4 {V(4)} · S9 {S(9)}");
+            echo=Shadow ? null : book.Echoes.FirstOrDefault(e=>e.Depth==floor); bladeTouched=false;
             CheckOutfit();
             EnterCombat(reloaded);
+            if(!reloaded) recovery=48;
+            OnCrossing();
             reloaded = false;
         }
         if (area == null) return;
         if (Game.World.IsPlaying)
         {
+            if(V(2)<0 || V(2)>=book.Lines.Length) Set(2,0);
+            if(MirrorFrame()) return;
             // Triforge's fourth digit shifts the native item icons past their hidden
             // HUD rectangles. Keep surplus gold at the village bank, in full 30s.
             if (Game.Link.Rupees>960)

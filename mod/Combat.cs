@@ -11,8 +11,8 @@ public sealed partial class Valbois
         public MoveKind Action;
         public int Reach => Kind>=16 ? 27 : 19;
         public bool Elite => Kind>=16;
-        public bool Archer => Kind is 3 or 8 or 9 or 11 or 13 or 15 or 19 or 20 or 21 or 24;
-        public bool Flying => Kind is 4 or 13;
+        public bool Archer => Kind is 3 or 8 or 9 or 11 or 13 or 15 or 19 or 20 or 21 or 24 or 27 or 29;
+        public bool Flying => Kind is 4 or 13 or 27 or 29;
     }
     private sealed class Creature(Valbois owner,bool elite) : ModSpriteType
     {
@@ -64,29 +64,35 @@ public sealed partial class Valbois
             if (!restored) { s.Remove(); continue; }
             if (s.ModType==shot || s.ModType==pickup) continue;
             var f=s.Data<Fighter>();
-            if (f.Stage!=floor || f.Hp<=0 || (f.Elite && S(20+floor))) { s.Remove(); continue; }
+            if (f.Stage!=Site || f.Hp<=0 || (f.Elite && S(KeeperFlag))) { s.Remove(); continue; }
             foes.Add(s);
             if (f.Elite) guardian=s;
         }
-        if (floor<=0) return;
+        if (floor<=0) { if(!restored) Set(31,0); return; }
         // A state with no living creatures must stay empty. A regular entrance repopulates minor creatures.
         if (!restored)
         {
-            for (int j=0;j<area.Spawns.Length;j++)
-            {
-                var a=area.Spawns[j];
-                bool boss=a.Foe>=16;
-                if (boss && S(20+floor)) continue;
-                var s=(boss?keeper:creature).Spawn(a.X*16,a.Y*16-6);
-                if (s==null) { LogWarning("No free actor slot"); continue; }
-                var f=s.Data<Fighter>();
-                f.Stage=floor; f.Index=j; f.Kind=a.Foe;
-                f.Style=a.Variant; f.Max=f.Hp=a.Hp; f.Wait=boss ? 18:35+(j*11)%36;
-                foes.Add(s);
-                if (boss) guardian=s;
-            }
+            // An enemy already driven off stays gone across a mirror trip.
+            // Leaving this landing by bell or stairs resets only common foes.
+            if (V(31)!=floor) {Set(140+floor,0);Set(157+floor,0);Set(31,floor);}
+            for(int j=0;j<area.Spawns.Length;j++) Summon(j);
         }
-        Log($"Roster {floor} · {foes.Count} actors · boss {guardian!=null} · restored {restored}");
+        Log($"Roster {Site} · {foes.Count} actors · boss {guardian!=null} · restored {restored}");
+    }
+    private void Summon(int j)
+    {
+        var a=area.Spawns[j];
+        bool boss=a.Foe>=16;
+        if(!boss && (V(140+Site)&(1<<j))!=0) return;
+        if(boss && (S(KeeperFlag) || Shadow && !S(Ward)))return;
+        var s=(boss?keeper:creature).Spawn(a.X*16,a.Y*16-6);
+        if(s==null) { LogWarning("No free actor slot");return; }
+        var f=s.Data<Fighter>();
+        f.Stage=Site; f.Index=j; f.Kind=a.Foe;
+        f.Style=a.Variant; f.Max=f.Hp=a.Hp; f.Wait=boss?18:35+(j*11)%36;
+        if(boss && V(100+Site)>0) f.Hp=Math.Min(a.Hp,V(100+Site));
+        foes.Add(s);
+        if(boss) guardian=s;
     }
     private static int Range(int dx,int dy) => Math.Max(Math.Abs(dx),Math.Abs(dy));
     private static Vector2 Aim(int x,int y) => x==0 && y==0 ? new Vector2(0,1) : Vector2.Normalize(new Vector2(x,y));
@@ -100,18 +106,19 @@ public sealed partial class Valbois
     }
     private void ShowCreature(Sprite s,Fighter f)
     {
-        if (area==null || floor!=f.Stage || f.Hp<=0) return;
+        if (area==null || Site!=f.Stage || f.Hp<=0) return;
         int width=f.Elite ? 52 : 32;
         int x=s.X+8, y=s.Y+16;
         bool attacking=f.Telegraph>0 || f.Rush>0 || f.Rest>22;
         int pose=attacking ? 2 : f.Stun>0 ? 0 : (Game.Link.Y<s.Y-20 && f.Active && f.Kind is not (18 or 20 or 22 or 25) ? 3 : (f.Tick/(f.Active?12:28))%2);
+        if(f.Kind>=26) pose=attacking ? (f.Telegraph>0?2:3) : (f.Tick/24)%2;
         int lift=f.Flying?6+(int)(2*MathF.Sin(f.Tick*.1f)):0;
         Game.Graphics.DrawShadow(x,y-3);
         Game.Graphics.DrawWorld(Image("characters/foe"+f.Kind,width,width),pose,x-width/2,y-width-lift,flipX:FeetX>x,flash:f.Hurt>6 || f.Stun>0 && f.Tick%8==0);
     }
     private void Think(Sprite s,Fighter f)
     {
-        if (f.Stage!=floor || area==null || busy || f.Hp<=0) return;
+        if (f.Stage!=Site || area==null || busy || f.Hp<=0) return;
         f.Tick++;
         if (f.Hurt>0) f.Hurt--;
         if (f.Stun>0) f.Stun--;
@@ -149,7 +156,7 @@ public sealed partial class Valbois
             if (f.Hurt<=0) Wound(s,f,damage+V(19)+Power(0),false);
             if (f.Hp<=0) return;
         }
-        if (f.Elite && f.Hp*5<=f.Max*3 && !S(200+floor)) CallForHelp(s,f);
+        if (f.Elite && f.Hp*5<=f.Max*3 && !S(WaveFlag)) CallForHelp(s,f);
         // The kitten and the keeper have a wider silhouette than their native feet.
         // Stop rushes at contact so neither combatant can hide inside the other.
         if (distance<(f.Rush>0 ? (f.Elite?16:10) : (f.Elite?22:16)))
@@ -225,6 +232,7 @@ public sealed partial class Valbois
         if (freeze) f.Guard=0;
         if (f.Guard>0) { hit=Math.Max(1,(int)Math.Ceiling(hit*.45)); Play("parry",.28f); }
         f.Hp-=hit;
+        if(f.Elite) Set(100+Site,Math.Max(0,f.Hp));
         FloatText(s,hit.ToString(),freeze||f.Guard>0?Aqua:Gold);
         f.Hurt=12;
         if (freeze) f.Stun=f.Elite?36:100;
@@ -235,9 +243,10 @@ public sealed partial class Valbois
         f.Alerted=true;
         if (f.Hp>0)
         {
-            if (f.Elite) Log($"Hit {floor} · {hit} · {f.Hp}/{f.Max}");
+            if (f.Elite) Log($"Hit {Site} · {hit} · {f.Hp}/{f.Max}");
             return;
         }
+        if(!f.Elite && f.Index<24) Set(140+Site,V(140+Site)|(1<<f.Index));
         Set(8,V(8)+1);
         int exp=V(11)+(f.Elite?14:4+area.Zone), level=Math.Max(1,V(10)), goal=16+level*4;
         if (exp>=goal && level<20)
@@ -250,13 +259,13 @@ public sealed partial class Valbois
         Set(11,exp);
         if (f.Elite)
         {
-            SetFlag(20+floor);
-            Alert(area.Brake!=0 && !S(40+floor) ? Objective() : T("La porte nord est ouverte","The north gate is open"));
+            SetFlag(KeeperFlag);
+            Alert(Objective());
             Play("lueur");
-            Game.Sound.PlayMusic((MusicTrack)new[]{18,17,20,22}[area.Zone-1]);
+            Game.Sound.PlayMusic((MusicTrack)(Shadow ? 24+area.Zone : new[]{18,17,20,22}[area.Zone-1]));
             music=false;
         }
-        Log($"Defeat {floor}/{f.Kind} · XP {exp} · kills {V(8)} · boss {f.Elite}");
+        Log($"Defeat {Site}/{f.Kind} · XP {exp} · kills {V(8)} · boss {f.Elite}");
         int locationX=s.X,locationY=s.Y;
         Pulse(s.X+8,s.Y,15,f.Elite?Gold:Aqua);
         // A removed sprite slot can be immediately recycled for the drop.
@@ -268,7 +277,7 @@ public sealed partial class Valbois
         {
             var token=drop.Data<Mote>();
             int pick=(book.Seed+floor*19+f.Index*7+V(8)*3)%9;
-            token.Stage=floor;
+            token.Stage=Site;
             token.Kind=f.Elite || pick<3 ? 1 : pick==4 ? 2 : pick==5 ? 3 : 0;
             token.Power=f.Elite?16:3+area.Zone;
             token.Ttl=700;
@@ -284,19 +293,19 @@ public sealed partial class Valbois
         var item=pickup.Spawn(x,y);
         if(item==null) return;
         var m=item.Data<Mote>();
-        m.Kind=4; m.Power=index; m.Stage=floor; m.Ttl=1200;
+        m.Kind=4; m.Power=index; m.Stage=Site; m.Ttl=1200;
     }
     private void Fire(int x,int y,Vector2 vel,int type,int damage)
     {
         var bullet=shot.Spawn(x-8,y-14);
         if (bullet==null) return;
         var m=bullet.Data<Mote>();
-        m.Stage=floor; m.Ttl=112; m.Power=damage; m.Kind=type;
+        m.Stage=Site; m.Ttl=112; m.Power=damage; m.Kind=type;
         m.Dx=vel.X; m.Dy=vel.Y; m.Ox=x; m.Oy=y;
     }
     private void DrawToken(Sprite s,Mote m,bool loot)
     {
-        if (m.Stage!=floor) return;
+        if (m.Stage!=Site) return;
         int x=s.X+8,y=s.Y+14;
         if (!loot)
         {
@@ -315,16 +324,18 @@ public sealed partial class Valbois
         Game.Graphics.DrawShadow(x,y);
         Game.Graphics.DrawWorldInFront(Image("world/"+sprite),0,x-24,y-48-lift);
     }
+    // Shots pass over the baptismal pool. Walking still uses its solid edge.
+    private bool OverWater(int x,int y)=>Shadow && floor==6 && (x>>4) is >=16 and <=22 && (y>>4) is >=11 and <=15;
     private void MoveToken(Sprite s,Mote m,bool loot)
     {
-        if (busy || m.Stage!=floor) return;
+        if (busy || m.Stage!=Site) return;
         if (m.Age++>m.Ttl) { s.Remove(); return; }
         if (!loot)
         {
             s.X=m.Ox-8+(int)MathF.Round(m.Dx*m.Age);
             s.Y=m.Oy-14+(int)MathF.Round(m.Dy*m.Age);
-            if (m.Kind>0 && ArrowAtStone(s.X+8,s.Y+14,m.Kind)) { s.Remove(); return; }
-            if (!FloorAt(s.X+8,s.Y+14)) { s.Remove(); return; }
+            if (m.Kind>0 && (HitDevice(s.X+8,s.Y+14,m.Kind) || ArrowAtStone(s.X+8,s.Y+14,m.Kind))) { s.Remove(); return; }
+            if (!FloorAt(s.X+8,s.Y+14) && !OverWater(s.X+8,s.Y+14)) { s.Remove(); return; }
         }
         int dx=Game.Link.X-s.X,dy=Game.Link.Y-s.Y;
         int dist=Range(dx,dy);
@@ -372,7 +383,7 @@ public sealed partial class Valbois
         for (int i=effects.Count-1;i>=0;i--) if (--effects[i].Time<=0) effects.RemoveAt(i);
         if (recovery>0) recovery--;
         if (cooldown>0) cooldown--;
-        if (frame%Math.Max(6,(S(106)?16:25)-(S(11)?4:0)-2*Power(2))==0 && Game.Link.Magic<128) Game.Link.Magic++;
+        if (frame%Math.Max(6,(S(106)?16:25)-(S(11)?4:0)-(S(223)?4:0)-2*Power(2))==0 && Game.Link.Magic<128) Game.Link.Magic++;
         if (guardian?.IsAlive==true && guardian.Data<Fighter>().Active && !music)
         {
             music=true;
@@ -387,7 +398,8 @@ public sealed partial class Valbois
         if (magic==6)
         {
             if (V(13)<=0) { Alert(T("Plus de flèches","Out of arrows")); return; }
-            Set(13,V(13)-1);
+            if (Shadow && S(222)) Set(28,(V(28)+1)%3);
+            if (!Shadow || !S(222) || V(28)!=0) Set(13,V(13)-1);
         }
         if (Game.Link.Magic<cost) { Alert(T("Mana insuffisant","Not enough mana")); return; }
         Game.Link.Magic-=cost;

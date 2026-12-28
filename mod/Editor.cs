@@ -23,6 +23,8 @@ public sealed partial class Valbois
                     cells.Add((obj.X,obj.Y));
                 }
                 if(ev==null) continue;
+                var rite=book.Rites.FirstOrDefault(r=>r.EventId==obj.EventId);
+                if(rite!=null) { rite.X=ev.X; rite.Y=ev.Y; }
                 obj.X=ev.X; obj.Y=ev.Y;
                 current.Add(obj);
             }
@@ -54,11 +56,11 @@ public sealed partial class Valbois
     }
     private void FollowPaint(ModWorld map)
     {
-        if(!refreshed.Add(floor)) return;
+        if(!refreshed.Add(Site)) return;
         int width=map.PixelWidth(0)/16, height=map.PixelHeight(0)/16;
         if(width<=0 || height<=0) return;
         if (map.Name!=area.Fr && !string.IsNullOrWhiteSpace(map.Name)) area.Fr=area.En=map.Name;
-        if(vacated.TryGetValue(floor,out var stale))
+        if(vacated.TryGetValue(Site,out var stale))
         {
             foreach(var (x,y) in stale)
                 if(!area.Objects.Any(o=>o.Solid && o.X==x && o.Y==y))
@@ -69,7 +71,7 @@ public sealed partial class Valbois
         // BehaviorAt queries the editor tileset's current type, including hand painting.
         var grid=new string[height];
         int diff=0, hits=0, read=0;
-        paint.TryGetValue(floor,out var own);
+        paint.TryGetValue(Site,out var own);
         for(int y=0;y<height;y++)
         {
             var row=new char[width];
@@ -93,7 +95,7 @@ public sealed partial class Valbois
             grid[y]=new string(row);
         }
         area.Width=width; area.Height=height; area.Grid=grid;
-        Log($"Grid {floor} · {width}x{height} · {hits} live cells · {read} project cells · {diff} changes");
+        Log($"Grid {Site} · {width}x{height} · {hits} live cells · {read} project cells · {diff} changes");
     }
 
     // Replacing an event's fallback in GD should also replace its HD panel.
