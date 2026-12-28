@@ -15,7 +15,7 @@ APP=Path('/Applications/Triforge.app/Contents/Resources/Triforge')
 def location(world,floor,x=None,y=None):
     field=next(m for m in world['Maps'] if m['Id']==floor+1)
     if x is None and y is None:
-        x,y=(20,24) if floor%17==0 else (19,26)
+        x,y=(20,24) if floor in (0,17) else (19,26)
     if x is None or y is None or not (0<=x<field['Width'] and 0<=y<field['Height']):
         raise ValueError('Choisis une case à l’intérieur de la carte.')
     ident=struct.unpack_from('<H',base64.b64decode(field['Own']),2*(field['Width']*y+x))[0]
@@ -39,7 +39,7 @@ def prepare(temp,game,profile,language):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('floor',nargs='?',type=int,choices=range(34))
+    p.add_argument('floor',nargs='?',type=int,choices=range(42))
     p.add_argument('x',nargs='?',type=int)
     p.add_argument('y',nargs='?',type=int)
     p.add_argument('--language',choices=('fr','en'),default='fr')
@@ -52,14 +52,14 @@ def main():
     profile=home/'Profiles/emberburrow-quatre-lanternes'
     world=json.loads((game/'zelda3_world.json').read_text())
     if args.check:
-        for level in range(34):print(location(world,level))
+        for level in range(42):print(location(world,level))
         return
     if args.floor is None:
         print('Tes modifications enregistrées seront copiées sur le SSD pour un essai sans sauvegarde.')
         for entry in sorted(world['Maps'],key=lambda m:m['Id']):
             print("  %2d   %s"%(entry['Id']-1,entry['Name']))
         value=input('Carte de départ [0]  ').strip() or '0'
-        if not value.isdigit() or not 0<=int(value)<=33:p.error('Carte de 0 à 33')
+        if not value.isdigit() or not 0<=int(value)<=41:p.error('Carte de 0 à 41')
         args.floor=int(value)
     start,title=location(world,args.floor,args.x,args.y)
     loc=ROOT/'.work/previews'

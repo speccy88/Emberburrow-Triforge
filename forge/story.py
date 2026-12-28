@@ -1,6 +1,6 @@
 """Build Triforge events. Branches, transfers and inventory live in the editor's EventBook."""
 import random, textwrap, unicodedata
-from . import twilight as tw, reflection as dark
+from . import twilight as tw, reflection as dark, fields
 from .equipment import equipment, SEALS
 from .world import BOSSES, LOCKS, BENDS, DOWN, UP, BACK, LAND, ARRIVE, MINE, SCENES, EN
 from .lore import NAMES, ROLES, FOES, PRIZES, STORIES, POOLS, LAMPS, LOCALS, BIOMES, AREAS, RELICS
@@ -47,6 +47,9 @@ class Book:
             self.flags[i*2]=fr+' en poche'
             self.flags[i*2+1]=fr+' à Valbois'
         for d,m in enumerate(places):
+            if d>=fields.FIRST:
+                fields.catalog(self,d,m)
+                continue
             if d>=17:
                 depth=d-17
                 z=0 if depth==0 else m.zone+1
@@ -63,6 +66,7 @@ class Book:
         self.town()
         for d in range(1,17):self.mine(d,seed)
         tw.add_campaign(self,seed)
+        fields.roads(self)
         self.journal()
         for m,entry in zip(places,self.maps):
             entry['grid']=[''.join(format(int(n),'X') for n in row) for row in m.types]
@@ -74,17 +78,18 @@ class Book:
         vars.extend([f"{found[g['origin']]} · {g['fr']}" for g in self.gear])
         vars.extend(['']*(99-len(vars)))
         vars.extend(['Santé · '+m['fr'] for m in self.maps])
-        vars.extend(['']*(139-len(vars)))
+        vars.extend(['']*(149-len(vars)))
         vars.extend(['Ennemis repoussés · '+m['fr'] for m in self.maps])
         eventbook=dict(Version=1,Switches=[self.flags.get(i,'') for i in range(1,max(self.flags)+1)],Variables=vars,
             Events=sorted(self.events,key=lambda e:e['Id']),Common=self.common,NextEventId=max(e['Id'] for e in self.events)+1,NextCommonId=1+max(c['Id'] for c in self.common))
         people=[dict(name=n,fr=r[0],en=r[1]) for n,r in zip(NAMES,ROLES)]
         people.extend([dict(name='Miette',fr='Voix du puits',en='Voice in the well'),dict(name='Oswin',fr='Scribe des disparus',en='Scribe of the lost')])
-        foes=[dict(fr=f,en=e) for f,e,_ in FOES]+[dict(fr=f,en=e) for f,e in dark.SPIRITS]
+        people.append(dict(name='Miette',fr='Amie de Lio',en='Lio’s friend'))
+        foes=[dict(fr=f,en=e) for f,e,_ in FOES]+[dict(fr=f,en=e) for f,e in dark.SPIRITS+fields.BEASTS]
         prizes=[dict(index=d,fr=p[0],en=p[1]) for d,p in PRIZES.items()]
         echoes=[dict(index=i,depth=d,x=x,y=y,kind=k,fr=f,en=e) for i,(d,x,y,k,f,e) in enumerate(SEALS)]
-        rites=[stage for d in tw.RITES for stage in tw.steps(d)]
-        trials=[dict(index=i,fr=f,en=e,hintFr=h,hintEn=a) for i,(f,e,h,a) in enumerate(tw.TRIALS)]
+        rites=[stage for d in tw.RITES for stage in tw.steps(d)]+list(fields.rites())
+        trials=[dict(index=i,fr=f,en=e,hintFr=h,hintEn=a) for i,(f,e,h,a) in enumerate(tw.TRIALS+fields.TRIALS)]
         souls=[dict(index=i,name=n,fr=f,en=e) for i,(n,f,e) in enumerate(tw.MEMORIES,1)]
         meta=dict(version=2,rites=rites,trials=trials,souls=souls,gear=self.gear,echoes=echoes,people=people,foes=foes,prizes=prizes,notes=[dict(fr=fr,en=en) for fr,en in STORIES],areas=self.maps,lines=self.lines,items=self.items,tasks=self.tasks)
         dbitems=[dict(id=i['id'],name=i['fr'],does='common',icon=i['icon'],common=i['id'],magic=0) for i in self.items]

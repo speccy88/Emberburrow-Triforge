@@ -66,7 +66,7 @@ class Art:
         for d in ('characters','system','music','items','sounds','world','portraits'):
             (self.db/d).mkdir(exist_ok=True,parents=True)
         self.new={k:list(sheet_cells(SOURCES/(k+'.png'),w,h)) for k,w,h in
-                  [('valcendre',4,3),('veilleurs',4,3),('faille',4,3),('arsenal',4,3),('lio',4,3),('valbois',2,2),('chaton',4,3),('lanternes',2,2),('portes',4,2),('gardiens-alpha',4,2)]}
+                  [('nocturnes',4,3),('aube',4,3),('lisiere',4,3),('valcendre',4,3),('veilleurs',4,3),('faille',4,3),('arsenal',4,3),('lio',4,3),('valbois',2,2),('chaton',4,3),('lanternes',2,2),('portes',4,2),('gardiens-alpha',4,2)]}
         self.looks={}
     @lru_cache(maxsize=128)
     def full(self,atlas):
@@ -154,7 +154,21 @@ class Art:
         for j,name in enumerate(['Miette','Oswin']):
             self.actor('local'+str(13+j),name,[('faille',4+2*j+n,1) for n in [0,1,1,0]],0x1D+j,36,36)
             cell(self.sprite('faille',4+j*2,132,142),144,144).save(self.db/f'portraits/{13+j}.png')
+        from .fields import BEASTS
+        for j,(label,en) in enumerate(BEASTS):
+            if j==1:frames=[('aube',k,1) for k in [4,4,5,6]]
+            else:
+                k=3 if j==0 else j-2
+                frames=[('nocturnes',k+off,sz) for off,sz in [(0,1),(0,.94),(4,1),(8,1)]]
+            n=52 if j<2 else 32
+            self.actor('foe'+str(30+j),label,frames,0x40+30+j,n,n)
+        self.actor('awakened','Miette · matin',[('aube',k,1) for k in range(4)],0x1f,36,36)
+        cell(self.sprite('aube',0,132,142),144,144).save(self.db/'portraits/15.png')
     def objects(self,relics):
+        for j,key in enumerate(['leaf','tear','firefly','daybell']):
+            cell(self.sprite('aube',8+j,78,78),80,80,1).save(self.db/f'items/{key}.png')
+            cell(self.sprite('aube',8+j,24,24),48,48).save(self.db/f'world/{key}.png')
+        cell(self.sprite('lisiere',8,34,37),48,48).save(self.db/'world/road.png')
         for key,n in [('mirror',0),('ritual',1),('awake',2),('knell',3),('valve',8),('target',9),('prism',10),('brazier',11),('grave',4)]:
             source='valcendre' if key=='grave' else 'faille'
             cell(self.sprite(source,n,72,72),76,76).save(self.db/f'items/{key}-76.png')

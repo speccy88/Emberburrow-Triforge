@@ -92,7 +92,11 @@ public sealed partial class Valbois
                 return Use(9);
             if(!S(220))return Use(1701);
             if(All && V(27)>=4 && !S(220+V(27)/4))return Use(1702);
+            if(All && S(9) && !S(616))return Use(60);
+            if(All && S(9) && !S(643))return Use(1709);
             if(All && S(9) && S(224) && !S(225))return Use(1701);
+            if(All && S(225) && !S(644))return Use(43);
+            if(All && S(644) && ((FeetX>>4)!=20 || (FeetY>>4)!=24))return Navigate(20,24,false);
             if(All && S(225) && Shadow)return Navigate(20,22,false);
             if (All)
             {
@@ -113,6 +117,7 @@ public sealed partial class Valbois
             .OrderBy(s=>Range(s.X-Game.Link.X,s.Y-Game.Link.Y)).FirstOrDefault();
         if (nearby!=null && Range(nearby.X-Game.Link.X,nearby.Y-Game.Link.Y)<(nearby==guardian?45:31) && Sight(FeetX,FeetY,nearby.X+8,nearby.Y+14))
             return Duel(nearby);
+        if(Wild)return CountryWalk();
         if (All)
         {
             if (floor==14 && (!S(13) || S(95) && !S(115))) return Use(1414);

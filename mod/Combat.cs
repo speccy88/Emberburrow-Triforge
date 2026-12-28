@@ -10,9 +10,9 @@ public sealed partial class Valbois
         public int Guard, Escape;
         public MoveKind Action;
         public int Reach => Kind>=16 ? 27 : 19;
-        public bool Elite => Kind>=16;
-        public bool Archer => Kind is 3 or 8 or 9 or 11 or 13 or 15 or 19 or 20 or 21 or 24 or 27 or 29;
-        public bool Flying => Kind is 4 or 13 or 27 or 29;
+        public bool Elite => Kind is >=16 and <=31;
+        public bool Archer => Kind is 3 or 8 or 9 or 11 or 13 or 15 or 19 or 20 or 21 or 24 or 27 or 29 or 30 or 31 or 33;
+        public bool Flying => Kind is 4 or 13 or 27 or 29 or 32 or 33;
     }
     private sealed class Creature(Valbois owner,bool elite) : ModSpriteType
     {
@@ -74,7 +74,7 @@ public sealed partial class Valbois
         {
             // An enemy already driven off stays gone across a mirror trip.
             // Leaving this landing by bell or stairs resets only common foes.
-            if (V(31)!=floor) {Set(140+floor,0);Set(157+floor,0);Set(31,floor);}
+            if (V(31)!=floor) {Set(150+Site,0);Set(150+Twin.Index,0);Set(31,floor);}
             for(int j=0;j<area.Spawns.Length;j++) Summon(j);
         }
         Log($"Roster {Site} · {foes.Count} actors · boss {guardian!=null} · restored {restored}");
@@ -82,14 +82,15 @@ public sealed partial class Valbois
     private void Summon(int j)
     {
         var a=area.Spawns[j];
-        bool boss=a.Foe>=16;
-        if(!boss && (V(140+Site)&(1<<j))!=0) return;
-        if(boss && (S(KeeperFlag) || Shadow && !S(Ward)))return;
+        bool boss=a.Foe is >=16 and <=31;
+        if(!boss && (V(150+Site)&(1<<j))!=0) return;
+        if(boss && (Abbey ? !RingHere : S(KeeperFlag) || Shadow && !S(Ward)))return;
         var s=(boss?keeper:creature).Spawn(a.X*16,a.Y*16-6);
         if(s==null) { LogWarning("No free actor slot");return; }
         var f=s.Data<Fighter>();
         f.Stage=Site; f.Index=j; f.Kind=a.Foe;
         f.Style=a.Variant; f.Max=f.Hp=a.Hp; f.Wait=boss?18:35+(j*11)%36;
+        if(boss && Abbey && BellStage==2) f.Hp=f.Max=97;
         if(boss && V(100+Site)>0) f.Hp=Math.Min(a.Hp,V(100+Site));
         foes.Add(s);
         if(boss) guardian=s;
@@ -111,7 +112,7 @@ public sealed partial class Valbois
         int x=s.X+8, y=s.Y+16;
         bool attacking=f.Telegraph>0 || f.Rush>0 || f.Rest>22;
         int pose=attacking ? 2 : f.Stun>0 ? 0 : (Game.Link.Y<s.Y-20 && f.Active && f.Kind is not (18 or 20 or 22 or 25) ? 3 : (f.Tick/(f.Active?12:28))%2);
-        if(f.Kind>=26) pose=attacking ? (f.Telegraph>0?2:3) : (f.Tick/24)%2;
+        if(f.Kind is >=26 and <30 or 31) pose=attacking ? (f.Telegraph>0?2:3) : (f.Tick/24)%2;
         int lift=f.Flying?6+(int)(2*MathF.Sin(f.Tick*.1f)):0;
         Game.Graphics.DrawShadow(x,y-3);
         Game.Graphics.DrawWorld(Image("characters/foe"+f.Kind,width,width),pose,x-width/2,y-width-lift,flipX:FeetX>x,flash:f.Hurt>6 || f.Stun>0 && f.Tick%8==0);
@@ -246,7 +247,7 @@ public sealed partial class Valbois
             if (f.Elite) Log($"Hit {Site} · {hit} · {f.Hp}/{f.Max}");
             return;
         }
-        if(!f.Elite && f.Index<24) Set(140+Site,V(140+Site)|(1<<f.Index));
+        if(!f.Elite && f.Index<24) Set(150+Site,V(150+Site)|(1<<f.Index));
         Set(8,V(8)+1);
         int exp=V(11)+(f.Elite?14:4+area.Zone), level=Math.Max(1,V(10)), goal=16+level*4;
         if (exp>=goal && level<20)
@@ -259,10 +260,11 @@ public sealed partial class Valbois
         Set(11,exp);
         if (f.Elite)
         {
+            if(Abbey){ Log($"Belfry {BellStage+1} · {Site} · frame {frame}");Play("glas",.52f); }
             SetFlag(KeeperFlag);
             Alert(Objective());
             Play("lueur");
-            Game.Sound.PlayMusic((MusicTrack)(Shadow ? 24+area.Zone : new[]{18,17,20,22}[area.Zone-1]));
+            Game.Sound.PlayMusic((MusicTrack)(Abbey?(Shadow?28:1):Shadow ? 24+area.Zone : new[]{18,17,20,22}[area.Zone-1]));
             music=false;
         }
         Log($"Defeat {Site}/{f.Kind} · XP {exp} · kills {V(8)} · boss {f.Elite}");
@@ -288,7 +290,7 @@ public sealed partial class Valbois
     {
         // Never put a second copy on the ground. An uncollected find can drop on a return visit.
         int index=15+floor;
-        if (floor<1 || index>=book.Gear.Length || Where(book.Gear[index])!=Place.Missing) return;
+        if (floor<1 || Wild || index>=book.Gear.Length || Where(book.Gear[index])!=Place.Missing) return;
         if (Game.Actors.ModSprites.Any(s=>s.Exists && s.ModType==pickup && s.Data<Mote>().Kind==4)) return;
         var item=pickup.Spawn(x,y);
         if(item==null) return;

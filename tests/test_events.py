@@ -193,3 +193,116 @@ class Progress(TestCase):
         self.assertEqual((self.p.hp,self.p.mana),(32,80))
         self.p.action(40)
         self.assertEqual((self.p.hp,self.p.mana),(48,128))
+
+    def test_inverted_chimes_require_the_other_side_then_reset(self):
+        for d, ids in [(3,(2050,2051,2052)),(13,(3050,1351,3052))]:
+            first,second,last=ids
+            keys={400+10*d,401+10*d,280+d}
+            self.p.action(second)
+            self.assertFalse(self.flags & keys)
+            self.p.action(first)
+            self.assertEqual(self.flags & keys,{400+10*d})
+            self.p.action(last)
+            self.assertFalse(self.flags & keys)
+            for k in ids:self.p.action(k)
+            self.assertEqual(self.flags & keys,keys)
+            for k in reversed(ids):self.p.action(k)
+            self.assertEqual(self.flags & keys,keys)
+
+    def test_brake_unlocks_the_other_world_and_touch_cannot_shoot(self):
+        self.p.action(1950)
+        self.assertNotIn(282,self.flags)
+        self.p.action(210)
+        self.p.action(1950)
+        self.assertIn(282,self.flags)
+        for rite in CAT["rites"]:
+            if rite["action"]<0:continue
+            self.flags.add(rite["requires"])
+            self.p.action(rite["eventId"])
+            self.assertNotIn(rite["flag"],self.flags)
+        self.v[13]=0
+        for rack in [2330,2430,2830,3130,3404]:
+            self.p.action(rack)
+            self.assertEqual(self.v[13],6)
+            self.p.action(rack)
+            self.assertEqual(self.v[13],6)
+            self.v[13]=0
+
+    def test_all_graves_once_reverse_order_oswin_four_payouts(self):
+        self.p.action(9);self.p.action(1701)
+        before=self.p.gold
+        for n in range(1,17):
+            place=(34-n)*100
+            self.p.action(place+90)
+            self.assertEqual(self.v[18],34-n)
+            self.assertEqual(self.v[4],0)
+            for _ in range(2):
+                self.p.action(place+15)
+                self.assertEqual(self.v[27],n)
+            self.p.action(1702)
+            self.p.action(1702)
+            self.assertEqual({i for i in self.flags if 221<=i<=224},set(range(221,221+n//4)))
+        self.assertEqual(self.p.gold-before,85)
+        self.assertEqual(self.v[13],36)
+        self.assertEqual(self.v[14],2)
+        self.p.action(1701)
+        self.assertNotIn(225,self.flags)
+        self.flags.add(9)
+        self.p.action(1701)
+        self.assertNotIn(225,self.flags)
+        self.p.action(43)
+        self.assertNotIn(644,self.flags)
+        self.flags.add(643)
+        self.p.action(1701)
+        self.assertIn(225,self.flags)
+        self.assertNotIn(644,self.flags)
+        self.p.action(43)
+        self.assertIn(644,self.flags)
+
+    def test_circuit_roads_and_shafts_never_skip_unknown_mine(self):
+        for i in range(3):
+            self.assertIsNone(self.p.action(60+i))
+        self.p.action(9);self.p.action(1701)
+        for side in (0,1):
+            for i,d in enumerate([4,8,15]):
+                site=34+side*4+i
+                self.assertEqual(self.p.action(side*1700+60+i),(site,20,27))
+                for index,delta in [(2,-1),(3,1)]:
+                    self.assertEqual(self.p.action(100*site+index),(34+side*4+(i+delta)%3,20,27))
+                self.assertEqual(self.p.action(site*100+1),(17*side,20,27))
+                self.assertIsNone(self.p.action(site*100+11))
+                self.flags.add(616+i)
+                self.assertIsNone(self.p.action(site*100+11))
+                self.flags.add(120+d)
+                self.assertEqual(self.p.action(site*100+11),(d,19,26))
+                self.flags.difference_update([120+d,616+i])
+
+    def test_abbey_is_sealed_without_every_offering(self):
+        for n in [9,616,617,618]:
+            self.assertIsNone(self.p.action(1709))
+            self.flags.add(n)
+        self.assertEqual(self.p.action(1709),(41,20,27))
+        self.assertTrue(self.p.lines)
+        self.assertEqual(self.p.action(1709),(41,20,27))
+        self.assertFalse(self.p.lines)
+        for n in [640,641,642]:
+            self.p.action(4109)
+            self.assertNotIn(643,self.flags)
+            self.flags.add(n)
+        self.p.action(4109)
+        self.assertIn(643,self.flags)
+        self.p.action(4109)
+        self.assertFalse(self.p.lines)
+        self.p.action(1701)
+        self.assertNotIn(225,self.flags)
+
+    def test_offering_is_single_use_and_on_the_opposite_bank(self):
+        for i,site in enumerate([34,39,36]):
+            self.p.action(site*100+10)
+            self.assertNotIn(616+i,self.flags)
+            self.flags.update([610+i,613+i])
+            for _ in range(2):
+                self.p.action(site*100+10)
+                self.assertIn(616+i,self.flags)
+                self.assertEqual(self.v[14],i+1)
+                self.assertEqual(self.v[6],2*(i+1))

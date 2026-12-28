@@ -11,7 +11,10 @@ public sealed partial class Valbois
     private static int Blade => Math.Clamp((int)Game.Items[Equipment.Sword].Level,1,4);
     private bool Blocked => !S(Seal(floor)) || area.Brake != 0 && !S(40+floor) || area.Boss >= 0 && !S(20+floor);
     private bool Visible(Mark o) => o.Kind switch {
-        "npc" when o.Index==13=>Shadow?!S(225):S(225),
+        "npc" when o.Index==13=>!S(225),
+        "npc" when o.Index==15=>S(225),
+        "gift"=>S(642),
+        "offering"=>S(613+o.Index),
         "device" when floor==10=>o.Flag==NextRite?.Flag,
         "ore" or "relic" => !S(o.Flag),
         "stand" => S(o.Flag),
@@ -42,6 +45,7 @@ public sealed partial class Valbois
                 Game.Graphics.DrawShadow(cx, ground-9);
                 int pose = (frame + o.Index*29) % 150 < 32 ? 1 : 0;
                 if (V(2)>0 && book.Lines[V(2)].Speaker==o.Index) pose = (frame/12)%2;
+                if(o.Index==15)pose=(frame/32)%4;
                 if (o.Index==12) pose=V(2)>0 && book.Lines[V(2)].Speaker==12 ? 1:frame%200<45?2:frame%200>124?3:0;
                 Game.Graphics.DrawWorld(Image("characters/"+o.Sprite,36,36),pose,cx-18,ground-43,flipX: FeetX < cx);
                 continue;
@@ -60,7 +64,7 @@ public sealed partial class Valbois
             if (string.IsNullOrEmpty(o.Sprite) || !Visible(o)) continue;
             string sprite = S(o.Flag) && o.Opened.Length>0 ? o.Opened : o.Sprite;
             int lift = o.Kind switch {
-                "stand" => 13, "relic" or "ore" => 1+(frame/22)%2, _ => 0
+                "stand" => 13,"offering"=>12+(frame/22)%2, "relic" or "ore" => 1+(frame/22)%2, _ => 0
             };
             if (o.Kind=="stand") Game.Graphics.DrawWorldInFront(Image("world/"+sprite),0,cx-24,ground-48-lift);
             else Game.Graphics.DrawWorld(Image("world/"+sprite),0,cx-24,ground-48-lift);

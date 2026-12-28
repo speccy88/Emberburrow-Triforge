@@ -7,7 +7,26 @@ public sealed partial class Valbois
         var a=book.Areas[key/100];
         var mark=a.Objects.First(o=>o.EventId==key);
         Target(key,mark.Fr);
-        return Navigate(mark.X,mark.Y,true,a.Index>=17);
+        return Navigate(mark.X,mark.Y,true,Dusky(a.Index));
+    }
+    private Buttons CountryWalk()
+    {
+        if(Abbey) {
+            if(!S(642)) {
+                bool shadow=BellStage!=1;
+                if(Shadow!=shadow)return Navigate(20,17,false,shadow);
+                if(guardian?.IsAlive==true){
+                    Target(KeeperFlag,"Bells");
+                    return Navigate((guardian.X+8)>>4,(guardian.Y+14)>>4,false,shadow);
+                }
+            }
+            if (!S(643))return Use(4109);
+            return Use(4101);
+        }
+        if(NextRite is {} step)return Ritual(step);
+        if(!S(Seal(floor)))return Use(100*In(floor,floor==18)+10);
+        if(floor==19)return Use(In(floor,true)*100+1);
+        return Use(In(floor,floor==18)*100+3);
     }
     private bool onlyArm;
     private Buttons Ritual(Rite r)
@@ -16,7 +35,7 @@ public sealed partial class Valbois
         if(r.Action<0)return Use(r.EventId);
         int range=r.Action==0?1:floor==6?4:2;
         int dx=r.X*16+8-FeetX,dy=(r.Y+range)*16+8-FeetY;
-        if(r.Action==6 && V(13)==0) return Use((17+floor)*100+30);
+        if(r.Action==6 && V(13)==0) return Use(Wild?3404:(17+floor)*100+30);
         if(Shadow!=r.Shadow || Range(dx,dy)>=9)return Navigate(r.X,r.Y+range,false,r.Shadow);
         if(Math.Abs(dx)>2)return dx<0?Buttons.Left:Buttons.Right;
         if(Math.Abs(dy)>2)return dy<0?Buttons.Up:Buttons.Down;
@@ -40,9 +59,9 @@ public sealed partial class Valbois
             return Tap(Buttons.A,12);
         }
         if(cx==tx && cy==ty && dark==Shadow) return Buttons.None;
-        var lit=book.Areas[floor];
-        var shade=book.Areas[floor+17];
-        bool gate(bool other,int x,int y)=>!other && (floor==0 ? y==8 && x>=19 && x<=21 : (y==4||y==29) && x>=18 && x<=20);
+        var lit=book.Areas[In(floor,false)];
+        var shade=book.Areas[In(floor,true)];
+        bool gate(bool other,int x,int y)=>!other && !Wild && (floor==0 ? y==8 && x>=19 && x<=21 : (y==4||y==29) && x>=18 && x<=20);
         bool free(Area a,int x,int y)=> a.Free(x,y) && a.Grid[y][x]!='D';
         PriorityQueue<(int x,int y,int dir,bool other),int> queue=new();
         var cost=new int[2,area.Width,area.Height];

@@ -6,7 +6,7 @@ public sealed partial class Valbois
     {
         if (area==null) return;
         var pos=Game.World.PointOn(p,FeetX,FeetY-12);
-        float a = floor>0 ? .56f : .27f;
+        float a = Shadow ? .61f : Wild || floor==0 ? .27f : .56f;
         for (int y=0;y<27;y++)
             for(int x=0;x<48;x++)
             {

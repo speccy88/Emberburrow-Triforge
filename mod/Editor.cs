@@ -33,6 +33,7 @@ public sealed partial class Valbois
     }
     private readonly HashSet<int> refreshed=new();
     private readonly Dictionary<int,(byte[] stencil,int[] types)> paint=new();
+    private readonly Dictionary<int,string> atlasNames=new();
     private void ReadTilesets()
     {
         // BehaviorAt can be null on the first loaded frame of a world. Read the
@@ -43,10 +44,16 @@ public sealed partial class Valbois
         var sets=root.GetProperty("Tilesets").EnumerateArray().ToDictionary(
             t=>t.GetProperty("Id").GetInt32(),
             t=>t.GetProperty("Types").EnumerateArray().Select(x=>x.GetInt32()).ToArray());
+        var images=root.GetProperty("Tilesets").EnumerateArray().ToDictionary(
+            t=>t.GetProperty("Id").GetInt32(),t=>t.GetProperty("Picture").GetString());
         foreach(var map in root.GetProperty("Maps").EnumerateArray())
             if (map.TryGetProperty("Own",out var own) && own.ValueKind==JsonValueKind.String &&
                 sets.TryGetValue(map.GetProperty("Tileset").GetInt32(),out var tiles))
-                paint[map.GetProperty("Id").GetInt32()-1]=(own.GetBytesFromBase64(),tiles);
+            {
+                int index=map.GetProperty("Id").GetInt32()-1;
+                paint[index]=(own.GetBytesFromBase64(),tiles);
+                atlasNames[index]=images[map.GetProperty("Tileset").GetInt32()];
+            }
     }
     private static TileBehavior? Painted((byte[] stencil,int[] types) map,int n)
     {
@@ -95,6 +102,7 @@ public sealed partial class Valbois
             grid[y]=new string(row);
         }
         area.Width=width; area.Height=height; area.Grid=grid;
+        if (Wild && !Abbey) openedDeck.Remove(Site);
         Log($"Grid {Site} · {width}x{height} · {hits} live cells · {read} project cells · {diff} changes");
     }
 

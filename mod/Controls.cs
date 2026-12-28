@@ -2,7 +2,7 @@ namespace Emberburrow;
 
 public sealed partial class Valbois
 {
-    private enum Panel { None, Bag, Map, Journal, End, Gear }
+    private enum Panel { None, Bag, Map, Journal, End, Gear, Dawn }
     private Panel panel;
     private int cursor, training = -1;
     private Buttons prior;
@@ -26,7 +26,7 @@ public sealed partial class Valbois
     }
     private void Toggle(Panel next)
     {
-        if (area == null || !Game.World.IsPlaying || V(2) != 0 || panel==Panel.End) return;
+        if (area == null || !Game.World.IsPlaying || V(2) != 0 || panel is Panel.End or Panel.Dawn) return;
         panel = panel==next ? Panel.None : next;
         training=-1; chapter=0; lookingAcross=false;
         cursor = panel==Panel.Bag ? Math.Max(0,Owned().IndexOf(Equipped)) : 0;
@@ -76,6 +76,7 @@ public sealed partial class Valbois
                 return;
             }
         }
+        else if(panel==Panel.Dawn){ if(has(Buttons.A|Buttons.B|Buttons.Start)){panel=Panel.None;SetFlag(649);} }
         else if (panel == Panel.End)
         {
             if (has(Buttons.A|Buttons.B|Buttons.Start)) { panel=Panel.None; SetFlag(19); }
@@ -85,7 +86,7 @@ public sealed partial class Valbois
         else if (panel==Panel.Journal && has(Buttons.Left|Buttons.Right))
         {
             chapter=(chapter+(has(Buttons.Left)?4:1))%5;
-            cursor=chapter==4?floor:chapter==1 && floor>0 ? floor-1:0;
+            cursor=chapter==4?floor:chapter==1 && floor>0 && !Wild ? floor-1:0;
             Play("tap",.22f);
         }
         else if (panel==Panel.Bag && has(Buttons.Y | Buttons.L)) Toggle(Panel.Gear);

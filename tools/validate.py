@@ -30,8 +30,8 @@ def validate(path):
     assert world['Start']=={'Map':1,'X':20,'Y':24}
     maps={m['Id']:m for m in world['Maps']}
     tiles={s['Id']:s for s in world['Tilesets']}
-    assert len(world['Maps'])==len(world['Tilesets'])==len(meta['areas'])==34
-    assert set(maps)==set(tiles)==set(range(1,35))
+    assert len(world['Maps'])==len(world['Tilesets'])==len(meta['areas'])==42
+    assert set(maps)==set(tiles)==set(range(1,43))
     assert {m['Folder'] for m in maps.values()}=={0}|{f['Id'] for f in world['Folders']}
     assert world['NextMapId']>max(maps)
     assets=path/'zelda3_database'
@@ -137,39 +137,54 @@ def validate(path):
         if 1<mid<=17:assert mid-1 in graph[mid]
         if mid<17:assert mid+1 in graph[mid]
     pairs=0
-    for i in range(1,18):
-        j=i+17
-        landing=grids[i][0]&grids[j][0]
-        assert landing
-        pairs+=len(landing)
-        for start in dests[i]:
-            visited={i:set(),j:set()}
-            queue=deque([(i,start)])
-            while queue:
-                k,pt=queue.popleft()
-                allowed=grids[k][0]
-                if pt in visited[k] or pt not in allowed:continue
-                visited[k].add(pt)
-                if pt in landing:queue.append((i+j-k,pt))
-                queue.extend((k,q) for q in adjacent(*pt))
-            assert landing<=visited[i] and landing<=visited[j],(i,'isolated mirror cells',landing-visited[i])
+    for depth in range(21):
+        i=depth+1 if depth<17 else depth+18
+        j=i+(17 if depth<17 else 4)
+        spans=range(3) if 17<=depth<20 else [2]
+        for phase in spans:
+            walk={mid:set(grids[mid][0]) for mid in [i,j]}
             for k in (i,j):
-                for point,label in grids[k][2]:
-                    if label in ('arrival','spawn'):ok=point in visited[k]
-                    else:ok=any(p in visited[k] for p in adjacent(*point)) or point in visited[k]
-                    if label=='Cible de tir' and k==24:
-                        ok=(19,17) in visited[k] and point==(19,13)
-                    if not ok:problems.append((k,start,point,label))
-                if i-1 in (3,7,11,14) and start==(19,26):
-                    assert (19,4) not in reachable(grids[i][0]|grids[i][1],start,grids[i][1])
-            for r in meta['rites']:
-                if r['depth']!=i-1:continue
-                k=j if r['shadow'] else i
-                if r['action']>=0:
-                    dist=1 if r['action']==0 else 4 if i==7 else 2
-                    assert (r['x'],r['y']+dist) in visited[k], (k,r)
-    print(f'{pairs} bidirectional mirror positions · no unavoidable spikes · four broken light crossings')
-    assert len(meta['trials'])==17 and len(meta['souls'])==16
+                if not 17<=depth<20:continue
+                deck=meta['areas'][k-1]['deck']
+                with Image.open(present('world/deck%d.png'%(k-1))) as img:assert img.size==(80,96)
+                if phase==2 or phase==1 and ((k==j)==(depth!=18)):
+                    walk[k].update((x,y) for x in range(deck-2,deck+3) for y in range(12,18))
+            landing=walk[i]&walk[j]
+            assert landing
+            if phase==2:pairs+=len(landing)
+            for entry,start in [(mid,pt) for mid in (i,j) for pt in dests.get(mid,())]:
+                visited={i:set(),j:set()}
+                queue=deque([(entry,start)])
+                while queue:
+                    k,pt=queue.popleft()
+                    allowed=walk[k]
+                    if pt in visited[k] or pt not in allowed:continue
+                    visited[k].add(pt)
+                    if pt in landing:queue.append((i+j-k,pt))
+                    queue.extend((k,q) for q in adjacent(*pt))
+                if phase==0:
+                    assert all(y>=17 for k in [i,j] for x,y in visited[k])
+                    r=next(r for r in meta['rites'] if r['depth']==depth and r['index']==0)
+                    assert (r['x'],r['y']+1) in visited[j if r['shadow'] else i]
+                    continue
+                assert landing<=visited[i] and landing<=visited[j],(i,'isolated mirror cells',landing-visited[i])
+                for k in (i,j):
+                    for point,label in grids[k][2]:
+                        if label in ('arrival','spawn'):ok=point in visited[k]
+                        else:ok=any(p in visited[k] for p in adjacent(*point)) or point in visited[k]
+                        if label=='Cible de tir' and k==24:
+                            ok=(19,17) in visited[k] and point==(19,13)
+                        if not ok:problems.append((k,start,point,label))
+                    if i-1 in (3,7,11,14) and start==(19,26):
+                        assert (19,4) not in reachable(grids[i][0]|grids[i][1],start,grids[i][1])
+                for r in meta['rites']:
+                    if r['depth']!=depth:continue
+                    k=j if r['shadow'] else i
+                    if r['action']>=0:
+                        dist=1 if r['action']==0 else 4 if i==7 else 2
+                        assert (r['x'],r['y']+dist) in visited[k], (k,r)
+    print(f'{pairs} bidirectional mirror positions · no unavoidable spikes · four broken light crossings · three two-way bridge puzzles')
+    assert len(meta['trials'])==21 and len(meta['souls'])==16
     assert len({r['eventId'] for r in meta['rites']})==len(meta['rites'])
     for r in meta['rites']:
         event=ev[r['eventId']]
@@ -179,7 +194,7 @@ def validate(path):
     for key in ['miaou','cristal','lueur','lantern','miroir','glas','cendres','stream','birds','wind','tap','hit','parry','lever','blade','gem','spell']:
         present('sounds/'+key+'.wav')
     for k in ['mirror','knell','map','bell']:present('items/'+k+'-76.png')
-    assert len(meta['foes'])==30 and len(meta['people'])==15
+    assert len(meta['foes'])==35 and len(meta['people'])==16
     assert len({g['variable'] for g in meta['gear']})==len(meta['gear'])
     for g in meta['gear']:
         assert book['Variables'][g['variable']-1].endswith(g['fr'])

@@ -10,15 +10,16 @@ public sealed partial class Valbois
         float x=(g.W-width)/2,y=(g.H-586)/2;
         if (panel==Panel.Gear) { GearView(g,x,y,width); return; }
         if (panel==Panel.End) { Epilogue(g,x,y,width); return; }
+        if(panel==Panel.Dawn){Dawn(g,x,y,width);return;}
         g.Box(x,y,width,586,true);
         g.Fill(x+10,y+10,width-20,61,Slate);
         string label=panel switch { Panel.Map=>T("Plan de la galerie","Survey map"),Panel.Bag=>T("Sac du mineur","Miner’s bag"),_=>T("Journal de Valbois","Valbois journal") };
         if (panel==Panel.Journal && chapter!=0) label=chapter==1?T("Carnet de Lio","Lio’s notebook"):T("Trophées des gardiens","Keeper trophies");
         if (panel==Panel.Journal && chapter==3) label=T("Échos de la mine","Mine echoes");
         if (panel==Panel.Journal && chapter==4) label=T("Les deux rives","The two shores");
-        if (panel==Panel.Map) label=(Survey.Index>=17?"Valcendre":"Valbois")+"   ·   "+(lookingAcross?T("Reflet","Reflection"):T("Ici","Here"));
+        if (panel==Panel.Map) label=(Dusky(Survey.Index)?"Valcendre":"Valbois")+"   ·   "+(lookingAcross?T("Reflet","Reflection"):T("Ici","Here"));
         g.Head(label,x+34,y+20,Gold,width*.46f,1.36f);
-        g.Hint((floor>0 ? T("Étage ","Floor ")+floor+"   ·   " : "")+L(panel==Panel.Map?Survey:area),x+width*.52f,y+30,Cream,width*.33f);
+        g.Hint((floor>0 && !Wild ? T("Étage ","Floor ")+floor+"   ·   " : "")+L(panel==Panel.Map?Survey:area),x+width*.52f,y+30,Cream,width*.33f);
         for (int j=0;j<4;j++)
             g.Pic("items/lamp"+(j+1)+"-80",x+width-186+j*40,y+17,40,40,S(2*j+2)?1:.3f);
         g.Fill(x+22,y+74,width-44,2,Bronze);
@@ -143,7 +144,7 @@ public sealed partial class Valbois
         float mx=x+(w*.54f-survey.Width*tile)/2, my=y+(410-survey.Height*tile)/2;
         g.Fill(mx-5,my-5,survey.Width*tile+10,survey.Height*tile+10,Dark);
         g.Edge(mx-6,my-6,survey.Width*tile+12,survey.Height*tile+12,Bronze,2);
-        Color baseTile = survey.Index>=17 ? new Color(89,67,115) : floor==0 ? new Color(78,102,81) : new Color(89,78,85);
+        Color baseTile = Dusky(survey.Index) ? new Color(89,67,115) : floor==0 ? new Color(78,102,81) : new Color(89,78,85);
         for (int i=0;i<survey.Height;i++)
             for(int j=0;j<survey.Width;j++)
             {
@@ -160,7 +161,9 @@ public sealed partial class Valbois
         }
         foreach (var o in survey.Objects)
         {
-            if(o.Kind=="npc" && o.Index==13 && (survey.Index>=17?S(225):!S(225))) continue;
+            if(o.Kind is "npc" or "offering" or "gift" && !Visible(o))continue;
+            if(o.Kind is "road" or "abbey")mark(o.X+.5f,o.Y+.5f,Gold,.6f);
+            if(o.Kind is "offering" or "gift" && !S(o.Flag))mark(o.X+.5f,o.Y+.5f,Aqua,.82f);
             if(o.Kind=="device" && floor==10 && o.Flag!=NextRite?.Flag)continue;
             if(o.Kind=="device" && !S(o.Flag))mark(o.X+.5f,o.Y+.5f,Coral,.72f);
             if(o.Kind=="stone" && !S(o.Flag))mark(o.X+.5f,o.Y+.5f,Violet,.65f);
@@ -184,7 +187,7 @@ public sealed partial class Valbois
         float info=x+w*.58f, ww=w*.405f;
         g.Head(T(survey.ZoneFr,survey.ZoneEn),info,y+2,Gold,ww);
         g.Body(lookingAcross ? (CanCross(FeetX>>4,FeetY>>4) ? T("Miroir dégagé à cet endroit.","Clear landing here.") : T("Passage bloqué ici.","Crossing blocked here.")):Objective(),info,y+46,ww,Cream);
-        string[] legend=[T("Toi","You"),T("Voisins","Neighbors"),T("Vers le fond","Descend"),T("Retour","Return"),T("Butin, stèles et reliques","Loot, graves and relics"),T("Mécanisme ou gardien","Device or keeper")];
+        string[] legend=[T("Toi","You"),T("Voisins","Neighbors"),T("Sorties et panneaux","Exits and roads"),T("Retour","Return"),T("Butin, stèles et reliques","Loot, graves and relics"),T("Mécanisme ou gardien","Device or keeper")];
         Color[] colors=[Color.White,Aqua,Gold,Mist,Violet,Coral];
         for (int i=0;i<legend.Length;i++)
         {

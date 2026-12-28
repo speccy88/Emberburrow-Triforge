@@ -3,7 +3,8 @@ namespace Emberburrow;
 
 public sealed partial class Valbois
 {
-    private int purchase, visit;
+    private int purchase, visit, lives=-1, tonics, bank;
+    private bool withdraw;
     private readonly (Service service,int item,int expected)[] purchases=[
         (Service.Study,1,2), (Service.Outfit,0,3), (Service.Outfit,1,3),
         (Service.Store,2,4), (Service.Store,4,7), (Service.Store,4,1),
@@ -15,10 +16,14 @@ public sealed partial class Valbois
     private Buttons Shopping()
     {
         if (V(2)>0) return Tap(Buttons.A,15);
+        if(lives<0){
+            lives=V(6); tonics=V(7); bank=V(12);
+            withdraw=bank>=30;
+        }
         if (visit<4)
         {
-            if(visit==0 && V(6)>17 || visit==1 && V(7)>11 ||
-                visit==2 && V(12)==270 || visit==3 && Game.Items[Equipment.Shield].Level>0)
+            if(visit==0 && V(6)>lives || visit==1 && V(7)>tonics ||
+                visit==2 && V(12)==bank+(withdraw?-30:30) || visit==3 && Game.Items[Equipment.Shield].Level>0)
             {
                 Log($"Visit {visit} · {padFrame} · rupees {Game.Link.Rupees} · potions {V(6)}/{V(7)} · arrows {V(13)} · shield {Game.Items[Equipment.Shield].Level}");
                 visit++;

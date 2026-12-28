@@ -41,7 +41,7 @@ public sealed partial class Valbois : Mod
         Log("Opening Valbois");
         if (!File.Exists(FileAt("valbois.json"))) { LogWarning("No Valbois project in this profile."); return; }
         book = JsonSerializer.Deserialize<Catalog>(File.ReadAllText(FileAt("valbois.json")), new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-        if (book?.Version != 2 || book.Areas.Length != 34) throw new InvalidDataException("Valbois format");
+        if (book?.Version != 2 || book.Areas.Length != 42) throw new InvalidDataException("Valbois format");
         var preset = Path.Combine(ctx.Folder, "..", "..", "valbois.txt");
         var settings=Path.Combine(ctx.Folder,"..","..","settings.json");
         if (File.Exists(settings))
@@ -117,10 +117,11 @@ public sealed partial class Valbois : Mod
         Game.Link.IsHidden = true;
         if (map-1 != area?.Index && Game.World.IsPlaying)
         {
-            floor = (map-1)%17;
+            floor = SurfaceIndex(map-1);
             area = book.Areas[map-1];
             requestMirror=false; lookingAcross=false;
             FollowPaint(world);
+            SyncDecks();
             arrival = frame;
             before = Game.Link.Health;
             panel = Panel.None;
@@ -162,6 +163,7 @@ public sealed partial class Valbois : Mod
             }
             if (toastTime > 0 && !busy) toastTime--;
             if (S(9) && !S(19) && !busy) panel = Panel.End;
+            if (S(644) && !S(649) && !busy) panel = Panel.Dawn;
         }
         DrawActors();
         Combat();

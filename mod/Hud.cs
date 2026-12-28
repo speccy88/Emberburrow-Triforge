@@ -4,10 +4,11 @@ public sealed partial class Valbois
 {
     private string Objective()
     {
+        if(Wild)return RoadGoal();
         if (!S(1)) return T("Parle à Léon sur la place","Speak to Léon in the square");
         for (int i=1;i<=4;i++)
             if (S(2*i) && !S(2*i+1)) return T("Rapporte la flamme à Léon","Bring the flame to Léon");
-        if (S(9)) return T("Les quatre lanternes brillent","All four lanterns are burning");
+        if (S(9))return AfterLight();
         if (MirrorObjective() is { } hint) return hint;
         if (floor==0) return T("Traverse le pont au nord","Cross the north bridge");
         if (area.Brake!=0 && !S(40+floor))
@@ -55,6 +56,7 @@ public sealed partial class Valbois
         }
         else if (toastTime>0) Prompt(g,toast,"");
         else if (floor==0 && !S(1)) Prompt(g,T("Flèches pour marcher   ·   X pour parler","Arrows to move   ·   X to talk"),"");
+        else if (floor==0 && S(220) && frame-arrival<260)Prompt(g,T("X   Panneaux de route       S   Carte       J   Journal","X   Road signs       S   Map       J   Journal"),"");
         else if (floor==1 && frame-arrival<330) Prompt(g,T("Z   Épée       A   Objet       Entrée   Sac       S   Carte","Z   Sword       A   Item       Enter   Bag       S   Map"),"");
     }
     private void Prompt(Paint g,string s,string key)
@@ -98,7 +100,7 @@ public sealed partial class Valbois
         }
         float w=312, right=g.W-(counter?122:20), left=right-w;
         g.Box(left,20,w,95);
-        g.Head((floor==0?"":$"{floor:00}   ")+L(area),left+17,27,Cream,w-36,.99f);
+        g.Head((floor==0||Wild?"":$"{floor:00}   ")+L(area),left+17,27,Cream,w-36,.99f);
         g.Hint(Objective(),left+17,57,Shadow?Violet:Tints[area.Zone],w-32);
         for (int j=0;j<4;j++)
         {

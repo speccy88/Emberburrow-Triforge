@@ -127,7 +127,8 @@ def add_campaign(b,seed):
     farewell=talk(13,'Lio a posé mon grelot de son côté du miroir. Si je le secoue très fort… Va à Valbois, près du puits. Attends-moi là.',
                     'Lio has my bell on his side of the mirror. If I shake it very hard… Go to Valbois, by the well. Wait there for me.')
     b.ev(17,1,(20,19),'Miette',[pg([*meet,sw(220),snd(0x225)]),pg(nexttalk,220),
-        pg([*farewell,sw(225),op('fullheal'),snd(0x20b)],9,s2=224),
+        pg(on(643,[*farewell,sw(225),op('fullheal'),snd(0x20b)],talk(13,'Je reconnais tous ces noms ! Mais mon grelot est retenu dans l’abbaye au nord. Il faut les offrandes du verger, du moulin et du marais.',
+              'I know all these names! But my bell is in the abbey to the north. Bring the offerings from the orchard, mill and marsh.')),9,s2=224),
         pg(talk(-1,'Un ruban rouge flotte dans la brise.','A red ribbon floats on the breeze.'),225)],'npc','local13',13,solid=True)
     oswin=[]
     for j in range(4):
@@ -148,8 +149,8 @@ def add_campaign(b,seed):
         talk(14,'Chaque crypte abrite une stèle. Approche-toi et lis le nom avec X. Reviens me voir tous les quatre noms.',
           'Each crypt holds a gravestone. Stand beside it and read the name with X. Visit me for every four names you find.'))
     b.ev(17,2,(13,19),'Oswin',[pg(oswin)],'npc','local14',14,solid=True)
-    b.ev(0,43,(26,21),'Miette',[pg([],trigger='Action'),pg(talk(13,'Le soleil chauffe les pavés… et mes coussinets ! Tu n’imagines pas comme j’avais oublié ça. Merci.',
-          'The sun is warming the cobblestones… and my paws! I almost forgot what that felt like. Thank you.'),225)],'npc','local13',13,225,False)
+    b.ev(0,43,(24,22),'Miette',[dict(Trigger='Action',Through=True,Priority='Below',Commands=[]),pg(talk(15,'Le soleil chauffe les pavés… et mes coussinets ! Tu n’imagines pas comme j’avais oublié ça. Merci.',
+          'The sun is warming the cobblestones… and my paws! I almost forgot what that felt like. Thank you.')+[sw(644)],225)],'npc','awakened',15,225,False)
     b.ev(17,3,(25,20),'Puits des disparus',[pg([op('fullheal'),snd(0x20b),*talk(-1,
         'Une voix monte du fond. « Mon nom est gravé à chaque palier, mais ma place est là-haut. »',
         'A voice rises from the depths. “My name is carved below, but I belong above.”')])],'well',en='Well of the lost')
@@ -200,7 +201,7 @@ def add_campaign(b,seed):
         for j,(x,y) in enumerate([(10,17),(28,17),(8,8),(30,8),(10,25),(28,25)]):
             if j>2+(d-1)//4:break
             if b.places[site].types[y,x]==1:continue
-            foe=rng.choice([(2,3,4,7),(5,6,8,9),(4,10,13,15),(11,12,14,15)][(d-1)//4])
+            foe=rng.choice([(32,3,33,7),(34,6,8,33),(33,10,32,15),(11,34,14,32)][(d-1)//4])
             m['spawns'].append(dict(foe=foe,x=x,y=y,hp=3+2*((d-1)//4),variant=j%3))
         if d in (6,7,11,14):
             b.ev(site,30,(21,26),'Râtelier',[pg(enough(13,6,talk(-1,'Ton carquois contient déjà six flèches ou plus.','Your quiver already holds at least six arrows.'),[var(13,6),snd(0x20B)]))],

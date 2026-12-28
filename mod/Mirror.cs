@@ -5,12 +5,12 @@ public sealed partial class Valbois
     // two independent maps, both backed by the GD editor and its collision.
     private const int Shore=17;
     private int Site=>area?.Index??-1;
-    private bool Shadow=>Site>=Shore;
-    private Area Twin=>book.Areas[Shadow?floor:floor+Shore];
-    private int KeeperFlag=>(Shadow?240:20)+floor;
-    private int WaveFlag=>(Shadow?260:200)+floor;
+    private bool Shadow=>Dusky(Site);
+    private Area Twin=>book.Areas[In(floor,!Shadow)];
+    private int KeeperFlag=>Abbey?640+BellStage:(Shadow?240:20)+floor;
+    private int WaveFlag=>Abbey?646+BellStage:(Shadow?260:200)+floor;
     private int Ward=>floor==16?296:20+floor;
-    private static int Seal(int d)=>d==0 ? 220 : (d%4==0?240:280)+d;
+    private static int Seal(int d)=>d==20?643:d>=17?616+d-17:d==0 ? 220 : (d%4==0?240:280)+d;
     private bool requestMirror, lookingAcross, riteSwing;
     private int lastCross=-100, lastRite, mirrorToast;
     private Rite[] circuit=[];
@@ -50,6 +50,7 @@ public sealed partial class Valbois
     }
     private bool MirrorFrame()
     {
+        RefreshRoad();
         if(requestMirror)
         {
             requestMirror=false;
@@ -77,6 +78,7 @@ public sealed partial class Valbois
         int count=circuit.Count(r=>S(r.Flag));
         if(count!=lastRite)
         {
+            if(Wild) SyncDecks();
             if(count>lastRite) {
                 Play(circuit[0].Sprite=="knell"?"glas":"cristal",.4f);
                 if(!busy) Alert(Objective(),145);
@@ -118,7 +120,7 @@ public sealed partial class Valbois
         }
         foreach(var obj in area.Objects)
         {
-            if(obj.Kind=="npc" && obj.Index==13 && Visible(obj))
+            if(obj.Kind=="npc" && obj.Index is 13 or 15 && Visible(obj))
             {
                 var pt=Game.World.PointOn(p,obj.X*16+8,obj.Y*16-3);
                 p.Glow(pt,23*s,22*s,Aqua*(.18f+.065f*MathF.Sin(frame*.068f)));

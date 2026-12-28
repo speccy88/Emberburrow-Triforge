@@ -57,6 +57,7 @@ internal sealed class Area : Pair
     public int Zone { get; set; }
     public int Width { get; set; }
     public int Height { get; set; }
+    public int Deck {get;set;}
     public int Bend { get; set; }
     public int Brake { get; set; }
     public int Boss { get; set; }

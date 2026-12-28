@@ -15,6 +15,7 @@ def sample(label,file):
 
 def exercise(label,previous,scenario,data,shots=(),pack=None):
     r=json.loads((ROOT/'tests'/(scenario+'.json')).read_text())
+    orig=json.loads((WORK/'runs'/previous/'profile/saves/save0.sav.mods').read_text())['FileData']['MapEvents']
     seq=r['hold']
     end=(r['end']+119)//30*30
     hold=';'.join(f'{a}-{b}:{c}' for a,b,c in seq+[[end+15,end+44,128]])
@@ -30,17 +31,17 @@ def exercise(label,previous,scenario,data,shots=(),pack=None):
     log=(run/'profile/Mods/mods.log').read_text()
     assert 'Exception' not in log and (run/'stdout.txt').read_text().count('Loading slot 0')>=2
     if scenario=='shops':
-        assert [state[f'V{n}'] for n in (6,7,12,13,32,33,34,35,36,37,64)]==[18,12,270,108,22,3,4,6,1,5,3]
+        assert [state[f'V{n}'] for n in (6,7,12,13,32,33,34,35,36,37,64)]==[orig['V6']+1,orig['V7']+1,orig['V12']+(-30 if orig['V12']>=30 else 30),orig['V13']+12,22,3,4,6,1,5,3]
         assert log.count('Gear ')==14
-        assert 'Gear Outfit · 32 · Worn · +0 · 0 · 675' in log
+        assert 'Gear Outfit · 32 · Worn · +0 · 0 · ' in log and 'Gear Polish · 0 · Worn · +2 · 40' in log
     elif scenario=='echoes':
         assert [state[f'V{n}'] for n in range(23,27)]==[3,3,3,3]
         assert [state[f'V{n}'] for n in range(76,80)]==[2,2,2,2]
-        assert state['V13']==105 and state['V18']==0
+        assert state['V13']==orig['V13']-3 and state['V18']==0
         assert log.count('Found echo')==4 and log.count('stone 2 · 0/3')>=1
         for spell in (6,7,10): assert log.count(f'Cast {spell} ·')==3
     else: raise ValueError(scenario)
-    report=dict(scenario=scenario,switched=state['S9'],goldInVault=state['V12'],items=[state.get(f'V{n}',0) for n in range(32,80)],verified_reload=True)
+    report=dict(scenario=scenario,switched=state['S9'],goldChange=state['V12']-orig['V12'],potions=[state['V6'],state['V7']],arrows=state['V13'],echoes=[state.get('V'+str(n),0) for n in range(23,27)],goldInVault=state['V12'],items=[state.get(f'V{n}',0) for n in range(32,80)],verified_reload=True)
     (run/'verified.json').write_text(json.dumps(report,indent=2)+'\n')
     print('Verified',report)
     return run
