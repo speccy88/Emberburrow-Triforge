@@ -1,0 +1,52 @@
+{
+  "repository": "speccy88/Emberburrow-Triforge",
+  "tag": "v1.0.0-beta.1",
+  "sourceCommit": "013ed1e2feba324f1d7506bb5e8c7f56055c540b",
+  "downloads": {
+    "Emberburrow-Deux-Rives.mp4": {
+      "bytes": 38821080,
+      "sha256": "1bf46c3973532afeef05f14ff39a10d8b0c535d1c284fb46a610c48292e9a216"
+    },
+    "Emberburrow-Triforge-v1.0.0-beta.1.zip": {
+      "bytes": 91125225,
+      "sha256": "6d3518f9b1a45bcca9a02ad95ff876621e9b248b5dcfd6435c2ad301aa2bdf5b"
+    },
+    "SHA256SUMS.txt": {
+      "bytes": 105,
+      "sha256": "1768a4e0b8f8123855dfc65587c356c5a10b87e4156b70c6553a6cd1d2c3335b"
+    }
+  },
+  "build": {
+    "sdk": "9.0.321",
+    "informationalVersion": "1.0.0+c4a25c1fc348e630913be440a3036e395e64b61c",
+    "rebuiltSha256": "39c9c1a0e57a1655b16eb9dd6b51347962840c9424222505b8629387ac94d41b"
+  },
+  "runs": {
+    "fr": {
+      "identicalTo": "aube-fr.json",
+      "resultSha256": "201669770508e41b3d65c61b8b450c1c8c7f56c64aba54d365b1278dbc43f8a8",
+      "reinstalled": true,
+      "reloaded": true,
+      "visited": 60,
+      "crossings": 131,
+      "lanterns": 4,
+      "tasks": 12,
+      "pages": 16,
+      "dawn": true,
+      "trace": "eef45a9906980a1e0810091deb81367c9676fd640c89e377fcb07fd7e782ff58"
+    },
+    "en": {
+      "identicalTo": "final-en.json",
+      "resultSha256": "201669770508e41b3d65c61b8b450c1c8c7f56c64aba54d365b1278dbc43f8a8",
+      "reinstalled": true,
+      "reloaded": true,
+      "visited": 60,
+      "crossings": 131,
+      "lanterns": 4,
+      "tasks": 12,
+      "pages": 16,
+      "dawn": true,
+      "trace": "eef45a9906980a1e0810091deb81367c9676fd640c89e377fcb07fd7e782ff58"
+    }
+  }
+}

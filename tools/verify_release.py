@@ -66,6 +66,7 @@ def verify(file, compiled=None):
                 require(binary == compiled.read_bytes(), "rebuilt Valbois.dll")
     print(f"OK · {len(data)} game files · empty patch · Valbois {meta['version']} · API {meta['api']}")
     print(f"SHA-256 {expected}")
+    return payload
 
 
 if __name__ == "__main__":

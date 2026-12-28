@@ -4,11 +4,21 @@ Pour jouer, suis le [guide d’installation](Installation.md). Le ZIP de la bêt
 
 ## Contrôler le téléchargement
 
-Sur le tag Git de la version téléchargée, cette commande compare l’archive à l’empreinte publiée, ouvre les deux paquets en mémoire et confronte chaque ressource du jeu à sa copie du dépôt. Elle requiert seulement Python 3.13. Une fois le module recompilé, ajoute `--compiled dist/Mods/Valbois/Valbois.dll` pour comparer aussi le binaire produit.
+Dans la version du dépôt correspondant à la bêta 1, cette commande compare l’archive à l’empreinte publiée, ouvre les deux paquets en mémoire et confronte chaque ressource du jeu à sa copie du dépôt. Elle requiert seulement Python 3.13. Remplace le chemin du ZIP par celui du téléchargement.
 
 ```sh
 python3 tools/verify_release.py dist/Emberburrow-Triforge-v1.0.0-beta.1.zip
 ```
+
+Pour comparer également le module, utilise le [script de reproduction](../scripts/check-release.sh) de la branche `main` avec le SDK indiqué ci-dessous. Il recompile dans un répertoire séparé et contrôle l’égalité du binaire avec le fichier téléchargé.
+
+```sh
+./scripts/check-release.sh dist/Emberburrow-Triforge-v1.0.0-beta.1.zip
+```
+
+Le code du module livré correspond au tag [v1.0.0-beta.1](https://github.com/speccy88/Emberburrow-Triforge/tree/v1.0.0-beta.1). Lors de la fabrication, le SDK a inscrit dans `AssemblyInformationalVersion` la révision de travail `c4a25c1` qui précédait l’enregistrement du changement audio. Une compilation ordinaire depuis le tag inscrit le nouvel identifiant Git et produit une empreinte différente. Le script de reproduction restaure uniquement la chaîne de version initiale pour contrôler tous les octets de la DLL. Il compile les sources du dépôt ouvert.
+
+Après avoir configuré les [parties natives](#rejouer-la-campagne-sur-mac), ajoute `--play` ou `--play-en` à la commande. [Le test de la version téléchargée](../tools/release_play.py) vérifie d’abord le ZIP et le module recompilé. Il installe ensuite les deux paquets de l’archive dans un espace isolé avec les outils de Triforge. La partie utilise la DLL installée depuis le téléchargement. Le test compare le trajet et l’état final avec le relevé de référence.
 
 ## Vérifier le dépôt et compiler Valbois
 
