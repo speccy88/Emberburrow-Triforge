@@ -39,6 +39,7 @@ public sealed partial class Valbois
         if (plan != "layout" || panelsChecked) return;
         panelsChecked = true;
         float width = Math.Min(g.W - 80, 874) - 202;
+        CheckReading(g);
         int bad = 0;
         foreach (bool en in new[] { false, true })
         {

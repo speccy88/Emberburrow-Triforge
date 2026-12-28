@@ -101,6 +101,7 @@ public sealed partial class Valbois : Mod
         foreach (var part in new[] { HudPart.Rupees, HudPart.Bombs, HudPart.Arrows, HudPart.Keys })
             Game.Ui.Hud.HideNumber(part, true);
         Game.Ui.Hud.ArrowsPicture = HudArrows.None;
+        PrepareSounds();
         Welcome();
         bound = true;
         Log($"Bound {events.Count} events and {converted} text panels.");

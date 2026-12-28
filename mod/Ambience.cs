@@ -7,6 +7,19 @@ public sealed partial class Valbois
     private ModContext audioContext;
     private SoundLoop water, wind, ash;
     private int nextBird, birdIndex;
+    // PlayEffectAt and PlayLoop share the 1.0.6 audio decoder cache. A stopped
+    // silent handle starts decoding without occupying an effects channel when
+    // the first step, mirror crossing or mechanism needs its sound.
+    private void PrepareSounds()
+    {
+        string[] cues = ["miroir", "lantern", "essieu", "vapeur", "ecluse", "prisme", "lueur", "cristal", "glas", "miaou"];
+        foreach (var cue in cues)
+        {
+            var handle = Game.Sound.PlayLoop(audioContext, FileAt($"sounds/{cue}.wav"), volume: 0, once: true);
+            if (handle == null) LogWarning($"Missing cue {cue}.");
+            handle?.Stop(0);
+        }
+    }
     private void EnvironmentSound()
     {
         bool village = (floor == 0 || Wild && !Works) && !Shadow;

@@ -1,4 +1,4 @@
-"""Short, unretouched cuts from the opening, lift, first chest, mines and one optional room."""
+"""Native excerpts from Valbois, Valcendre, their paired workshops and encounters."""
 
 from film import ROOT, WORK, BOOT, segment, probe
 from pathlib import Path
@@ -16,17 +16,26 @@ def preview(upto, tail=""):
 
 
 def shots(postgame):
+    # The inputs trace an actual playthrough. Pausing the input lets us read a
+    # line, see Miette or select a piece of gear. Each range ends inclusively.
     return [
-        ("title", 411, 530, dict(hold="")),
-        ("village", 777, 1184, dict(hold=preview(965))),
-        ("bridge", 990, 1151, {}),
-        ("gallery", 1596, 1835, {}),
-        ("sword", 1402, 1563, dict(hold=preview(1390, "1410-1411:1024;1492-1494:256"))),
-        ("basin", 12098, 12409, {}),
-        ("echo", 3950, 4165, dict(story="echoes", save=postgame)),
-        ("quartz", 19150, 19443, {}),
-        ("crucible", 27912, 28181, {}),
-        ("copper", 5650, 5985, dict(hold=preview(5771))),
+        ("title", 289, 456, dict(hold="")),
+        ("village", 788, 1217, dict(hold=preview(965))),
+        ("mirror", 988, 1227, dict(hold=preview(1058))),
+        ("lift", 1136, 1371, {}),
+        ("gear", 1402, 1563, dict(hold=preview(1390, "1410-1411:1024;1492-1494:256"))),
+        ("timber", 1683, 1990, {}),
+        ("crusher", 3338, 3553, {}),
+        ("night", 7738, 8055, {}),
+        ("express", 8536, 8985, {}),
+        ("bow", 13513, 13832, {}),
+        ("echo", 6620, 6865, dict(story="echoes", save=postgame)),
+        ("cart", 44966, 45385, {}),
+        ("prisms", 50094, 50633, {}),
+        ("reflection", 51666, 51983, {}),
+        ("dragon", 42659, 42958, {}),
+        ("chime", 61260, 61577, {}),
+        ("copper", 8058, 8369, dict(hold=preview(8148))),
     ]
 
 

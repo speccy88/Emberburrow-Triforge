@@ -26,5 +26,6 @@
     <Compile Include="../tests/Secrets.cs" Link="Secrets.cs" />
     <Compile Include="../tests/Shores.cs" Link="Shores.cs" />
     <Compile Include="../tests/Playtest.cs" Link="Playtest.cs" />
+    <Compile Include="../tests/Typography.cs" Link="Typography.cs" />
   </ItemGroup>
 </Project>
