@@ -51,9 +51,9 @@ def validate(path):
         assert {a['otherwise'],*a['shows'].values()}<={f['name'] for f in a['animations']}
         for action in a['animations']:
             assert all(0<=i<n for i in action['frames']) and len(action['frames'])==len(action['times']) and min(action['times'])>0
-    for k,w,h in [('hero',480,36),('steel',1536,64)]:
+    for k,w,h in [('hero',480,36),('paw',16,16),*((f'blade{i}',1536,64) for i in range(1,5)),*((k,768,32) for k in ['shaft','flame','tide','ice','curse'])]:
         with Image.open(present('characters/'+k+'.png')) as pic:assert pic.size==(w,h)
-    for k in range(12):present('portraits/%s.png'%k)
+    for k in range(len(meta['people'])):present('portraits/%s.png'%k)
     present(db['system']['titlePicture'])
     for i in db['ownItems']:
         assert i['common'] in {c['Id'] for c in book['Common']}

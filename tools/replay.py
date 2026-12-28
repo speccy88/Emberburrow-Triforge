@@ -14,17 +14,20 @@ def tape(label):
     assert all(left[1]<right[0] for left,right in zip(actions,actions[1:]))
     return dict(seed=4105,end=end,tasks=tasks,pages=pages,hold=actions)
 
-def play(label,data,record,*,fast=True,audio=False,lang='fr',offset=0,shots=(),until=None,timeout=140,wav=False):
+def play(label,data,record,*,fast=True,audio=False,lang='fr',offset=0,shots=(),until=None,timeout=140,wav=False,settings=None,project=None,mods_from=None,title=False):
     t=record
     end=t['end']+offset
     f=(end+160)//30*30
     seq=[(a+offset,b+offset,c) for a,b,c in t['hold']]
     seq.extend([(end+50,end+51,256),(f+15,f+44,128)])
     hold=';'.join(f'{a}-{b}:{c}' for a,b,c in seq if until is None or a<=until)
+    if title:
+        assert seq[0][0]>610
+        hold='150-154:8;300-303:8;450-454:8;600-604:8;'+hold
     keys=f'{f}-{f+2}:LeftShift,F1;{f+90}-{f+94}:F1;{f+180}-{f+183}:LeftShift,F2'
     frames={*shots, end+20,end+65,f,f+5,f+60,f+90,f+120,f+180,f+200}
     if until:frames={a for a in frames if a<=until}|{until}
-    return native(label,data=data,fast=fast,use_mod=True,keys=keys,hold=hold,frames=frames,audio=audio,language=lang,timeout=timeout,wav=wav)
+    return native(label,data=data,project=project,mods_from=mods_from,boot='' if title else 'start',settings=settings,fast=fast,use_mod=True,keys=keys,hold=hold,frames=frames,audio=audio,language=lang,timeout=timeout,wav=wav)
 
 def inspect(path,record):
     log=(path/'profile/Mods/mods.log').read_text()
@@ -65,6 +68,7 @@ if __name__=='__main__':
     parser.add_argument('--capture')
     parser.add_argument('--audio',action='store_true')
     parser.add_argument('--wav',action='store_true')
+    parser.add_argument('--title',action='store_true')
     parser.add_argument('--normal',action='store_true')
     parser.add_argument('--data',type=Path,default=ROOT/'data')
     parser.add_argument('--offset',type=int,default=0)
@@ -73,5 +77,5 @@ if __name__=='__main__':
     parser.add_argument('--shots',type=lambda x:list(map(int,x.split(','))),default=[])
     args=parser.parse_args()
     r=tape(args.capture) if args.capture else json.loads(Path(args.recording).read_text())
-    run=play(args.label,args.data,r,fast=not args.normal,audio=args.audio,wav=args.wav,offset=args.offset,shots=args.shots,until=args.until,timeout=140 if not args.normal else 620,lang=args.lang)
+    run=play(args.label,args.data,r,title=args.title,fast=not args.normal,audio=args.audio,wav=args.wav,offset=args.offset,shots=args.shots,until=args.until,timeout=140 if not args.normal else 620,lang=args.lang)
     if not args.until: inspect(run,r)

@@ -71,7 +71,7 @@ def invoke(args,folder,timeout):
 
 
 def native(label, *, data=ROOT/'data', project=None, boot='start', frames=(1000,), keys='', hold='', fast=False,
-           timeout=90, slot=-1, previous=None, use_mod=False, audio=False, language='fr', extra=(), interval=30, settings=None, playtest=False, wav=False):
+           timeout=90, slot=-1, previous=None, use_mod=False, audio=False, language='fr', extra=(), interval=30, settings=None, playtest=False, wav=False, mods_from=None):
     if not re.fullmatch('[a-zA-Z0-9_-]+',label):raise ValueError(label)
     if not (RUNTIME/'Triforge').exists():shutil.copytree(APP,RUNTIME)
     (WORK/'tmp').mkdir(exist_ok=True,parents=True)
@@ -90,8 +90,12 @@ def native(label, *, data=ROOT/'data', project=None, boot='start', frames=(1000,
         shutil.copytree(src,profile/'saves')
     if playtest:
         shutil.copytree(WORK/'testing/Mods',profile/'Mods')
+    elif mods_from is not None:
+        path=Path(mods_from).resolve()
+        assert path.is_relative_to(WORK) and (path/'Valbois/Valbois.dll').is_file()
+        shutil.copytree(path/'Valbois',profile/'Mods/Valbois')
     elif use_mod:
-        shutil.copytree(ROOT/'dist/Mods',profile/'Mods')
+        shutil.copytree(ROOT/'dist/Mods/Valbois',profile/'Mods/Valbois')
     config=json.loads((ROOT/'tools/fast.json').read_text())
     config['controls']['inBackground']=True
     config['audio']['volume']=8
