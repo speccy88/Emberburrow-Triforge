@@ -27,3 +27,5 @@ dist/
 local-project-id.txt
 *.tfgame
 *.tfmod
+
+*.tfclip

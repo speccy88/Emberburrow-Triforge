@@ -10,6 +10,7 @@ internal class Pair
 }
 internal sealed class Line : Pair
 {
+    public string Fallback { get; set; }
     public int Speaker { get; set; }
     public bool Choice { get; set; }
 }
@@ -38,6 +39,7 @@ internal sealed class Mark : Pair
     public string Sprite { get; set; }
     public string Opened { get; set; }
     public int Flag { get; set; }
+    public bool Solid { get; set; }
     public int EventId { get; set; }
 }
 internal sealed class Spawn
@@ -64,6 +66,25 @@ internal sealed class Area : Pair
     public Spawn[] Spawns { get; set; }
     public bool Free(int x, int y) => x >= 0 && y >= 0 && x < Width && y < Height && Grid[y][x] != '1';
 }
+internal sealed class Gear : Pair
+{
+    public int Kind { get; set; }
+    public int Grade { get; set; }
+    public string Origin { get; set; }
+    public int Depth { get; set; }
+    public bool Hidden { get; set; }
+    public int Price { get; set; }
+    public int Bonus { get; set; }
+    public int Variable { get; set; }
+    public int Icon => Kind==1 && Grade<3?6+Grade:Kind;
+}
+internal sealed class Echo : Pair
+{
+    public int Depth { get; set; }
+    public int Kind { get; set; }
+    public int X { get; set; }
+    public int Y { get; set; }
+}
 internal sealed class Catalog
 {
     public int Version { get; set; }
@@ -76,4 +97,6 @@ internal sealed class Catalog
     public Item[] Items { get; set; }
     public Line[] Lines { get; set; }
     public Quest[] Tasks { get; set; }
+    public Gear[] Gear { get; set; } = [];
+    public Echo[] Echoes { get; set; } = [];
 }

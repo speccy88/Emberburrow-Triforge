@@ -41,16 +41,19 @@ public sealed partial class Valbois
         Status(g);
         if (V(2)>0) { Conversation(g,book.Lines[V(2)]); return; }
         if (EnemyHud(g)) return;
+        if (NearEcho) { EchoHint(g); return; }
         var choice=FacingObject();
         if (choice!=null)
         {
             string s=choice.Kind=="npc" ? T("Parler à ","Talk to ")+L(choice) : L(choice);
             if (choice.Kind=="npc" && choice.Index==12 && !S(8)) s=T("Lettre de Lio","Lio’s letter");
+            if (choice.Kind=="npc" && AtCounter(choice.Index)!=Service.Outfit)
+                s+="      E   "+ServiceName(AtCounter(choice.Index));
             Prompt(g,s,"X");
         }
         else if (toastTime>0) Prompt(g,toast,"");
         else if (floor==0 && !S(1)) Prompt(g,T("Flèches pour marcher   ·   X pour parler","Arrows to move   ·   X to talk"),"");
-        else if (floor==1 && frame-arrival<330) Prompt(g,T("Z   Épée       A   Objet       Entrée   Sac       M   Carte","Z   Sword       A   Item       Enter   Bag       M   Map"),"");
+        else if (floor==1 && frame-arrival<330) Prompt(g,T("Z   Épée       A   Objet       Entrée   Sac       S   Carte","Z   Sword       A   Item       Enter   Bag       S   Map"),"");
     }
     private void Prompt(Paint g,string s,string key)
     {

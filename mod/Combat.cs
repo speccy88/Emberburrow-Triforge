@@ -146,7 +146,7 @@ public sealed partial class Valbois
         {
             int damage=200-s.Health;
             s.Health=200;
-            if (f.Hurt<=0) Wound(s,f,damage+V(19),false);
+            if (f.Hurt<=0) Wound(s,f,damage+V(19)+Power(0),false);
             if (f.Hp<=0) return;
         }
         if (f.Elite && f.Hp*5<=f.Max*3 && !S(200+floor)) CallForHelp(s,f);
@@ -273,6 +273,18 @@ public sealed partial class Valbois
             token.Power=f.Elite?16:3+area.Zone;
             token.Ttl=700;
         }
+        if (!f.Elite) DropGear(locationX,locationY);
+    }
+    private void DropGear(int x, int y)
+    {
+        // Never put a second copy on the ground. An uncollected find can drop on a return visit.
+        int index=15+floor;
+        if (floor<1 || index>=book.Gear.Length || Where(book.Gear[index])!=Place.Missing) return;
+        if (Game.Actors.ModSprites.Any(s=>s.Exists && s.ModType==pickup && s.Data<Mote>().Kind==4)) return;
+        var item=pickup.Spawn(x,y);
+        if(item==null) return;
+        var m=item.Data<Mote>();
+        m.Kind=4; m.Power=index; m.Stage=floor; m.Ttl=1200;
     }
     private void Fire(int x,int y,Vector2 vel,int type,int damage)
     {
@@ -294,7 +306,12 @@ public sealed partial class Valbois
             return;
         }
         string sprite=m.Kind switch {1=>"heart",2=>"gem",3=>"ore",_=>"coin"};
-        int lift=1+m.Age/20%2;
+        if(m.Kind==4)
+        {
+            var item=book.Gear[m.Power];
+            sprite="gear"+(item.Hidden?5:item.Icon);
+        }
+        int lift=(m.Kind==4?8:1)+m.Age/20%2;
         Game.Graphics.DrawShadow(x,y);
         Game.Graphics.DrawWorldInFront(Image("world/"+sprite),0,x-24,y-48-lift);
     }
@@ -306,6 +323,7 @@ public sealed partial class Valbois
         {
             s.X=m.Ox-8+(int)MathF.Round(m.Dx*m.Age);
             s.Y=m.Oy-14+(int)MathF.Round(m.Dy*m.Age);
+            if (m.Kind>0 && ArrowAtStone(s.X+8,s.Y+14,m.Kind)) { s.Remove(); return; }
             if (!FloorAt(s.X+8,s.Y+14)) { s.Remove(); return; }
         }
         int dx=Game.Link.X-s.X,dy=Game.Link.Y-s.Y;
@@ -316,6 +334,7 @@ public sealed partial class Valbois
             if (dist>13) return;
             switch(m.Kind)
             {
+                case 4:Found(book.Gear[m.Power]); s.Remove();return;
                 case 1:Game.Link.Heal(m.Power>=16?16:8);break;
                 case 2:Game.Link.Magic+=32;break;
                 case 3:Set(5,V(5)+1);break;
@@ -334,7 +353,7 @@ public sealed partial class Valbois
                 int facing=(int)Game.Link.Facing;
                 if (Game.Items[Equipment.Shield].Level>0 && !Game.Link.IsSwingingSword && (DirX[facing]*m.Dx+DirY[facing]*m.Dy)<-1)
                     Play("parry");
-                else { Game.Link.Damage(Math.Max(2,m.Power-Game.Items[Equipment.Armor].Level)); recovery=48; }
+                else { Game.Link.Damage(Math.Max(2,m.Power-Game.Items[Equipment.Armor].Level-Power(1))); recovery=48; }
             }
             s.Remove();
         }
@@ -353,7 +372,7 @@ public sealed partial class Valbois
         for (int i=effects.Count-1;i>=0;i--) if (--effects[i].Time<=0) effects.RemoveAt(i);
         if (recovery>0) recovery--;
         if (cooldown>0) cooldown--;
-        if (frame%((S(106)?16:25)-(S(11)?4:0))==0 && Game.Link.Magic<128) Game.Link.Magic++;
+        if (frame%Math.Max(6,(S(106)?16:25)-(S(11)?4:0)-2*Power(2))==0 && Game.Link.Magic<128) Game.Link.Magic++;
         if (guardian?.IsAlive==true && guardian.Data<Fighter>().Active && !music)
         {
             music=true;
@@ -363,7 +382,7 @@ public sealed partial class Valbois
         if (magic==0) return;
         Set(20,0);
         if (cooldown!=0 || magic is not (6 or 7 or 10)) return;
-        int dir=(int)Game.Link.Facing;
+        int dir=frame-aimAt is >=0 and <=6?aimDir:(int)Game.Link.Facing;
         int cost=magic==6 ? 0 : (magic==7?12:16)-V(22);
         if (magic==6)
         {
@@ -374,7 +393,8 @@ public sealed partial class Valbois
         Game.Link.Magic-=cost;
         cooldown=magic==6?18-V(21):28;
         var vel=new Vector2(DirX[dir],DirY[dir])*(magic==6?4:3);
-        Fire(FeetX,FeetY,vel,magic,(magic==6?5+V(21):magic==7?8+V(22):4+V(22)));
+        Fire(FeetX,FeetY,vel,magic,(magic==6?5+V(21)+Power(3):(magic==7?8:4)+V(22)+Power(4)));
+        Log($"Cast {magic} · floor {floor} · dir {dir} · ammo {V(13)} · mana {Game.Link.Magic} · frame {frame}");
         Play(magic==6?"blade":"spell");
     }
     private bool EnemyHud(Paint g)

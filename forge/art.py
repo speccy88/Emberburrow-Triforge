@@ -2,6 +2,7 @@
 from pathlib import Path
 from functools import lru_cache
 import json, shutil, subprocess, wave, math
+from .equipment import ICONS
 import numpy as np
 from PIL import Image, ImageOps, ImageFilter, ImageDraw, ImageFont, ImageEnhance
 
@@ -160,6 +161,12 @@ class Art:
         for k in ('return','arrow','staff','bell','heart','scroll'):
             s,i=kinds[k]
             cell(self.sprite(s,i,16,16),16,16).save(self.db/f'items/{k}.png')
+        for j,(sheet,idx) in enumerate([*ICONS,('loot',8),('gear',8),('gear',9),('gear',10),('charms',6),('loot',7)]):
+            cell(self.sprite(sheet,idx,78,78),80,80,1).save(self.db/f'items/gear{j}.png')
+            cell(self.sprite(sheet,idx,19,19),48,48).save(self.db/f'world/gear{j}.png')
+        for j,idx in enumerate([3,10,7,11]):
+            cell(self.sprite('sigils',idx,24,24),32,32,4).save(self.db/f'world/echo{j}.png')
+            cell(self.sprite('sigils',idx,64,64),64,64).save(self.db/f'items/echo{j}.png')
         for d,r in relics.items():
             cell(self.sprite(*r[3],16,16),16,16).save(self.db/f'items/relic{d}.png')
         for i in range(4):
@@ -183,7 +190,6 @@ class Art:
         assert abs(len(bank)-cues['length'])<=1152
         for name,choices in cues['cues'].items():
             for i,(start,length) in enumerate(choices):
-                if name in ('wind','birds','stream'):continue
                 wav(name+('' if i==0 else str(i)),bank[start:start+length])
         originals={k:decode(HERE/f'assets/sound/{k}.wav') for k in ['cristal','miaou','lueur']}
         for name,w in originals.items():wav(name,w)

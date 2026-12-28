@@ -32,6 +32,30 @@ static class ReadBack
     static IEnumerable<MapNode> Fields(IEnumerable<MapNode> nodes) =>
         nodes.SelectMany(n => n.Kind==MapKind.Field ? [n] : Fields(n.Children));
 
+    static void Stroke(MainWindow w,bool keep)
+    {
+        var ui=typeof(MainWindow);
+        int[,] tiles=Get<int[,]>(w,"OpenTiles");
+        int from=tiles[23,19], brush=tiles[1,1];
+        Check(from!=brush,"No distinct test brush");
+        ui.GetMethod("TestBrush",Internal,null,[typeof(int)],null).Invoke(w,[brush]);
+        ui.GetMethod("TestPaintAt",Internal).Invoke(w,[new PixelPoint(19,23), PaintTool.Pencil]);
+        Settle(w);
+        int At() => Get<int[,]>(w,"OpenTiles")[23,19];
+        Check(At()==brush,"Lower layer pencil");
+        void Undo(bool back) { Pump((Task)ui.GetMethod("UndoStep",Internal).Invoke(w,[back])); Settle(w); }
+        Undo(true); Check(At()==from,"Undo");
+        Undo(false); Check(At()==brush,"Redo");
+        Console.WriteLine("Valbois · native brush, undo and redo OK");
+        if (!keep) { Undo(true); Check(At()==from,"Undo before round trip"); return; }
+        Action<EventBook> edit=b=>{
+            b.Events.First(e=>e.Id==9).Pages[0].Commands.First(c=>c.Op=="text").T="Le puits est ouvert. || The well is open.";
+            b.Events.First(e=>e.Id==6).X=31;
+        };
+        ui.GetMethod("TestBook",Internal).Invoke(w,[edit]);
+        Check(w.Save(),"Save mutation");
+        Console.WriteLine("Valbois · isolated changed tile (19,23), dialogue and event position saved");
+    }
     [STAThread]
     static int Main(string[] args)
     {
@@ -79,6 +103,7 @@ static class ReadBack
                 var scripts=book.Events.Count(e=>e.Map==$"map:{node.Id:X}");
                 Check(scripts>0 && overlays>0,"Missing scripts or upper layer");
                 Console.WriteLine($"Map {node.Id:D2} · {node.Name} · {width}x{height} · {overlays} upper · {scripts} events OK");
+                if (node.Id==1 && pass==1) Stroke(w,false);
                 if (pass==1) continue;
                 typeof(MainWindow).GetMethod("TestMapPng",Internal).Invoke(w,[Path.Combine(path,$"lower-{node.Id}.png"),Path.Combine(path,$"upper-{node.Id}.png")]);
                 if (node.Id is 1 or 5 or 8 or 13 or 17)
@@ -91,6 +116,12 @@ static class ReadBack
                 }
             }
             if (pass==1) { Check(w.Save(),"Editor save failed"); Console.WriteLine("Save on the disposable copy OK"); }
+            if(pass==2 && File.Exists(Path.Combine(path,".mutation")))
+            {
+                w.Select(nodes[0]); Pump(w.Open(nodes[0])); Settle(w);
+                w.SetLayer(EditLayer.Lower); Settle(w);
+                Stroke(w,true);
+            }
             w.Close();
         }
         Console.WriteLine("PASS · 17 maps compared before and after editor save");

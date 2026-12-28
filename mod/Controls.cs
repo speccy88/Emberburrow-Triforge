@@ -2,10 +2,11 @@ namespace Emberburrow;
 
 public sealed partial class Valbois
 {
-    private enum Panel { None, Bag, Map, Journal, End }
+    private enum Panel { None, Bag, Map, Journal, End, Gear }
     private Panel panel;
     private int cursor, training = -1;
     private Buttons prior;
+    private int aimAt=-99,aimDir;
     private Item Equipped => book.Items.FirstOrDefault(item => Game.Items.Mods.Equipped?.Id == "Own"+item.Id);
     private List<Item> Owned() => book.Items.Where(i => Game.Items.Mods.Owned.Any(j => j.Id == "Own"+i.Id)).ToList();
     private void Equip(Item i)
@@ -29,6 +30,7 @@ public sealed partial class Valbois
         panel = panel==next ? Panel.None : next;
         training=-1; chapter=0;
         cursor = panel==Panel.Bag ? Math.Max(0,Owned().IndexOf(Equipped)) : 0;
+        if (panel==Panel.Gear) { counterTab=AtCounter(Nearby()); UpdateStock(null); }
         Play("tap",.25f);
     }
     // The optional integration test sees the same inputs as a gamepad. It is absent in released builds.
@@ -46,13 +48,33 @@ public sealed partial class Valbois
             return;
         }
         bool has(Buttons b) => (pressed & b) != 0;
+        if(panel==Panel.Gear)
+        {
+            GearButton(pressed);
+            input.Held=Buttons.None;
+            return;
+        }
         if (panel==Panel.None)
         {
             if (has(Buttons.Start)) Toggle(Panel.Bag);
             else if (has(Buttons.Select)) Toggle(Panel.Journal);
             else if (has(Buttons.X)) Toggle(Panel.Map);
-            input.Held &= ~(Buttons.Start | Buttons.Select | Buttons.X);
-            if (panel==Panel.None) return;
+            else if (has(Buttons.L)) Toggle(Panel.Gear);
+            else if (has(Buttons.R)) Cycle();
+            input.Held &= ~(Buttons.Start | Buttons.Select | Buttons.X | Buttons.L | Buttons.R);
+            if (panel==Panel.None)
+            {
+                // A common item is resolved a few ticks after its button. Remember
+                // the requested heading even if the player immediately sidesteps.
+                if (has(Buttons.Y))
+                {
+                    aimAt=frame;
+                    aimDir=(input.Held&(Buttons.Up|Buttons.Down|Buttons.Left|Buttons.Right)) switch {
+                        Buttons.Up=>0, Buttons.Down=>1, Buttons.Left=>2, Buttons.Right=>3, _=>(int)Game.Link.Facing
+                    };
+                }
+                return;
+            }
         }
         else if (panel == Panel.End)
         {
@@ -61,10 +83,11 @@ public sealed partial class Valbois
         else if (has(Buttons.Start|Buttons.Select|Buttons.B|Buttons.X) || (panel==Panel.Map && has(Buttons.A))) { panel=Panel.None; Play("tap",.22f); }
         else if (panel==Panel.Journal && has(Buttons.Left|Buttons.Right))
         {
-            chapter=(chapter+(has(Buttons.Left)?2:1))%3;
+            chapter=(chapter+(has(Buttons.Left)?3:1))%4;
             cursor=chapter==1 && floor>0 ? floor-1:0;
             Play("tap",.22f);
         }
+        else if (panel==Panel.Bag && has(Buttons.Y | Buttons.L)) Toggle(Panel.Gear);
         else if (panel==Panel.Bag && has(Buttons.Left|Buttons.Right))
         {
             training = training<0 ? 0 : -1;

@@ -63,6 +63,7 @@ public sealed partial class Valbois
             else Game.Graphics.DrawWorld(Image("world/"+sprite),0,cx-24,ground-48-lift);
         }
 
+        EchoStones();
         var hero = Game.Link;
         int dir = (int)hero.Facing, x=FeetX, y=FeetY+2-hero.Z;
         int row = dir==0 ? 2 : dir==1 ? 0 : 1;

@@ -4,11 +4,12 @@ from pathlib import Path
 import sys, re, subprocess, json
 from PIL import Image
 
-def readback(label, data):
+def readback(label, data, mutation=False):
     assert re.fullmatch(r'[A-Za-z0-9_-]+', label)
     out = WORK/'editor'/label
     out.mkdir(parents=True)
     (out/'.disposable').touch()
+    if mutation: (out/'.mutation').touch()
     stage(out/'base',data)
     (out/'base/rom.json').write_text(json.dumps(dict(name='Emberburrow test',language='us',sha1='TEST',builder=20,label='USA',edited=True)))
     subprocess.run(['dotnet','build',ROOT/'tests/Editor/Editor.csproj','-c','Release','-v:q'],check=True,timeout=120)
@@ -19,4 +20,4 @@ def readback(label, data):
                 assert png.width>=39*16 and png.height>=33*16 and png.convert('RGBA').getbbox()
     for i in [1,5,8,13,17]: assert (out/f'editor-{i}.png').stat().st_size>12000
     print((out/'stdout.txt').read_text()[-310:])
-if __name__=='__main__': readback(sys.argv[1],Path(sys.argv[2]) if len(sys.argv)>2 else ROOT/'data')
+if __name__=='__main__': readback(sys.argv[1],Path(sys.argv[2]) if len(sys.argv)>2 else ROOT/'data','--mutation' in sys.argv)

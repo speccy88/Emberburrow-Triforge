@@ -1,5 +1,6 @@
 """Build Triforge events. Branches, transfers and inventory live in the editor's EventBook."""
 import random, textwrap, unicodedata
+from .equipment import equipment, SEALS
 from .world import BOSSES, LOCKS, BENDS, DOWN, UP, BACK, LAND, ARRIVE, MINE, SCENES, EN
 from .lore import NAMES, ROLES, FOES, PRIZES, STORIES, POOLS, LAMPS, LOCALS, BIOMES, AREAS, RELICS
 
@@ -32,6 +33,7 @@ def fallback(s):
 
 class Book:
     def __init__(self,places,seed):
+        self.gear=equipment(seed)
         self.places=places
         self.events=[]
         self.lines=[dict(speaker=-1,fr='',en='',choice=False)]
@@ -58,17 +60,22 @@ class Book:
             entry['grid']=[''.join(format(int(n),'X') for n in row) for row in m.types]
     def write(self):
         vars=['Lanternes','Réplique','Réponse','Palier le plus bas','Minerai','Potions de vie','Potions de mana','Créatures repoussées','Lame forgée','Rang','Expérience','Dépôt','Flèches','Points de talent','Style de combat','Langue','Récits lus','Étage actuel','Chevalier','Projectile','Éclaireuse','Arcaniste']
+        vars.extend([f'Accord · {fr}' for _,_,_,_,fr,_ in SEALS])
+        vars.extend(['']*(31-len(vars)))
+        found={'drop':'Trouvaille','shop':'Boutique','chest':'Coffre','echo':'Écho'}
+        vars.extend([f"{found[g['origin']]} · {g['fr']}" for g in self.gear])
         eventbook=dict(Version=1,Switches=[self.flags.get(i,'') for i in range(1,max(self.flags)+1)],Variables=vars,
             Events=sorted(self.events,key=lambda e:e['Id']),Common=self.common,NextEventId=max(e['Id'] for e in self.events)+1,NextCommonId=1+max(c['Id'] for c in self.common))
         people=[dict(name=n,fr=r[0],en=r[1]) for n,r in zip(NAMES,ROLES)]
         foes=[dict(fr=f,en=e) for f,e,_ in FOES]
         prizes=[dict(index=d,fr=p[0],en=p[1]) for d,p in PRIZES.items()]
-        meta=dict(version=1,people=people,foes=foes,prizes=prizes,notes=[dict(fr=fr,en=en) for fr,en in STORIES],areas=self.maps,lines=self.lines,items=self.items,tasks=self.tasks)
+        echoes=[dict(index=i,depth=d,x=x,y=y,kind=k,fr=f,en=e) for i,(d,x,y,k,f,e) in enumerate(SEALS)]
+        meta=dict(version=1,gear=self.gear,echoes=echoes,people=people,foes=foes,prizes=prizes,notes=[dict(fr=fr,en=en) for fr,en in STORIES],areas=self.maps,lines=self.lines,items=self.items,tasks=self.tasks)
         dbitems=[dict(id=i['id'],name=i['fr'],does='common',icon=i['icon'],common=i['id'],magic=0) for i in self.items]
         return eventbook,meta,dbitems
     def line(self,i,fr,en,choice=False):
         j=len(self.lines)
-        self.lines.append(dict(speaker=i,fr=fr,en=en,choice=choice))
+        self.lines.append(dict(speaker=i,fr=fr,en=en,choice=choice,fallback=fallback(fr)))
         # A localized panel in the mod waits for A. Plain text still works in an unmodded preview.
         a=[var(2,j),dict(Op='text',T=fallback(fr))]
         if choice:a.append(op('waitkey',3,0))
@@ -84,7 +91,7 @@ class Book:
             assert m.types[y,x]!=1,(d,k,x,y,name)
             m.block(x,y)
         if kind:
-            self.maps[d]['objects'].append(dict(eventId=eid,kind=kind,sprite=sprite,index=index,flag=flag,x=x,y=y,fr=fr or name,en=en or fr or name,opened=opened))
+            self.maps[d]['objects'].append(dict(eventId=eid,kind=kind,sprite=sprite,index=index,flag=flag,solid=solid,x=x,y=y,fr=fr or name,en=en or fr or name,opened=opened))
     def inventory(self):
         def add(n,fr,en,icon,desc,about,cmds):
             self.items.append(dict(id=n,fr=fr,en=en,icon=f'items/{icon}.png',desc=desc,about=about))
@@ -232,18 +239,22 @@ class Book:
         rng=random.Random(seed+1009*d)
         def ev(k,pos,name,pages,kind='',sprite='',**kwargs):
             self.ev(d,k,pos,name,pages,kind,sprite,**kwargs)
-        def seen(flag,reward):
-            return [pg(reward+[sw(flag),op('selfswitch',0,1)]),pg([],flag)]
+        def seen(flag,reward,notification=None):
+            # Commit every one-shot payout before a dialog can suspend the runner.
+            return [pg(reward+[sw(flag),op('selfswitch',0,1)]+(notification or [])),pg([],flag)]
         ev(90,(0,0),'Arrivée',[pg([var(18,d),sw(120+d),*cond((1,4,4,d),[var(4,d)])],trigger='Enter')])
         for k in range(3):
             ev(1+k,(UP[0]+k-1,UP[1]),'Remonter',[touch([transfer(d-1,ARRIVE if d==1 else BACK,2)])],'up')
         if d in LOCKS:
             pos=(7 if LOCKS[d]==0 else 31,16)
             ev(10,pos,'Frein du treuil',seen(40+d,[snd(0x225),*self.line(-1,'Le frein est levé. Rejoins la porte au nord.','Brake released. Head to the north gate.')]),'brake','brake',flag=40+d,solid=True,en='Lift brake',opened='pulled')
+        g=self.gear[d-1]
+        what='Objet à identifier' if g['hidden'] else g['fr']
+        title='Unidentified find' if g['hidden'] else g['en']
         ev(11,(7,25) if d%2 else (31,25),'Coffre',
-            seen(60+d,[gold(11+d*2),inc(6 if d%2 else 7),inc(13,4),snd(0x20e),
-            *self.line(-1,f'{11+d*2} pièces, quatre flèches et une potion de '+('vie.' if d%2 else 'mana.'),
-                         f'{11+d*2} coins, four arrows and a '+('health potion.' if d%2 else 'mana potion.'))]),'chest','chest',flag=60+d,solid=True,en='Chest',opened='open')
+            seen(60+d,[var(g['variable'],1 if g['hidden'] else 2),gold(11+d*2),inc(6 if d%2 else 7),inc(13,4),snd(0x20e)],
+            self.line(-1,f'{what} (E) · {11+d*2} pièces, quatre flèches et une potion de '+('vie.' if d%2 else 'mana.'),
+                         f'{title} (E) · {11+d*2} coins, four arrows and a '+('health potion.' if d%2 else 'mana potion.'))),'chest','chest',flag=60+d,solid=True,en='Chest',opened='open')
         rock=(31 if d%2 else 7,24 if d!=5 else 23)
         ev(12,rock,'Filon de minerai',seen(140+d,[snd(0x214),*on(110,[inc(5,2)],[inc(5)])]),'ore','ore',flag=140+d,solid=True,en='Ore vein')
         ev(13,(16,26),'Carnet de Lio',[pg([*self.line(-2,*STORIES[d-1]),*cond((0,180+d,0),[inc(17),sw(180+d)])])],'tablet','tablet',solid=True,en='Lio’s notebook')

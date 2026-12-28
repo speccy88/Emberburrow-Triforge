@@ -2,7 +2,7 @@ namespace Emberburrow;
 public sealed partial class Valbois
 {
     private int chapter;
-    private int EntryCount => chapter switch { 0=>book.Tasks.Length, 1=>book.Notes.Length, _=>book.Prizes.Length };
+    private int EntryCount => chapter switch { 0=>book.Tasks.Length, 1=>book.Notes.Length, 2=>book.Prizes.Length, _=>book.Echoes.Length };
     private void Archives(Paint g,float x,float y,float w)
     {
         bool pages=chapter==1;

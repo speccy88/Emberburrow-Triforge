@@ -44,7 +44,7 @@ def capture(folder):
     return stats
 
 
-def invoke(args,folder,timeout):
+def invoke(args,folder,timeout,runtime=RUNTIME):
     out=folder/'stdout.txt'
     tic=time.monotonic()
     samples=[]
@@ -66,14 +66,16 @@ def invoke(args,folder,timeout):
                 try:proc.wait(timeout=3)
                 except subprocess.TimeoutExpired:proc.kill();proc.wait()
             (folder/'process.json').write_text(json.dumps(dict(exit=proc.returncode,elapsed=time.monotonic()-tic,columns=['seconds','cpu_percent','rss_KiB'],samples=samples),indent=2)+'\n')
-            if (RUNTIME/'zelda_debug.log').exists():shutil.copy2(RUNTIME/'zelda_debug.log',folder/'engine.log')
+            if (runtime/'zelda_debug.log').exists():shutil.copy2(runtime/'zelda_debug.log',folder/'engine.log')
     if proc.returncode:raise RuntimeError(out.read_text()[-1500:])
 
 
 def native(label, *, data=ROOT/'data', project=None, boot='start', frames=(1000,), keys='', hold='', fast=False,
-           timeout=90, slot=-1, previous=None, use_mod=False, audio=False, language='fr', extra=(), interval=30, settings=None, playtest=False, wav=False, mods_from=None):
+           timeout=90, slot=-1, previous=None, use_mod=False, audio=False, language='fr', extra=(), interval=30, settings=None, playtest=False, wav=False, mods_from=None, runtime=None):
     if not re.fullmatch('[a-zA-Z0-9_-]+',label):raise ValueError(label)
-    if not (RUNTIME/'Triforge').exists():shutil.copytree(APP,RUNTIME)
+    if runtime is None: runtime=RUNTIME
+    if not runtime.resolve().is_relative_to(WORK): raise ValueError('Test binaries stay in .work')
+    if not (runtime/'Triforge').exists(): shutil.copytree(APP,runtime)
     (WORK/'tmp').mkdir(exist_ok=True,parents=True)
     folder=WORK/'runs'/label
     folder.mkdir(parents=True)
@@ -105,7 +107,7 @@ def native(label, *, data=ROOT/'data', project=None, boot='start', frames=(1000,
     (profile/'valbois.txt').write_text(language+'\n')
     (folder/'raw').mkdir()
     frames=sorted(set(frames))
-    args=[RUNTIME/'Triforge','--assets',project/'zelda3_assets.dat','--profile',profile,
+    args=[runtime/'Triforge','--assets',project/'zelda3_assets.dat','--profile',profile,
           '--TF_NOTOASTS=1',f'--TF_TRACE={folder}/trace.txt',f'--TF_SHOT={slot},{(";".join(map(str,frames)))},{folder}/raw',
           '--TF_KEYS='+(keys or '0-0:Space')]
     if boot:args += [f'--TF_TESTHERE={boot}',f'--TF_TESTSPRITES={interval}','--TF_TESTNAME=Valbois']
@@ -113,7 +115,7 @@ def native(label, *, data=ROOT/'data', project=None, boot='start', frames=(1000,
     if not audio:args+=['--TF_NOAUDIO=1']
     if wav:args+=[f'--TF_AUDIOWAV={folder}/mix.wav']
     if hold:args+=['--TF_HOLD='+hold]
-    invoke(args+list(extra),folder,timeout)
+    invoke(args+list(extra),folder,timeout,runtime)
     assert len(capture(folder))==len(frames)
     for file in [folder/'stdout.txt',profile/'Mods/mods.log',folder/'engine.log']:
         if file.exists():

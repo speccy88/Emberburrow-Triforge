@@ -50,12 +50,14 @@ public sealed partial class Valbois
             delayAt=padFrame+10;
         }
         if (padFrame<delayAt) return Buttons.None;
+        if (plan=="trade") return Shopping();
         if (panel==Panel.End) return Tap(Buttons.A,15);
         if (V(2)!=0)
         {
             bool refuse=book.Lines[V(2)].Choice && book.Lines[V(2)].Speaker!=1;
             return Tap(refuse?Buttons.B:Buttons.A,16);
         }
+        if (plan=="echo") return Secrets();
         if (panel==Panel.Bag)
         {
             if (useNext>0)

@@ -60,15 +60,16 @@ public sealed partial class Valbois : Mod
         void Shortcut(string key, string title, Keys code, string pad, Panel which) =>
             ctx.AddControl(key, title, title, ControlInput.OfKey(code), ControlInput.OfController(pad)).Pressed.Subscribe(() => Toggle(which));
         Shortcut("journal", "Journal", Keys.J, "L2", Panel.Journal);
-        Shortcut("map", "Carte / Map", Keys.M, "R2", Panel.Map);
-        ctx.AddControl("cycle", "Objet suivant / Next item", "Objet suivant / Next item", ControlInput.OfKey(Keys.C), ControlInput.OfController("R1"))
-            .Pressed.Subscribe(Cycle);
+        Shortcut("map", "Carte / Map", Keys.K, "R2", Panel.Map);
+        ctx.AddControl("equipment","Équipement / Gear","Équipement / Gear",ControlInput.OfKey(Keys.E),null)
+            .Pressed.Subscribe(()=> Toggle(Panel.Gear));
         Game.Events.Input.Read.Subscribe(ButtonsRead);
         Game.Events.Game.StateLoaded.Subscribe(f => { floor = -1; panel = Panel.None; reloaded = true; });
         Game.Events.Frame.Ended.Subscribe(f => Tick((int)f.Frame));
         Game.Ui.Hud.AddUnder(Lighting);
         Game.Ui.Hud.AddFixed(Hud);
         RegisterCombat(ctx);
+        audioContext=ctx;
         Log($"Loaded {book.Areas.Length} maps, {book.Lines.Length-1} messages, seed {book.Seed}.");
     }
     private void Bind()
@@ -85,13 +86,13 @@ public sealed partial class Valbois : Mod
                 int key = start.N[4];
                 if (key <= 0 || key >= book.Lines.Length) continue;
                 // The underlying runner owns the wait, branching and progression. Leave other editor text untouched.
+                FollowText(key,chain[i].T);
                 if (book.Lines[key].Choice) chain.RemoveAt(i--);
                 else { chain[i].Op = "waitkey"; chain[i].N = [3, 5]; }
                 converted++;
             }
-        foreach (var a in book.Areas)
-            foreach (var obj in a.Objects)
-                if (events.Find(e => e.Id == obj.EventId) is { } ev) (obj.X, obj.Y) = (ev.X, ev.Y);
+        FollowEvents();
+        ReadTilesets();
         foreach (var part in Enum.GetValues<HudPart>()) Game.Ui.Hud.SetPart(part, 0, 0, true);
         foreach (var part in new[]{HudPart.Rupees,HudPart.Bombs,HudPart.Arrows,HudPart.Keys})
             Game.Ui.Hud.HideNumber(part,true);
@@ -108,7 +109,7 @@ public sealed partial class Valbois : Mod
         var world = Game.World.ModWorlds.Current;
         if (world == null || !world.Id.StartsWith('m') || !int.TryParse(world.Id.AsSpan(1), out int map) || map < 1 || map > book.Areas.Length)
         {
-            if (area != null) { Game.Link.IsHidden = false; area = null; floor = -1; panel = Panel.None; }
+            if (area != null) { Quiet(); Game.Link.IsHidden = false; area = null; floor = -1; panel = Panel.None; }
             return;
         }
         Game.Link.IsHidden = true;
@@ -116,12 +117,15 @@ public sealed partial class Valbois : Mod
         {
             floor = map-1;
             area = book.Areas[floor];
+            FollowPaint(world);
             arrival = frame;
             before = Game.Link.Health;
             panel = Panel.None;
             toastTime = 0;
             if (reloaded && V(2) != 0) Set(2, 0);
             Log($"Area {floor} · {area.Fr} at {Game.Link.X},{Game.Link.Y} · HP {before} · V1 {V(1)} · V4 {V(4)} · S9 {S(9)}");
+            echo=book.Echoes.FirstOrDefault(e=>e.Depth==floor); bladeTouched=false;
+            CheckOutfit();
             EnterCombat(reloaded);
             reloaded = false;
         }
@@ -154,5 +158,6 @@ public sealed partial class Valbois : Mod
         }
         DrawActors();
         Combat();
+        EnvironmentSound();
     }
 }

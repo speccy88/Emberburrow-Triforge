@@ -8,11 +8,13 @@ public sealed partial class Valbois
         g.Fill(0,0,g.W,g.H,new Color(9,6,18)*.73f);
         float width=Math.Min(994,g.W-36);
         float x=(g.W-width)/2,y=(g.H-586)/2;
+        if (panel==Panel.Gear) { GearView(g,x,y,width); return; }
         if (panel==Panel.End) { Epilogue(g,x,y,width); return; }
         g.Box(x,y,width,586,true);
         g.Fill(x+10,y+10,width-20,61,Slate);
         string label=panel switch { Panel.Map=>T("Plan de la galerie","Survey map"),Panel.Bag=>T("Sac du mineur","Miner’s bag"),_=>T("Journal de Valbois","Valbois journal") };
         if (panel==Panel.Journal && chapter!=0) label=chapter==1?T("Carnet de Lio","Lio’s notebook"):T("Trophées des gardiens","Keeper trophies");
+        if (panel==Panel.Journal && chapter==3) label=T("Échos de la mine","Mine echoes");
         if (panel==Panel.Map && floor==0) label=T("Plan du village","Village map");
         g.Head(label,x+34,y+20,Gold,width*.46f,1.36f);
         g.Hint((floor>0 ? T("Étage ","Floor ")+floor+"   ·   " : "")+L(area),x+width*.54f,y+30,Cream,width*.33f);
@@ -22,14 +24,15 @@ public sealed partial class Valbois
         if (panel==Panel.Map) Map(g,x+28,y+94,width-56);
         else if (panel==Panel.Bag) Bag(g,x+28,y+91,width-56);
         else if (chapter==0) Journal(g,x+28,y+91,width-56);
+        else if (chapter==3) EchoJournal(g,x+28,y+91,width-56);
         else Archives(g,x+28,y+91,width-56);
         g.Fill(x+22,y+523,width-44,1,Bronze);
         string hint=panel switch {
             Panel.Map when Neighbors.Length>1=>T("Flèches    Choisir un habitant        X ou Z    Fermer le plan","Arrows    Locate a neighbor        X or Z    Close map"),
             Panel.Map=>T("X ou Z    Fermer le plan","X or Z    Close map"),
-            Panel.Journal=>T("Haut / Bas    Choisir       Gauche / Droite    Missions, carnet et trophées       Z    Fermer","Up / Down    Select       Left / Right    Quests, notebook and trophies       Z    Close"),
-            _=>T("Haut / Bas    Choisir      Gauche / Droite    Formation      X    Valider      Z    Fermer",
-                  "Up / Down    Select      Left / Right    Training      X    Confirm      Z    Close")
+            Panel.Journal=>T("Haut / Bas    Choisir       Gauche / Droite    Missions, carnet, trophées et échos       Z    Fermer","Up / Down    Select       Left / Right    Quests, notebook, trophies and echoes       Z    Close"),
+            _=>T("Haut / Bas    Choisir      Gauche / Droite    Formation      A    Équipement      X    Valider      Z    Fermer",
+                  "Up / Down    Select      Left / Right    Training      A    Gear      X    Confirm      Z    Close")
         };
         g.Hint(hint,x+width/2,y+540,Cream,width-58,true);
     }
@@ -161,6 +164,7 @@ public sealed partial class Valbois
             else if(o.Kind=="brake" && !S(o.Flag)) mark(o.X+.5f,o.Y+.5f,Coral,.64f);
             else if(o.Kind is "ore" or "relic" or "chest" && !S(o.Flag)) mark(o.X+.5f,o.Y+.5f,Violet,.55f);
         }
+        if(echo!=null) g.Pic("items/echo"+echo.Index,mx+(echo.X-.65f)*tile,my+(echo.Y-.65f)*tile,tile*2.3f,tile*2.3f);
         var neighbors=Neighbors;
         var target=neighbors.Length>cursor ? neighbors[cursor]:null;
         if (target!=null)
@@ -192,7 +196,8 @@ public sealed partial class Valbois
         else
         {
             g.Hint(T("Dernier palier  ·  ","Deepest landing  ·  ")+V(4),info,y+348,Gold);
-            if (S(1)) g.Hint(T("Cloche de rappel dans le sac","Return bell in the bag"),info,y+380,Mist,ww);
+            if(echo!=null) g.Hint(L(echo)+"  ·  "+EchoTool(echo),info,y+380,Violet,ww);
+            else if (S(1)) g.Hint(T("Cloche de rappel dans le sac","Return bell in the bag"),info,y+380,Mist,ww);
         }
     }
     private void Epilogue(Paint g,float x,float y,float w)

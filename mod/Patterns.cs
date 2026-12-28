@@ -56,7 +56,7 @@ public sealed partial class Valbois
         if (dx*dx+dy*dy<=r*r && Game.Link.Blinking==0 && recovery==0 &&
             Sight(s.X+8,s.Y+14,FeetX,FeetY))
         {
-            Game.Link.Damage(Math.Max(2,(ring?8:f.Elite?6:4)-Game.Items[Equipment.Armor].Level));
+            Game.Link.Damage(Math.Max(2,(ring?8:f.Elite?6:4)-Game.Items[Equipment.Armor].Level-Power(1)));
             recovery=50;
         }
         Pulse(x+8,y+14,r,ring?Coral:Violet);
