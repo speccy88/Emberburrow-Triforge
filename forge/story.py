@@ -171,9 +171,18 @@ class Book:
              'On floor 16, step aside when the dragon breathes in. Keep a potion handy.'),
             ('Lio a promis de t’apprendre à lire ses plans. Les galeries te restent ouvertes, petit chef.',
              'Lio promised to teach you how to read his plans. The tunnels are always open to you, little chief.')]
+        shelters=[
+            ('Cette lumière a aussi ouvert la volière de Plume, au nord-ouest de Valcendre. Elle connaît une vrille qui porte loin.',
+             'Your light also opened Plume’s aviary in northwest Valcendre. She knows a spin that reaches far.'),
+            ('Tu vois le phare au nord-est de Valcendre ? Alizé y attend du secours. Il savait renvoyer une flèche avec un bouclier.',
+             'See the lighthouse in northeast Valcendre? Alizé is stranded there. He used to deflect arrows with his shield.'),
+            ('Une rose a fleuri devant la serre, au sud-ouest de Valcendre. Sauge faisait des miracles avec ses plantes. Va la chercher.',
+             'A rose just bloomed by the glasshouse in southwest Valcendre. Sauge worked wonders with her plants. Go find her.'),
+            ('De l’autre côté, Orion est encore seul dans sa tour, au sud-est de la place. Sa bonne étoile pourrait bien te protéger.',
+             'Across the mirror, Orion is still alone in his tower southeast of the square. His lucky star could protect you.')]
         for i,(story,hint) in enumerate(zip(thanks,again),1):
             reward=[gold(5+20*i),sw(2*i+1),op('maxhearts',1),op('fullheal'),snd(0x20B)]
-            pages.extend([pg([*talk(*story),*reward],i*2),pg(talk(*hint),i*2+1)])
+            pages.extend([pg([*talk(*story),*talk(*shelters[i-1]),*reward],i*2),pg(talk(*hint),i*2+1)])
         return pages
     def deliver(self,i,d,prize):
         r=RELICS[d]

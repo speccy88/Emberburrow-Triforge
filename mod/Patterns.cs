@@ -4,10 +4,12 @@ public sealed partial class Valbois
     // Wind-ups adapt the original mine's rushes, marked ground, guards and area attacks.
     // Targets lock at the beginning of a move. A dodge remains valid while the keeper turns.
     private enum MoveKind { Rush, Fan, Mark, Shock }
-    private static bool MayGuard(Fighter f) => f.Kind is 6 or 10 or 12 or 14 or 18 or 21 or 22 or 23 or 28 or 31 or 34;
+    private static bool MayGuard(Fighter f) => f.Kind is 6 or 10 or 12 or 14 or 21 or 22 or 31 or 34;
     private MoveKind NextMove(Fighter f,int distance)
     {
         int turn=f.Phase+1;
+        if (f.Kind==27 && turn%2==1)return MoveKind.Mark;
+        if (f.Kind==28)return turn%3==0 ? MoveKind.Shock:MoveKind.Rush;
         if (f.Elite && distance<=48 && turn%(f.Kind is 16 or 22 or 25 ? 2:3)==0) return MoveKind.Shock;
         if (turn%2==0 && f.Kind is 9 or 13 or 15 or 19 or 20 or 21 or 24 or 25 or 27 or 29 or 30 or 31) return MoveKind.Mark;
         return f.Archer || f.Kind==25 || f.Elite && turn%3==0 ? MoveKind.Fan : MoveKind.Rush;

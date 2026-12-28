@@ -66,6 +66,8 @@ def inspect(path,record):
             assert all(s.get(f'S{n}') for n in [*range(660,668),*range(680,688),*range(690,694),*pairs])
             assert s['V200']==s['V201']==0
             assert log.count('Together ')==11 and log.count('Double ')==11
+            assert all(s.get(f'S{n}') for n in range(652,658))
+            assert log.count('Gilt ')==log.count('Chime ')==3
             assert all(log.count(f'Belfry {stage} · ')==1 for stage in range(1,4))
             assert all(s.get(f"S{i}") for i in [*range(610,619),*range(630,638),*range(640,646),649])
             assert all(s.get(f'S{n+i}') for n in range(1,17) for i in (60,120,140,180))

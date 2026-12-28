@@ -114,6 +114,7 @@ public sealed partial class Valbois
             Target(21,"Gate");
             return Navigate(20,8,false);
         }
+        if(Resonating)return Ritual(NextRite);
         var nearby=foes.Where(s=>s.IsAlive && s.Data<Fighter>().Hp>0)
             .OrderBy(s=>Range(s.X-Game.Link.X,s.Y-Game.Link.Y)).FirstOrDefault();
         if (nearby!=null && Range(nearby.X-Game.Link.X,nearby.Y-Game.Link.Y)<(nearby==guardian?45:31) && Sight(FeetX,FeetY,nearby.X+8,nearby.Y+14))

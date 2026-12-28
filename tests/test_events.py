@@ -221,7 +221,7 @@ class Progress(TestCase):
             self.p.action(rite["eventId"])
             self.assertNotIn(rite["flag"],self.flags)
         self.v[13]=0
-        for rack in [2330,2430,2830,3130,3404]:
+        for rack in [2330,2430,2830,3130,3404,3704]:
             self.p.action(rack)
             self.assertEqual(self.v[13],6)
             self.p.action(rack)

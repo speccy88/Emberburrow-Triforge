@@ -45,6 +45,10 @@ public sealed partial class Valbois
                 Game.Graphics.DrawWorld(Image("world/road"),0,cx-24,ground-48);
                 continue;
             }
+            if (Abbey && o.Kind=="device" && (!S(652+o.Index) || S(o.Flag))) {
+                Game.Graphics.DrawWorld(Image("world/"+(S(o.Flag)?"awake":"empty")),0,cx-24,ground-48);
+                continue;
+            }
             if (o.Kind == "npc" && !Visible(o)) continue;
             if (o.Kind == "npc")
             {

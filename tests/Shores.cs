@@ -74,7 +74,7 @@ public sealed partial class Valbois
         if(r.Action<0)return Use(r.EventId);
         int range=r.Action==0?1:floor==6?4:2;
         int dx=r.X*16+8-FeetX,dy=(r.Y+range)*16+8-FeetY;
-        if(r.Action==6 && V(13)==0) return Use(Wild?3404:(17+floor)*100+30);
+        if(r.Action==6 && V(13)==0) return Use(Abbey?3704:Wild?3404:(17+floor)*100+30);
         if(Shadow!=r.Shadow || Range(dx,dy)>=9)return Navigate(r.X,r.Y+range,false,r.Shadow);
         if(Math.Abs(dx)>2)return dx<0?Buttons.Left:Buttons.Right;
         if(Math.Abs(dy)>2)return dy<0?Buttons.Up:Buttons.Down;

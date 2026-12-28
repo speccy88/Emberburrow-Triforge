@@ -518,6 +518,48 @@
       "flag": 615,
       "fr": "Cloche",
       "en": "Bell"
+    },
+    {
+      "index": 0,
+      "depth": 20,
+      "shadow": false,
+      "eventId": 3750,
+      "x": 14,
+      "y": 16,
+      "sprite": "target",
+      "action": 6,
+      "requires": 652,
+      "flag": 655,
+      "fr": "Cible de tir",
+      "en": "Archery target"
+    },
+    {
+      "index": 1,
+      "depth": 20,
+      "shadow": true,
+      "eventId": 4151,
+      "x": 26,
+      "y": 16,
+      "sprite": "prism",
+      "action": 7,
+      "requires": 653,
+      "flag": 656,
+      "fr": "Prisme de source",
+      "en": "Spring prism"
+    },
+    {
+      "index": 2,
+      "depth": 20,
+      "shadow": false,
+      "eventId": 3752,
+      "x": 20,
+      "y": 19,
+      "sprite": "brazier",
+      "action": 10,
+      "requires": 654,
+      "flag": 657,
+      "fr": "Brasier",
+      "en": "Brazier"
     }
   ],
   "trials": [
@@ -665,8 +707,8 @@
       "index": 20,
       "fr": "Le dernier glas",
       "en": "The last toll",
-      "hintFr": "Apporte les trois offrandes à l’abbaye au nord de Valcendre après les quatre feux. Le Sonneur se cache dans son propre reflet. Suis-le. Oswin connaît le nom de la disparue.",
-      "hintEn": "After the four flames, take three offerings to the abbey in northern Valcendre. The bell ringer hides in his own reflection. Follow him. Oswin knows who went missing."
+      "hintFr": "À l’abbaye, quand le Sonneur s’entoure d’or, traverse. Vise la cible ouest à l’arc, puis le prisme est au bâton, enfin le brasier central au givre. Reviens après chaque tir.",
+      "hintEn": "At the abbey, cross when the bell ringer glows gold. Use the bow on the west target, the staff on the east prism, then frost on the central brazier. Cross back after each shot."
     },
     {
       "index": 21,
@@ -15422,6 +15464,45 @@
           "fr": "Bénédiction",
           "en": "Blessing",
           "opened": "empty"
+        },
+        {
+          "eventId": 3704,
+          "kind": "quiver",
+          "sprite": "arrow",
+          "index": 0,
+          "flag": 0,
+          "solid": true,
+          "x": 16,
+          "y": 20,
+          "fr": "Râtelier",
+          "en": "Arrow rack",
+          "opened": ""
+        },
+        {
+          "eventId": 3750,
+          "kind": "device",
+          "sprite": "target",
+          "index": 0,
+          "flag": 655,
+          "solid": true,
+          "x": 14,
+          "y": 16,
+          "fr": "Cible de tir",
+          "en": "Archery target",
+          "opened": "awake"
+        },
+        {
+          "eventId": 3752,
+          "kind": "device",
+          "sprite": "brazier",
+          "index": 2,
+          "flag": 657,
+          "solid": true,
+          "x": 20,
+          "y": 19,
+          "fr": "Brasier",
+          "en": "Brazier",
+          "opened": "awake"
         }
       ],
       "spawns": [
@@ -15450,11 +15531,11 @@
         "11100001110000000000000000000001110000111",
         "11100001110000000000000000000001110000111",
         "11100000010011000000000000001101000000111",
-        "11100010010000000000000000000001000000111",
+        "11100010010000100000000000000001000000111",
         "11100000000000000000000000000001000000111",
         "11100000000000000000000000000001000000111",
-        "11100000000000000000000000000001000000111",
-        "11100000010000000000000000000001000000111",
+        "11100000000000000000100000000001000000111",
+        "11100000010000001000000000000001000000111",
         "11111111110011000000000000001101111111111",
         "11000000000000000000000000000000000000011",
         "11000000000000000000000000000000000000011",
@@ -16665,6 +16746,19 @@
           "fr": "Grelot d’argent",
           "en": "Silver bell",
           "opened": "awake"
+        },
+        {
+          "eventId": 4151,
+          "kind": "device",
+          "sprite": "prism",
+          "index": 1,
+          "flag": 656,
+          "solid": true,
+          "x": 26,
+          "y": 16,
+          "fr": "Prisme de source",
+          "en": "Spring prism",
+          "opened": "awake"
         }
       ],
       "spawns": [
@@ -16693,7 +16787,7 @@
         "11100001110000000000000000000001110000111",
         "11100001110000000000000000000001110000111",
         "11100000010011000000000000001101000000111",
-        "11100000010000000000000000000001001000111",
+        "11100000010000000000000000100001001000111",
         "11100000010000000000000000000000000000111",
         "11100000010000000000000000000000000000111",
         "11100000010000000000000000000000000000111",
@@ -19923,6 +20017,13 @@
     },
     {
       "speaker": 8,
+      "fr": "Cette lumière a aussi ouvert la volière de Plume, au nord-ouest de Valcendre. Elle connaît une vrille qui porte loin.",
+      "en": "Your light also opened Plume’s aviary in northwest Valcendre. She knows a spin that reaches far.",
+      "choice": false,
+      "fallback": "Cette lumiere a aussi[2]ouvert la voliere de[3]Plume, au nord-ouest"
+    },
+    {
+      "speaker": 8,
       "fr": "Le treuil du nord te ramène au dernier palier. La Reine des spores veille sur la source, à l’étage 8.",
       "en": "The north lift goes to your last landing. The Spore Queen watches over the spring on floor 8.",
       "choice": false,
@@ -19934,6 +20035,13 @@
       "en": "Water is turning the mill. Take these 45 coins. Follow the blue glints down to the colossus on floor 12.",
       "choice": false,
       "fallback": "L'eau fait tourner le[2]moulin. Ces 45 pieces[3]sont pour toi. Suis"
+    },
+    {
+      "speaker": 8,
+      "fr": "Tu vois le phare au nord-est de Valcendre ? Alizé y attend du secours. Il savait renvoyer une flèche avec un bouclier.",
+      "en": "See the lighthouse in northeast Valcendre? Alizé is stranded there. He used to deflect arrows with his shield.",
+      "choice": false,
+      "fallback": "Tu vois le phare au[2]nord-est de Valcendre[3]? Alize y attend du"
     },
     {
       "speaker": 8,
@@ -19951,6 +20059,13 @@
     },
     {
       "speaker": 8,
+      "fr": "Une rose a fleuri devant la serre, au sud-ouest de Valcendre. Sauge faisait des miracles avec ses plantes. Va la chercher.",
+      "en": "A rose just bloomed by the glasshouse in southwest Valcendre. Sauge worked wonders with her plants. Go find her.",
+      "choice": false,
+      "fallback": "Une rose a fleuri[2]devant la serre, au[3]sud-ouest de"
+    },
+    {
+      "speaker": 8,
       "fr": "À l’étage 16, écarte-toi quand le dragon inspire. Garde une potion sous la patte.",
       "en": "On floor 16, step aside when the dragon breathes in. Keep a potion handy.",
       "choice": false,
@@ -19962,6 +20077,13 @@
       "en": "All four lanterns are burning. Look by the well… It’s Lio! This time, everyone made it home.",
       "choice": false,
       "fallback": "Les quatre lanternes[2]brillent. Regarde pres[3]du puits... Lio est la"
+    },
+    {
+      "speaker": 8,
+      "fr": "De l’autre côté, Orion est encore seul dans sa tour, au sud-est de la place. Sa bonne étoile pourrait bien te protéger.",
+      "en": "Across the mirror, Orion is still alone in his tower southeast of the square. His lucky star could protect you.",
+      "choice": false,
+      "fallback": "De l'autre cote, Orion[2]est encore seul dans[3]sa tour, au sud-est de"
     },
     {
       "speaker": 8,
@@ -21596,6 +21718,13 @@
     },
     {
       "speaker": -1,
+      "fr": "Six flèches suffiront.",
+      "en": "Six arrows should do.",
+      "choice": false,
+      "fallback": "Six fleches suffiront."
+    },
+    {
+      "speaker": -1,
       "fr": "Le chemin est fermé. Léon connaît le secret du miroir.",
       "en": "Road closed. Ask Léon about the mirror.",
       "choice": false,
@@ -21750,10 +21879,38 @@
     },
     {
       "speaker": -1,
+      "fr": "À l’abbaye, quand le Sonneur s’entoure d’or, traverse. Vise la cible ouest à l’arc, puis le prisme est au bâton, enfin le brasier central au givre. Reviens après chaque tir.",
+      "en": "At the abbey, cross when the bell ringer glows gold. Use the bow on the west target, the staff on the east prism, then frost on the central brazier. Cross back after each shot.",
+      "choice": false,
+      "fallback": "A l'abbaye, quand le[2]Sonneur s'entoure[3]d'or, traverse. Vise"
+    },
+    {
+      "speaker": -1,
+      "fr": "À l’abbaye, quand le Sonneur s’entoure d’or, traverse. Vise la cible ouest à l’arc, puis le prisme est au bâton, enfin le brasier central au givre. Reviens après chaque tir.",
+      "en": "At the abbey, cross when the bell ringer glows gold. Use the bow on the west target, the staff on the east prism, then frost on the central brazier. Cross back after each shot.",
+      "choice": false,
+      "fallback": "A l'abbaye, quand le[2]Sonneur s'entoure[3]d'or, traverse. Vise"
+    },
+    {
+      "speaker": -1,
+      "fr": "À l’abbaye, quand le Sonneur s’entoure d’or, traverse. Vise la cible ouest à l’arc, puis le prisme est au bâton, enfin le brasier central au givre. Reviens après chaque tir.",
+      "en": "At the abbey, cross when the bell ringer glows gold. Use the bow on the west target, the staff on the east prism, then frost on the central brazier. Cross back after each shot.",
+      "choice": false,
+      "fallback": "A l'abbaye, quand le[2]Sonneur s'entoure[3]d'or, traverse. Vise"
+    },
+    {
+      "speaker": -1,
       "fr": "Derrière cette porte, le Sonneur vole les voix des disparus. Son ombre et son reflet se relaient. Quand tu ne le vois plus, traverse avec D.",
       "en": "The bell ringer steals the voices of the lost. His shadow and reflection take turns. When he vanishes, follow him with D.",
       "choice": false,
       "fallback": "Derriere cette porte,[2]le Sonneur vole les[3]voix des disparus. Son"
+    },
+    {
+      "speaker": -1,
+      "fr": "Quand un cercle d’or le protège, traverse. Brise son sort en tirant sur la pierre qui brille. Son jardin abrite un râtelier et une source à l’ouest.",
+      "en": "When a golden ring protects him, cross. Break the spell by shooting the glowing stone. His garden has an arrow rack and a spring to the west.",
+      "choice": false,
+      "fallback": "Quand un cercle d'or[2]le protege, traverse.[3]Brise son sort en"
     },
     {
       "speaker": -1,

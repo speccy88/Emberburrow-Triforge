@@ -27,8 +27,8 @@ TRIALS=[
  'Panneau sud. Éteins le brasier à la lumière avec le givre de l’Arpenteur. Passe au milieu des marais par le reflet. Frappe la cloche à l’épée. La luciole revient au soleil.',
  'South sign. Quench the brazier in daylight with the Surveyor’s frost shard. Cross the middle of the marsh in shadow. Strike the bell with your blade. A firefly returns to the sun.'),
  ('Le dernier glas','The last toll',
- 'Apporte les trois offrandes à l’abbaye au nord de Valcendre après les quatre feux. Le Sonneur se cache dans son propre reflet. Suis-le. Oswin connaît le nom de la disparue.',
- 'After the four flames, take three offerings to the abbey in northern Valcendre. The bell ringer hides in his own reflection. Follow him. Oswin knows who went missing.')
+ 'À l’abbaye, quand le Sonneur s’entoure d’or, traverse. Vise la cible ouest à l’arc, puis le prisme est au bâton, enfin le brasier central au givre. Reviens après chaque tir.',
+ 'At the abbey, cross when the bell ringer glows gold. Use the bow on the west target, the staff on the east prism, then frost on the central brazier. Cross back after each shot.')
 ]
 STAGES=[
  [(0,29,22,'valve',-1),(1,25,8,'target',6)],
@@ -45,6 +45,12 @@ def rites():
             yield dict(index=j,depth=i+17,shadow=bool(night),eventId=site(i,night)*100+50+j,x=x,y=y,
                 sprite=sprite,action=action,requires=610+i if j else 0,flag=610+3*j+i,
                 fr=DEVICES[sprite][0],en=DEVICES[sprite][1])
+
+    # Each seal is exposed in the reflection of the arena during that act.
+    for i,(x,y,prop,tool) in enumerate(((14,16,'target',6),(26,16,'prism',7),(20,19,'brazier',10))):
+        night=i==1
+        yield dict(index=i,depth=20,shadow=night,eventId=site(3,night)*100+50+i,x=x,y=y,
+            sprite=prop,action=tool,requires=652+i,flag=655+i,fr=DEVICES[prop][0],en=DEVICES[prop][1])
 
 def field(art,i,shade,seed):
     m=Place(art,0,seed+1803+2731*i+179*shade)
@@ -176,6 +182,8 @@ def roads(b):
             if i==3:
                 b.flags[650+side]='Source · '+region[0]
                 b.ev(j,15,(34 if side else 6,16),'Bénédiction',[pg([sw(650+side),op('fullheal'),snd(0x20b)]),pg([],650+side)],'spring','heart',flag=650+side,solid=True,en='Blessing',opened='empty')
+                if not side:
+                    b.ev(j,4,(16,20),'Râtelier',[pg(enough(13,6,say('Six flèches suffiront.','Six arrows should do.'),[var(13,6),snd(0x20b)]))],'quiver','arrow',solid=True,en='Arrow rack')
                 b.maps[j]['spawns'].append(dict(foe=30 if side else 31,x=20,y=12,hp=63 if side else 75,variant=2))
                 if side:
                     reunion=say('Sous le battant de bronze, un grelot d’argent. Un nom minuscule y est gravé. Miette.',
@@ -212,6 +220,9 @@ def roads(b):
     for r in rites():
         d=r['eventId']//100
         i=r['depth']-17
+        if i==3:
+            b.flags[r['requires']]=f"Armure du Sonneur · {r['index']+1}"
+            b.flags[r['flag']]=f"Accord du Sonneur · {r['index']+1}"
         actions=say(*TRIALS[i][2:])
         if r['action']==-1:
             actions=[sw(r['flag']),snd(0x225),*say(
@@ -221,6 +232,8 @@ def roads(b):
     enter=[transfer(41,(20,27))]
     welcome=say('Derrière cette porte, le Sonneur vole les voix des disparus. Son ombre et son reflet se relaient. Quand tu ne le vois plus, traverse avec D.',
                'The bell ringer steals the voices of the lost. His shadow and reflection take turns. When he vanishes, follow him with D.')
+    welcome+=say('Quand un cercle d’or le protège, traverse. Brise son sort en tirant sur la pierre qui brille. Son jardin abrite un râtelier et une source à l’ouest.',
+                 'When a golden ring protects him, cross. Break the spell by shooting the glowing stone. His garden has an arrow rack and a spring to the west.')
     entry=on(645,enter,[*welcome,sw(645),op('fullheal'),*enter])
     for n in [618,617,616,9]:
         entry=on(n,entry,say('L’abbaye s’ouvrira après les quatre feux et trois offrandes. Suis les panneaux du verger, du moulin et du marais.',

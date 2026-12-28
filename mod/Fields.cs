@@ -67,6 +67,7 @@ public sealed partial class Valbois
         {
             if(S(643))return T("Retour par le panneau sud","Take the south road back");
             if(S(642))return Shadow?T("Grelot au nord","Bell to the north"):T("D   Retrouve le grelot","D   Retrieve the bell");
+            if(Resonating)return Counterspell();
             if(!RingHere)return T("D   Suis le Sonneur","D   Follow the bell ringer");
             return T("Sonneur   ·   Acte ","Bell ringer   ·   Act ")+(BellStage+1)+" / 3";
         }

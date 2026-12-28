@@ -130,7 +130,9 @@ public sealed partial class Valbois
                 p.Glow(pt,23*s,22*s,Aqua*(.18f+.065f*MathF.Sin(frame*.068f)));
             }
             if(obj.Kind!="device" || !Visible(obj)) continue;
+            if(Abbey && obj.Flag!=NextRite?.Flag) continue;
             bool done=S(obj.Flag);
+            if(Abbey && !Resonating)continue;
             var focus=Game.World.PointOn(p,obj.X*16+8,obj.Y*16+3);
             var tint=done?Aqua:Violet;
             p.Glow(focus,22*s,23*s,tint*(done?.15f:.32f+.14f*MathF.Sin(frame*.055f)));
@@ -146,6 +148,7 @@ public sealed partial class Valbois
             return true;
         }
         SetFlag(r.Flag);
+        if(Abbey){ Log($"Chime {r.Index+1} · {r.Action} · {Site} · frame {frame}");Play("glas",.53f); }
         Pulse(r.X*16+8,r.Y*16+5,21,Aqua);
         if(floor==16 && S(296) && !S(256) && guardian==null)
         {

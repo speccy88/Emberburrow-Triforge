@@ -7,7 +7,9 @@ public sealed partial class Valbois
     {
         public int Stage, Index, Kind, Max, Hp, Style, Tick, Wait, Telegraph, Rush, Rest, Hurt, Stun, X, Y, Phase;
         public bool Alerted, Active;
-        public int Guard, Escape;
+        public int Guard, Escape, FaceX, FaceY;
+        public int RingAge, RingX, RingY, Gap;
+        public bool Touched;
         public MoveKind Action;
         public int Reach => Kind>=16 ? 27 : 19;
         public bool Elite => Kind is >=16 and <=31;
@@ -91,7 +93,7 @@ public sealed partial class Valbois
         f.Stage=Site; f.Index=j; f.Kind=a.Foe;
         f.Style=a.Variant; f.Max=f.Hp=a.Hp; f.Wait=boss?18:35+(j*11)%36;
         if(boss && Abbey && BellStage==2) f.Hp=f.Max=97;
-        if(boss && V(100+Site)>0) f.Hp=Math.Min(a.Hp,V(100+Site));
+        if(boss && V(100+Site)>0) f.Hp=Math.Min(f.Max,V(100+Site));
         foes.Add(s);
         if(boss) guardian=s;
     }
@@ -125,13 +127,24 @@ public sealed partial class Valbois
         if (f.Stun>0) f.Stun--;
         if (f.Rest>0) f.Rest--;
         if (f.Guard>0) f.Guard--;
+        RingStep(f);
         int dx=Game.Link.X-s.X,dy=Game.Link.Y-s.Y;
         int distance=Range(dx,dy);
         if (distance>162 && !f.Alerted) return;
         bool sight=Sight(s.X+8,s.Y+14,FeetX,FeetY);
         f.Active=(distance<(f.Elite ? 107 : 80+f.Style*8) || f.Alerted && distance<136) && (sight || f.Telegraph>0 || f.Rush>0);
         if (!f.Active) return;
+        if (!f.Alerted || (f.Telegraph==0 && f.Rush==0 && f.Rest>0 && f.Rest<=2))
+        {
+            f.FaceX=dx; f.FaceY=dy;
+        }
         f.Alerted=true;
+        if (InWard(f))
+        {
+            if (f.RingAge==0) BeginPeal(s,f);
+            s.Health=200;
+            return;
+        }
         // IsHidden skips the engine's sword-picture offsets. Sweep from the native attack
         // state instead so every contact corresponds to the visible kitten's blade.
         var h=Game.Link;
@@ -160,14 +173,14 @@ public sealed partial class Valbois
             int damage=200-s.Health;
             s.Health=200;
             if (f.Hurt<=0) Wound(s,f,damage+V(19)+Power(0),false);
-            if (f.Hp<=0) return;
+            if (f.Hp<=0 || InWard(f)) return;
         }
         if (f.Elite && f.Hp*5<=f.Max*3 && !S(WaveFlag)) CallForHelp(s,f);
         // The kitten and the keeper have a wider silhouette than their native feet.
         // Stop rushes at contact so neither combatant can hide inside the other.
         if (distance<(f.Rush>0 ? (f.Elite?16:10) : (f.Elite?22:16)))
         {
-            if (f.Rush>0) { f.Rush=0; f.Rest=34; f.Wait=30; }
+            if (f.Rush>0) { f.Rush=0; f.Rest=f.Kind is 26 or 28?55:34; f.Wait=30; }
             if (dx==0 && dy==0) { dx=-DirX[(int)Game.Link.Facing]; dy=-DirY[(int)Game.Link.Facing]; }
             int ox=s.X,oy=s.Y;
             Move(s,-Math.Sign(dx)*2,-Math.Sign(dy)*2,5);
@@ -199,6 +212,7 @@ public sealed partial class Valbois
             f.Action=attack;
             f.Telegraph=attack is MoveKind.Shock or MoveKind.Mark ? 34 : f.Elite ? 23 : 25;
             f.X=dx; f.Y=dy;
+            if (!Buckler(f)) {f.FaceX=dx; f.FaceY=dy;}
             return;
         }
         if (distance<(cast?54:22) || f.Tick%(f.Flying || f.Elite ? 2:3)!=0) return;
@@ -231,15 +245,31 @@ public sealed partial class Valbois
         }
         f.Phase++;
         if (MayGuard(f) && f.Phase%2==1) f.Guard=26;
+        if (f.Kind is 22 or 25 or 27 or 29 && f.RingAge==0 && f.Phase%2==1) BeginPeal(s,f);
     }
     private void Wound(Sprite s,Fighter f,int hit,bool freeze)
     {
         if (f.Hp<=0 || hit<=0) return;
+        if(InWard(f)) { Play("parry",.26f);return; }
         if (freeze) f.Guard=0;
-        if (f.Guard>0) { hit=Math.Max(1,(int)Math.Ceiling(hit*.45)); Play("parry",.28f); }
+        bool guarded=!freeze && FacingGuard(s,f);
+        if (guarded || f.Guard>0)
+        {
+            hit=guarded?1:Math.Max(1,(int)Math.Ceiling(hit*.45));
+            Play("parry",.28f);
+            if (guarded) Log($"Guard {Site} · frame {frame}");
+        }
+        if (Abbey && f.Elite && !S(652+BellStage) && f.Hp-hit<=f.Max/2)
+        {
+            hit=f.Hp-f.Max/2;
+            SetFlag(652+BellStage);
+            f.Telegraph=f.Rush=f.Guard=f.Stun=0;
+            BeginPeal(s,f);
+            Log($"Gilt {BellStage+1} · {Site} · frame {frame}");
+        }
         f.Hp-=hit;
         if(f.Elite) Set(100+Site,Math.Max(0,f.Hp));
-        FloatText(s,hit.ToString(),freeze||f.Guard>0?Aqua:Gold);
+        FloatText(s,guarded?T("Paré","Guard"):hit.ToString(),guarded||freeze||f.Guard>0?Aqua:Gold);
         f.Hurt=12;
         if (freeze) f.Stun=f.Elite?36:100;
         if (!f.Elite || freeze)
@@ -444,6 +474,7 @@ public sealed partial class Valbois
         {
             if (!s.IsAlive) continue;
             var f=s.Data<Fighter>();
+            PaintPeal(g,f);
             if (!f.Active) continue;
             int x=s.X+8,y=s.Y+14;
             var v=Game.World.PointOn(g.P,x,y)/g.S;
@@ -453,11 +484,20 @@ public sealed partial class Valbois
             {
                 float left=g.W/2-188;
                 g.Box(left,g.H-82,376,63);
-                g.Head(L(book.Foes[f.Kind]),g.W/2,g.H-77,Gold,349,.93f,true);
+                g.Head(InWard(f)?Counterspell():L(book.Foes[f.Kind]),g.W/2,g.H-77,Gold,349,.93f,true);
                 g.Gauge(left+16,g.H-45,344,14,Math.Max(0,f.Hp)/(float)f.Max,Coral);
+                if (Abbey) {
+                    for (int i=0;i<3;i++) {
+                        int size=i==BellStage?5:3;
+                        var color=S(640+i)?Aqua:i==BellStage?Gold:Bronze;
+                        g.P.Circle(g.V(left+23+i*13,g.H-62),size*g.S,color);
+                    }
+                }
                 boss=true;
             }
             else if (f.Hp<f.Max) g.Gauge(v.X-28,v.Y-33*scale,56,8,f.Hp/(float)f.Max,Coral);
+            if(InWard(f)){ RingShield(g,f,x,y);continue; }
+            if(Buckler(f))PaintBuckler(g,f,x,y);
             if (f.Stun>0) g.Hint(T("Gel","Ice"),v.X,v.Y-(f.Elite?60:43)*scale,Aqua,70,true);
             Warn(g,f,x,y);
         }
