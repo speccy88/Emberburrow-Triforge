@@ -25,9 +25,10 @@ public sealed partial class Valbois
             if (q.X < -size || q.Y < -size || q.X>p.Width+size || q.Y>p.Height+size) continue;
             p.Glow(q,size,size,Tints[l[3]+1]*(floor>0?.16f:.085f));
         }
-        if(floor==0 && (!S(1)||S(2)&&!S(3)||S(4)&&!S(5)||S(6)&&!S(7)||S(8)&&!S(9)))
+        if(floor==0 && V(2)==0 && (!S(1)||S(2)&&!S(3)||S(4)&&!S(5)||S(6)&&!S(7)||S(8)&&!S(9)))
         {
             var leon=area.Objects.First(o=>o.Kind=="npc" && o.Index==8);
+            if (Range(FeetX-leon.X*16-8,FeetY-leon.Y*16-8)<24) return;
             var v=Game.World.PointOn(p,leon.X*16+8,leon.Y*16-29+MathF.Sin(frame*.07f)*1.5f);
             p.Glow(v,11*s,11*s,Gold*.44f);
             p.Circle(v,5*s,Dark);

@@ -14,7 +14,7 @@ public sealed partial class Valbois : Mod
 
     private Catalog book;
     private string root;
-    private bool english, bound;
+    private bool english, bound, counter;
     private Area area;
     private int floor = -1, frame, arrival, before, lastLine;
     private string toast;
@@ -43,6 +43,17 @@ public sealed partial class Valbois : Mod
         book = JsonSerializer.Deserialize<Catalog>(File.ReadAllText(FileAt("valbois.json")), new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
         if (book?.Version != 1 || book.Areas.Length != 17) throw new InvalidDataException("Valbois format");
         var preset = Path.Combine(ctx.Folder, "..", "..", "valbois.txt");
+        var settings=Path.Combine(ctx.Folder,"..","..","settings.json");
+        if (File.Exists(settings))
+        {
+            try
+            {
+                using var json=JsonDocument.Parse(File.ReadAllText(settings));
+                counter=json.RootElement.TryGetProperty("display",out var d) && d.TryGetProperty("showFps",out var fps)
+                    && string.Equals(fps.ToString(),"screen",StringComparison.OrdinalIgnoreCase);
+            }
+            catch (Exception e) when (e is JsonException or IOException) { LogWarning("Could not check the FPS display."); }
+        }
         english = ctx.Settings.Get("english", File.Exists(preset) && File.ReadAllText(preset).Trim() == "en");
         ctx.AddControl("language", "Français / English", "Langue · Language", ControlInput.OfKey(Keys.L), null)
             .Pressed.Subscribe(() => { english = !english; ctx.Settings.Set("english", english); Alert(T("Français", "English")); });
@@ -82,6 +93,9 @@ public sealed partial class Valbois : Mod
             foreach (var obj in a.Objects)
                 if (events.Find(e => e.Id == obj.EventId) is { } ev) (obj.X, obj.Y) = (ev.X, ev.Y);
         foreach (var part in Enum.GetValues<HudPart>()) Game.Ui.Hud.SetPart(part, 0, 0, true);
+        foreach (var part in new[]{HudPart.Rupees,HudPart.Bombs,HudPart.Arrows,HudPart.Keys})
+            Game.Ui.Hud.HideNumber(part,true);
+        Game.Ui.Hud.ArrowsPicture=HudArrows.None;
         Welcome();
         bound = true;
         Log($"Bound {events.Count} events and {converted} text panels.");
@@ -114,6 +128,16 @@ public sealed partial class Valbois : Mod
         if (area == null) return;
         if (Game.World.IsPlaying)
         {
+            // Triforge's fourth digit shifts the native item icons past their hidden
+            // HUD rectangles. Keep surplus gold at the village bank, in full 30s.
+            if (Game.Link.Rupees>960)
+            {
+                int deposit=(Game.Link.Rupees-661)/300*300;
+                Set(12,V(12)+deposit);
+                Game.Link.Rupees-=deposit;
+                Alert(T($"{deposit} pièces déposées chez Ninon",$"{deposit} coins deposited with Ninon"),200);
+                Log($"Vault +{deposit} · purse {Game.Link.Rupees} · balance {V(12)}");
+            }
             if (Game.Link.Health < before) Play("miaou", .26f);
             before = Game.Link.Health;
             if (lastLine != V(2))

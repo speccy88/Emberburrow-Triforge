@@ -48,7 +48,7 @@ class Book:
             self.maps.append(dict(index=d,fr=SCENES[d],en=EN[d],zoneFr=BIOMES[z],zoneEn=AREAS[z],width=m.w,height=m.h,
                 zone=z,lights=m.lights,objects=[],spawns=[],grid=[],bend=BENDS.get(d,0),brake=(1+LOCKS[d] if d in LOCKS else 0),boss=BOSSES.get(d,-1)))
             if d:
-                for base,tag in [(20,'Gardien'),(40,'Frein'),(60,'Coffre'),(80,'Relique'),(100,'Remise'),(120,'Palier'),(140,'Filon'),(160,'Récompense'),(180,'Carnet')]:
+                for base,tag in [(20,'Gardien'),(40,'Frein'),(60,'Coffre'),(80,'Relique'),(100,'Remise'),(120,'Palier'),(140,'Filon'),(160,'Récompense'),(180,'Carnet'),(200,'Renfort')]:
                     self.flags[base+d]=f'{tag} · {d} · {SCENES[d]}'
         self.inventory()
         self.town()
@@ -63,7 +63,7 @@ class Book:
         people=[dict(name=n,fr=r[0],en=r[1]) for n,r in zip(NAMES,ROLES)]
         foes=[dict(fr=f,en=e) for f,e,_ in FOES]
         prizes=[dict(index=d,fr=p[0],en=p[1]) for d,p in PRIZES.items()]
-        meta=dict(version=1,people=people,foes=foes,prizes=prizes,areas=self.maps,lines=self.lines,items=self.items,tasks=self.tasks)
+        meta=dict(version=1,people=people,foes=foes,prizes=prizes,notes=[dict(fr=fr,en=en) for fr,en in STORIES],areas=self.maps,lines=self.lines,items=self.items,tasks=self.tasks)
         dbitems=[dict(id=i['id'],name=i['fr'],does='common',icon=i['icon'],common=i['id'],magic=0) for i in self.items]
         return eventbook,meta,dbitems
     def line(self,i,fr,en,choice=False):
@@ -108,11 +108,11 @@ class Book:
             cond((4,price),[gold(-price),*goods,snd(0x20A)],self.line(i,'Reviens avec un peu plus d’or.','Come back with a little more gold.')))
     def guide(self):
         talk=lambda fr,en:self.line(8,fr,en)
-        intro=talk('Les équipes suspendaient quatre lanternes au puits. Quand elles brillaient toutes, on savait que tout le monde était rentré.',
-                   'The crews hung four lanterns by the well. When all four shone, we knew everyone was home.')
+        intro=talk('Lio, notre apprenti, n’est pas remonté. Quatre lanternes guidaient les équipes jusqu’au puits. Elles se sont toutes éteintes.',
+                   'Our apprentice Lio is still down there. Four lanterns once guided the crews back to the well. Every flame has gone out.')
         intro+=talk('Traverse le pont au nord. Le Gardien du treuil a la lanterne de cuivre, à l’étage 4. Utilise la cloche de rappel pour revenir.',
                     'Cross the bridge to the north. The Winch Keeper holds the copper lantern on floor 4. Use the return bell to get home.')
-        intro+=[sw(1),sw(14),item(5),item(8),item(9),var(6,3),var(7,1),var(9,1),var(10,1),var(13,12),snd(0x20B)]
+        intro+=[sw(1),sw(14),item(5),item(8),item(9),inc(6,3),inc(7,1),var(9,1),var(10,1),inc(13,12),snd(0x20B)]
         pages=[pg(intro),pg(talk(*STORIES[1]),1)]
         thanks=[
             ('La première équipe peut rentrer ! Voici 25 pièces. Les écluses sont ouvertes, descends jusqu’au réservoir de l’étage 8.',
@@ -185,7 +185,7 @@ class Book:
                 'Help me find four copper fittings. You’ll get one for every three creatures you drive off.'))
         if i==9:
             seq+=enough(12,30,self.ask(i,'Tu as des économies ici. Retirer une bourse de 30 pièces ?','Your savings are here. Withdraw 30 coins?',
-                cond((4,9970),t('Ta bourse est déjà pleine.','Your purse is full.'),[inc(12,-30),gold(30),snd(0x20a)])),
+                cond((4,931),t('Garde de la place dans ta bourse. Au-delà de 960 pièces, je mets 300 pièces au dépôt.','Leave room in your purse. Above 960 coins, I move 300 to the vault.'),[inc(12,-30),gold(30),snd(0x20a)])),
                 sale(30,'Déposer une bourse à l’abri','Put a purse in safekeeping',[inc(12,30)]))
         if i==10:
             seq+=self.once(i,(1,4,1,13),13,'Tu as repéré les quatre paliers ! Prends ce point d’entraînement.','You mapped all four landings! Take this training point.',[inc(14)])
@@ -199,6 +199,16 @@ class Book:
     def town(self):
         for i,pos in LOCALS.items():
             self.ev(0,i+1,pos,NAMES[i],self.talk(i),'npc','local'+str(i),i,solid=True)
+        # Lio left his map here. On the last return he appears next to the well.
+        letter=self.line(-2,'« Si je tarde, suis les rails. J’ai laissé une page de mon carnet près de chaque palier. »  Lio',
+            '“If I’m late, follow the rails. I left a page of my notebook by every landing.”  Lio')
+        greeting=self.line(12,'J’ai coupé la chauffe ! Ton coup de cloche m’a montré la sortie. Léon t’attend sur la place.',
+            'I shut down the furnace! I heard your bell and found my way out. Léon is waiting in the square.')
+        found=self.line(12,'Mes seize pages ! Tu vois les petites croix ? Au printemps, on plantera des tournesols tout le long du chemin.',
+            'All sixteen pages! See those tiny crosses? Come spring, we’ll line the path with sunflowers.')
+        missing=self.line(12,'Il manque des pages à mon carnet. Si tu retournes dans la mine, cherche les pupitres près des escaliers.',
+            'A few of my pages are missing. If you go back underground, look for the writing stands by the stairs.')
+        self.ev(0,13,(23,22),'Lio',[pg(letter),pg(greeting,8),pg(enough(17,16,found,missing),9)],'npc','local12',12,8,True)
         self.ev(0,90,(0,0),'Place du puits',[pg([var(18,0)],trigger='Enter')])
         for k,dx in enumerate([-1,0,1]):
             # The left rail always returns to floor one. The central and right rails serve the deepest reached floor.
@@ -255,7 +265,7 @@ class Book:
             if d==1 and j==0:i=0
             m['spawns'].append(dict(foe=i,x=x,y=y,hp=2+(d-1)//4*2+(i in [6,10,14])*2,variant=(j+d)%3))
         if d in BOSSES:
-            m['spawns'].append(dict(foe=BOSSES[d],x=19,y=8,hp={2:7,3:8,4:12,6:14,8:20,10:20,12:27,13:26,15:30,16:42}[d],variant=(d+1)%3))
+            m['spawns'].append(dict(foe=BOSSES[d],x=19,y=8,hp={2:12,3:15,4:23,6:28,8:38,10:42,12:56,13:54,15:62,16:98}[d],variant=(d+1)%3))
     def doors(self,d):
         z=d//4
         route=[]

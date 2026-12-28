@@ -27,7 +27,7 @@ public sealed partial class Valbois
     {
         if (area == null || !Game.World.IsPlaying || V(2) != 0 || panel==Panel.End) return;
         panel = panel==next ? Panel.None : next;
-        training=-1;
+        training=-1; chapter=0;
         cursor = panel==Panel.Bag ? Math.Max(0,Owned().IndexOf(Equipped)) : 0;
         Play("tap",.25f);
     }
@@ -59,6 +59,12 @@ public sealed partial class Valbois
             if (has(Buttons.A|Buttons.B|Buttons.Start)) { panel=Panel.None; SetFlag(19); }
         }
         else if (has(Buttons.Start|Buttons.Select|Buttons.B|Buttons.X) || (panel==Panel.Map && has(Buttons.A))) { panel=Panel.None; Play("tap",.22f); }
+        else if (panel==Panel.Journal && has(Buttons.Left|Buttons.Right))
+        {
+            chapter=(chapter+(has(Buttons.Left)?2:1))%3;
+            cursor=chapter==1 && floor>0 ? floor-1:0;
+            Play("tap",.22f);
+        }
         else if (panel==Panel.Bag && has(Buttons.Left|Buttons.Right))
         {
             training = training<0 ? 0 : -1;
@@ -83,7 +89,7 @@ public sealed partial class Valbois
         else
         {
             var items=Owned();
-            int count=panel==Panel.Journal ? book.Tasks.Length : panel==Panel.Map ? 0 : items.Count;
+            int count=panel==Panel.Journal ? EntryCount : panel==Panel.Map ? Neighbors.Length : items.Count;
             if (count>0)
             {
                 int inc=has(Buttons.Up | Buttons.Left) ? -1 : has(Buttons.Down | Buttons.Right) ? 1 : 0;

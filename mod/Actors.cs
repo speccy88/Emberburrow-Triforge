@@ -8,6 +8,7 @@ public sealed partial class Valbois
     private static readonly int[] Slash = [-5,-4,-3,-1,0,2,4,5,5];
     private static int FeetX => Game.Link.X + 8;
     private static int FeetY => Game.Link.Y + 16;
+    private static int Blade => Math.Clamp((int)Game.Items[Equipment.Sword].Level,1,4);
     private bool Blocked => area.Brake != 0 && !S(40+floor) || area.Boss >= 0 && !S(20+floor);
     private bool Visible(Mark o) => o.Kind switch {
         "ore" or "relic" => !S(o.Flag),
@@ -30,9 +31,15 @@ public sealed partial class Valbois
             int cx = o.X*16+8, ground = o.Y*16+16;
             if (o.Kind == "npc")
             {
+                if (o.Index==12 && !S(8))
+                {
+                    Game.Graphics.DrawWorld(Image("world/scroll"),0,cx-24,ground-48);
+                    continue;
+                }
                 Game.Graphics.DrawShadow(cx, ground-9);
                 int pose = (frame + o.Index*29) % 150 < 32 ? 1 : 0;
                 if (V(2)>0 && book.Lines[V(2)].Speaker==o.Index) pose = (frame/12)%2;
+                if (o.Index==12) pose=V(2)>0 && book.Lines[V(2)].Speaker==12 ? 1:frame%200<45?2:frame%200>124?3:0;
                 Game.Graphics.DrawWorld(Image("characters/"+o.Sprite,36,36),pose,cx-18,ground-43,flipX: FeetX < cx);
                 continue;
             }
@@ -42,12 +49,18 @@ public sealed partial class Valbois
                 else if (floor%4==0 && !S(floor/2)) Game.Graphics.DrawWorld(Image("world/lamp"+floor/4),0,cx-24,ground-39+(frame/30)%2);
                 continue;
             }
+            if (!Visible(o) && o.Kind is "ore" or "relic")
+            {
+                Game.Graphics.DrawWorld(Image(o.Kind=="ore"?"world/rock":"world/empty"),0,cx-24,ground-48);
+                continue;
+            }
             if (string.IsNullOrEmpty(o.Sprite) || !Visible(o)) continue;
             string sprite = S(o.Flag) && o.Opened.Length>0 ? o.Opened : o.Sprite;
             int lift = o.Kind switch {
                 "stand" => 13, "relic" or "ore" => 1+(frame/22)%2, _ => 0
             };
-            Game.Graphics.DrawWorld(Image("world/"+sprite),0,cx-24,ground-48-lift);
+            if (o.Kind=="stand") Game.Graphics.DrawWorldInFront(Image("world/"+sprite),0,cx-24,ground-48-lift);
+            else Game.Graphics.DrawWorld(Image("world/"+sprite),0,cx-24,ground-48-lift);
         }
 
         var hero = Game.Link;
@@ -62,13 +75,18 @@ public sealed partial class Valbois
             Game.Memory.countdown_for_blink--;
         var kitten=Image("characters/hero",40,36);
         Game.Graphics.DrawWorld(kitten,row*4+stance,x-20,y-36,flipX:dir==2,flash:hero.StunFrames>8 || hero.Blinking>2 && frame%8<2);
+        if (Game.Items[Equipment.Shield].Level>0 && !swing && !charge)
+        {
+            int offset=dir switch { 1=>8,0=>-7,_=>DirX[dir]*7 };
+            Game.Graphics.DrawWorldInFront(Image("characters/paw",16,16),0,x+offset-8,y-17);
+        }
         if (swing || charge)
         {
             bool spin=hero.State is LinkState.SpinAttacking or LinkState.SpinAttackMotion;
             int phase=spin ? (frame*2)%24 : charge ? 0 : Slash[Math.Clamp(hero.SwordFrames,0,8)];
             int angle=(SwordAngle[dir]+phase+24)%24;
             int sx=x+DirX[dir]*10+(dir==1?6:0), sy=y-12+DirY[dir]*6;
-            Game.Graphics.DrawWorldInFront(Image("characters/steel",64,64),angle,sx-32,sy-32,flash:charge && frame%12<3);
+            Game.Graphics.DrawWorldInFront(Image("characters/blade"+Blade,64,64),angle,sx-32,sy-32,flash:charge && frame%12<3);
         }
     }
 }

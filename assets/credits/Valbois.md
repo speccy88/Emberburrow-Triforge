@@ -1,0 +1,24 @@
+# Emberburrow · Les quatre lanternes / The Four Lanterns
+
+Adaptation locale pour Triforge. Le projet d’origine fournit les personnages,
+les illustrations, le scénario, les pièces instrumentales et la banque de bruitages.
+Les références à l’ancien moteur et aux anciens chemins dans les notices originales
+concernent cette édition antérieure. Aucun de ces moteurs ni leurs jeux de base
+ne fait partie du contenu de Valbois.
+
+- `Emberburrow.txt` reprend les crédits originaux, dont l’attribution des sons
+  Oculus Audio Pack 01 par Oculus VR, LLC (CC BY 4.0). Les sons sont découpés depuis
+  la banque locale, convertis en PCM et rééquilibrés pour le jeu.
+- `audio-sources.json` donne les références de la banque et des instruments.
+  `Le-fil-de-cuivre.md` est la notice de la bande originale. Le jeu réutilise les
+  sept enregistrements locaux, y compris **Gardiens**.
+- Les effets de miaulement, de cristal et de lumière ont été créés pour
+  l’adaptation avec Sound. Les nouvelles planches d’illustrations sont issues
+  d’ImageGen à partir de l’univers graphique d’Emberburrow.
+- Les avis de licence des polices sont conservés avec les notices d’origine.
+
+The original credits and audio sources are included here. The local effects bank
+was split, levelled and converted to PCM. The seven music files are the original
+local recordings. Additional kitten, light and crystal cues were created with
+Sound. New artwork was created with ImageGen for Emberburrow. No engine or base
+game data is included. This adaptation does not change the original licences.

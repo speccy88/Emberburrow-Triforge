@@ -71,6 +71,7 @@ internal sealed class Catalog
     public Area[] Areas { get; set; }
     public Pair[] People { get; set; }
     public Pair[] Foes { get; set; }
+    public Pair[] Notes { get; set; }
     public Pair[] Prizes { get; set; }
     public Item[] Items { get; set; }
     public Line[] Lines { get; set; }

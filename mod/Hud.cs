@@ -16,8 +16,25 @@ public sealed partial class Valbois
         if (FeetY > 316 && area.Bend!=0) return area.Bend<0 ? T("Contourne l’eau par l’ouest","Go around to the west") : T("Passe par le tunnel est","Take the east tunnel");
         return T("Rejoins la porte au nord","Reach the north gate");
     }
+    // Opt-in cross-check of the engine's own on-screen FPS, with no drawing or files
+    // of its own. One AddFixed callback per HUD draw, independent of simulation ticks.
+    private readonly System.Diagnostics.Stopwatch drawWatch =
+        Environment.GetEnvironmentVariable("VALBOIS_PROFILE_RENDER")=="on" ? new() : null;
+    private int drawFirst,drawCount;
+    private void DrawSample()
+    {
+        if (!drawWatch.IsRunning) { drawFirst=frame; drawWatch.Start(); return; }
+        drawCount++;
+        if (drawWatch.ElapsedMilliseconds<1000) return;
+        long micros=drawWatch.ElapsedTicks*1000000/System.Diagnostics.Stopwatch.Frequency;
+        Log($"Render {drawFirst} {frame} {drawCount} {micros}");
+        drawFirst=frame; drawCount=0;
+        drawWatch.Restart();
+    }
+
     private void Hud(UiPainter p)
     {
+        if (drawWatch!=null && area!=null) DrawSample();
         if (area==null || !Game.World.IsPlaying) return;
         var g=new Paint(p, root);
         if (panel != Panel.None) { Menu(g); return; }
@@ -28,6 +45,7 @@ public sealed partial class Valbois
         if (choice!=null)
         {
             string s=choice.Kind=="npc" ? T("Parler à ","Talk to ")+L(choice) : L(choice);
+            if (choice.Kind=="npc" && choice.Index==12 && !S(8)) s=T("Lettre de Lio","Lio’s letter");
             Prompt(g,s,"X");
         }
         else if (toastTime>0) Prompt(g,toast,"");
@@ -55,9 +73,9 @@ public sealed partial class Valbois
         g.Gauge(110,58,edge-121,11,h.Magic/128f,Aqua);
         g.Pic("items/hud3",110,72,24,24);
         g.Hint(h.Rupees.ToString(),139,74,Gold,56);
-        g.Pic("items/hud6",196,72,24,24);
-        g.Hint(V(5).ToString(),224,74,Cream,40);
-        g.Hint(T("Niv. ","Lv. ")+Math.Max(1,V(10)),edge-38,74,Mist,56,true);
+        g.Pic("items/hud6",183,72,24,24);
+        g.Hint(V(5).ToString(),208,74,Cream,35);
+        g.Hint(T("Niv. ","Lv. ")+Math.Max(1,V(10)),edge-33,74,Mist,54,true);
         if (Equipped is { } item)
         {
             // Custom items also occupy the engine's fixed Y slot. Align the frame with that slot.
@@ -66,7 +84,7 @@ public sealed partial class Valbois
             g.Pic(Icon(item),x-24,y-25,48,48);
             g.Key("A",x-37,y+19);
         }
-        float w=312, right=g.W-92, left=right-w;
+        float w=312, right=g.W-(counter?122:20), left=right-w;
         g.Box(left,20,w,95);
         g.Head((floor==0?"":$"{floor:00}   ")+L(area),left+17,27,Cream,w-36,.99f);
         g.Hint(Objective(),left+17,57,Tints[area.Zone],w-32);
@@ -79,7 +97,7 @@ public sealed partial class Valbois
         g.Key("L",right-61,79);g.Hint(T("FR","EN"),right-31,81,Aqua,23);
     }
     private static string Icon(Item item) => item.Id switch {
-        <=4 => "items/lamp"+item.Id+"-80", 5=>"world/return",6=>"items/hud8",7=>"items/hud9",8=>"items/hud4",9=>"items/hud5",_=>"items/hud7"
+        <=4 => "items/lamp"+item.Id+"-80", 5=>"items/bell-76",6=>"items/hud8",7=>"items/hud9",8=>"items/hud4",9=>"items/hud5",_=>"items/hud7"
     };
     private void Conversation(Paint g,Line msg)
     {

@@ -1,6 +1,6 @@
 """Bilingual catalogue based on Emberburrow's data, Valbois stories and shop commissions."""
-NAMES=['Aubin','Éloi','Rosalie','Maëlle','Basile','Corentin','Prunelle','Aline','Léon','Ninon','Raoul','Blanche']
-ROLES=[('Archiviste','Archivist'),('Forgeron','Smith'),('Herboriste','Herbalist'),('Magicienne','Mage'),('Aubergiste','Innkeeper'),('Conteur','Storyteller'),('Marchande','Trader'),('Jardinière','Gardener'),('Chef de la mine','Mine foreman'),('Dépositaire','Storekeeper'),('Veilleur','Watchman'),('Bergère','Shepherd')]
+NAMES=['Aubin','Éloi','Rosalie','Maëlle','Basile','Corentin','Prunelle','Aline','Léon','Ninon','Raoul','Blanche','Lio']
+ROLES=[('Archiviste','Archivist'),('Forgeron','Smith'),('Herboriste','Herbalist'),('Magicienne','Mage'),('Aubergiste','Innkeeper'),('Conteur','Storyteller'),('Marchande','Trader'),('Jardinière','Gardener'),('Chef de la mine','Mine foreman'),('Dépositaire','Storekeeper'),('Veilleur','Watchman'),('Bergère','Shepherd'),('Apprenti horloger','Clockmaker’s apprentice')]
 LOCALS={0:(14,19),1:(33,11),2:(7,29),3:(33,29),4:(7,11),5:(30,21),6:(10,20),7:(10,25),8:(20,21),9:(29,11),11:(26,29)}
 BIOMES=['Valbois','Galeries de bois','Aqueducs','Cavernes de cristal','Fonderie profonde']
 AREAS=['Valbois','Timber Tunnels','Aqueducts','Crystal Caves','Deep Foundry']

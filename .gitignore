@@ -24,3 +24,6 @@ tests/village/
 tests/quest/
 evidence/
 dist/
+local-project-id.txt
+*.tfgame
+*.tfmod

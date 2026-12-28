@@ -7,6 +7,8 @@ public sealed partial class Valbois
     {
         public int Stage, Index, Kind, Max, Hp, Style, Tick, Wait, Telegraph, Rush, Rest, Hurt, Stun, X, Y, Phase;
         public bool Alerted, Active;
+        public int Guard, Escape;
+        public MoveKind Action;
         public int Reach => Kind>=16 ? 27 : 19;
         public bool Elite => Kind>=16;
         public bool Archer => Kind is 3 or 8 or 9 or 11 or 13 or 15 or 19 or 20 or 21 or 24;
@@ -53,7 +55,7 @@ public sealed partial class Valbois
     }
     private void EnterCombat(bool restored)
     {
-        foes.Clear();
+        foes.Clear(); effects.Clear();
         music=false; guardian=null;
         cooldown=0; recovery=0;
         var existing=Game.Actors.ModSprites.Where(s=>s.Exists && (s.ModType==creature || s.ModType==keeper || s.ModType==pickup || s.ModType==shot)).ToArray();
@@ -79,7 +81,7 @@ public sealed partial class Valbois
                 if (s==null) { LogWarning("No free actor slot"); continue; }
                 var f=s.Data<Fighter>();
                 f.Stage=floor; f.Index=j; f.Kind=a.Foe;
-                f.Style=a.Variant; f.Max=f.Hp=a.Hp; f.Wait=35+(j*11)%36;
+                f.Style=a.Variant; f.Max=f.Hp=a.Hp; f.Wait=boss ? 18:35+(j*11)%36;
                 foes.Add(s);
                 if (boss) guardian=s;
             }
@@ -114,10 +116,12 @@ public sealed partial class Valbois
         if (f.Hurt>0) f.Hurt--;
         if (f.Stun>0) f.Stun--;
         if (f.Rest>0) f.Rest--;
+        if (f.Guard>0) f.Guard--;
         int dx=Game.Link.X-s.X,dy=Game.Link.Y-s.Y;
         int distance=Range(dx,dy);
         if (distance>162 && !f.Alerted) return;
-        f.Active=distance<(f.Elite ? 107 : 80+f.Style*8) || f.Alerted && distance<136;
+        bool sight=Sight(s.X+8,s.Y+14,FeetX,FeetY);
+        f.Active=(distance<(f.Elite ? 107 : 80+f.Style*8) || f.Alerted && distance<136) && (sight || f.Telegraph>0 || f.Rush>0);
         if (!f.Active) return;
         f.Alerted=true;
         // IsHidden skips the engine's sword-picture offsets. Sweep from the native attack
@@ -126,13 +130,13 @@ public sealed partial class Valbois
         bool spin=h.State is LinkState.SpinAttacking or LinkState.SpinAttackMotion;
         int look=(int)h.Facing, front=-dx*DirX[look]-dy*DirY[look], side=Math.Abs(dx*DirY[look]-dy*DirX[look]);
         bool blade = spin ? distance<=f.Reach+10 : front>=-3 && front<=f.Reach+8 && side<=f.Reach;
-        if (h.IsSwingingSword && blade && f.Hurt==0 && (spin || h.SwordFrames is >=2 and <=7))
+        if (h.IsSwingingSword && blade && sight && f.Hurt==0 && (spin || h.SwordFrames is >=2 and <=7))
         {
             int power=Game.Items[Equipment.Sword].Level*2;
             s.Damage(spin?power*2:power);
             Play("hit",.25f);
         }
-        else if (f.Rush>0 && f.Stun==0 && f.Hurt==0 && !h.IsSwingingSword)
+        else if (f.Rush>0 && f.Stun==0 && (f.Elite || f.Hurt==0) && !h.IsSwingingSword)
         {
             s.CheckContactWithLink();
             // Native offsets belong to the hidden actor, never apply their incidental sword hit.
@@ -145,6 +149,7 @@ public sealed partial class Valbois
             if (f.Hurt<=0) Wound(s,f,damage+V(19),false);
             if (f.Hp<=0) return;
         }
+        if (f.Elite && f.Hp*5<=f.Max*3 && !S(200+floor)) CallForHelp(s,f);
         // The kitten and the keeper have a wider silhouette than their native feet.
         // Stop rushes at contact so neither combatant can hide inside the other.
         if (distance<(f.Rush>0 ? (f.Elite?16:10) : (f.Elite?22:16)))
@@ -155,7 +160,13 @@ public sealed partial class Valbois
             Move(s,-Math.Sign(dx)*2,-Math.Sign(dy)*2,5);
             if (s.X==ox && s.Y==oy) Move(s,Math.Sign(dy)*2,-Math.Sign(dx)*2,4);
         }
-        if (f.Stun>0 || f.Hurt>0 || f.Rest>0) return;
+        if (f.Stun>0 || !f.Elite && f.Hurt>0 || f.Rest>0 || f.Guard>0) return;
+        if (f.Kind is 1 or 15 && f.Hp*4<f.Max*3 && f.Escape<13 && distance<43)
+        {
+            f.Escape++;
+            Move(s,-Math.Sign(dx),-Math.Sign(dy),5);
+            return;
+        }
         if (f.Telegraph>0)
         {
             if (--f.Telegraph==0) Attack(s,f);
@@ -167,11 +178,13 @@ public sealed partial class Valbois
             if (--f.Rush==0) { f.Rest=f.Elite?35:38; f.Wait=f.Elite?32:48; }
             return;
         }
-        bool cast=f.Archer || f.Elite && f.Phase%3==2;
+        var attack=NextMove(f,distance);
+        bool cast=attack==MoveKind.Fan || attack==MoveKind.Mark;
         if (f.Wait>0) f.Wait--;
         if (f.Wait==0 && distance<=(cast?108:f.Elite?63:42))
         {
-            f.Telegraph=f.Elite?32:28;
+            f.Action=attack;
+            f.Telegraph=attack is MoveKind.Shock or MoveKind.Mark ? 34 : f.Elite ? 23 : 25;
             f.X=dx; f.Y=dy;
             return;
         }
@@ -183,16 +196,17 @@ public sealed partial class Valbois
     private void Attack(Sprite s,Fighter f)
     {
         var aim=Aim(f.X,f.Y);
-        if (f.Archer || f.Elite && f.Phase%3==2)
+        if (f.Action is MoveKind.Shock or MoveKind.Mark) Impact(s,f);
+        else if (f.Action==MoveKind.Fan)
         {
             int n=f.Elite ? (f.Hp*2<=f.Max ? 2:1) : 0;
             for (int i=-n;i<=n;i++)
             {
                 float angle=.33f*i, sn=MathF.Sin(angle), cs=MathF.Cos(angle);
-                Fire(s.X+8,s.Y+14,new Vector2(aim.X*cs-aim.Y*sn,aim.X*sn+aim.Y*cs)*1.6f,-1,f.Elite?6:4);
+                Fire(s.X+8,s.Y+14,new Vector2(aim.X*cs-aim.Y*sn,aim.X*sn+aim.Y*cs)*1.6f,f.Kind is 3 or 8 ? -2 : f.Kind is 9 or 13 or 15 or 20 or 24 ? -3 : -1,f.Elite?6:4);
             }
             Play("spell",.3f);
-            f.Rest=37; f.Wait=f.Elite?48:80;
+            f.Rest=31; f.Wait=f.Elite?23:65;
         }
         else
         {
@@ -203,11 +217,15 @@ public sealed partial class Valbois
             Play("blade",.21f);
         }
         f.Phase++;
+        if (MayGuard(f) && f.Phase%2==1) f.Guard=26;
     }
     private void Wound(Sprite s,Fighter f,int hit,bool freeze)
     {
         if (f.Hp<=0 || hit<=0) return;
+        if (freeze) f.Guard=0;
+        if (f.Guard>0) { hit=Math.Max(1,(int)Math.Ceiling(hit*.45)); Play("parry",.28f); }
         f.Hp-=hit;
+        FloatText(s,hit.ToString(),freeze||f.Guard>0?Aqua:Gold);
         f.Hurt=12;
         if (freeze) f.Stun=f.Elite?36:100;
         if (!f.Elite || freeze)
@@ -239,7 +257,13 @@ public sealed partial class Valbois
             music=false;
         }
         Log($"Defeat {floor}/{f.Kind} · XP {exp} · kills {V(8)} · boss {f.Elite}");
-        var drop=pickup.Spawn(s.X,s.Y);
+        int locationX=s.X,locationY=s.Y;
+        Pulse(s.X+8,s.Y,15,f.Elite?Gold:Aqua);
+        // A removed sprite slot can be immediately recycled for the drop.
+        foes.Remove(s);
+        if (s==guardian) guardian=null;
+        s.Remove();
+        var drop=pickup.Spawn(locationX,locationY);
         if (drop!=null)
         {
             var token=drop.Data<Mote>();
@@ -249,7 +273,6 @@ public sealed partial class Valbois
             token.Power=f.Elite?16:3+area.Zone;
             token.Ttl=700;
         }
-        s.Remove();
     }
     private void Fire(int x,int y,Vector2 vel,int type,int damage)
     {
@@ -263,9 +286,16 @@ public sealed partial class Valbois
     {
         if (m.Stage!=floor) return;
         int x=s.X+8,y=s.Y+14;
-        string sprite=loot ? m.Kind switch {1=>"heart",2=>"gem",3=>"ore",_=>"coin"} : "embers";
-        int lift=loot ? 1+m.Age/20%2 : 3;
-        if (loot) Game.Graphics.DrawShadow(x,y);
+        if (!loot)
+        {
+            string spell=m.Kind switch { -2 or 6=>"shaft", -3=>"curse", 7=>"tide", 10=>"ice", _=>"flame" };
+            int angle=((int)MathF.Round(MathF.Atan2(m.Dy,m.Dx)*12/MathF.PI)+24)%24;
+            Game.Graphics.DrawWorldInFront(Image("characters/"+spell,32,32),angle,x-16,y-26);
+            return;
+        }
+        string sprite=m.Kind switch {1=>"heart",2=>"gem",3=>"ore",_=>"coin"};
+        int lift=1+m.Age/20%2;
+        Game.Graphics.DrawShadow(x,y);
         Game.Graphics.DrawWorldInFront(Image("world/"+sprite),0,x-24,y-48-lift);
     }
     private void MoveToken(Sprite s,Mote m,bool loot)
@@ -291,6 +321,8 @@ public sealed partial class Valbois
                 case 3:Set(5,V(5)+1);break;
                 default:Game.Link.Rupees+=m.Power;break;
             }
+            if (m.Kind==0) FloatText(s,"+"+m.Power,Gold);
+            else Pulse(s.X+8,s.Y+3,10,m.Kind==1?Coral:m.Kind==2?Aqua:Gold);
             Play(m.Kind==0?"coin":"gem",.36f);
             s.Remove();
         }
@@ -318,6 +350,7 @@ public sealed partial class Valbois
     private void Combat()
     {
         if (busy) return;
+        for (int i=effects.Count-1;i>=0;i--) if (--effects[i].Time<=0) effects.RemoveAt(i);
         if (recovery>0) recovery--;
         if (cooldown>0) cooldown--;
         if (frame%((S(106)?16:25)-(S(11)?4:0))==0 && Game.Link.Magic<128) Game.Link.Magic++;
@@ -347,6 +380,7 @@ public sealed partial class Valbois
     private bool EnemyHud(Paint g)
     {
         bool boss=false;
+        Effects(g);
         foreach (var s in foes)
         {
             if (!s.IsAlive) continue;
@@ -366,18 +400,7 @@ public sealed partial class Valbois
             }
             else if (f.Hp<f.Max) g.Gauge(v.X-28,v.Y-33*scale,56,8,f.Hp/(float)f.Max,Coral);
             if (f.Stun>0) g.Hint(T("Gel","Ice"),v.X,v.Y-(f.Elite?60:43)*scale,Aqua,70,true);
-            if (f.Telegraph<=0) continue;
-            float r=(f.Elite?20:13)*scale;
-            var aim=Aim(f.X,f.Y);
-            var center=v*g.S;
-            g.P.Glow(center,r*g.S,r*g.S,Coral*.36f);
-            g.P.Line(center,center+aim*r*g.S*2.4f,3*g.S,Coral*.86f);
-            for(int i=0;i<16;i++)
-            {
-                float a=i*MathF.PI/8;
-                g.P.Circle(center+new Vector2(MathF.Cos(a),.43f*MathF.Sin(a))*r*g.S,2*g.S,Coral);
-            }
-            g.Head("!",v.X,v.Y-(f.Elite?59:41)*scale,Gold,22,1.2f,true);
+            Warn(g,f,x,y);
         }
         return boss;
     }

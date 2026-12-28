@@ -19,6 +19,7 @@ def build(out,src,seed):
     art.actors(NAMES,FOES)
     art.objects(RELICS)
     audio=art.audio()
+    shutil.copytree(ROOT/'assets/credits',out/'zelda3_database/credits',ignore=shutil.ignore_patterns('.DS_Store'))
     maps=[village(art,seed)]+[mine(art,i,seed) for i in range(1,17)]
     book,meta,items=Book(maps,seed).write()
     scenes,sets=zip(*(r.serialize() for r in maps))

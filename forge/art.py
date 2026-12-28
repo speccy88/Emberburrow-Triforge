@@ -65,7 +65,7 @@ class Art:
         for d in ('characters','system','music','items','sounds','world','portraits'):
             (self.db/d).mkdir(exist_ok=True,parents=True)
         self.new={k:list(sheet_cells(SOURCES/(k+'.png'),w,h)) for k,w,h in
-                  [('valbois',2,2),('chaton',4,3),('lanternes',2,2),('portes',4,2),('gardiens-alpha',4,2)]}
+                  [('arsenal',4,3),('lio',4,3),('valbois',2,2),('chaton',4,3),('lanternes',2,2),('portes',4,2),('gardiens-alpha',4,2)]}
         self.looks={}
     @lru_cache(maxsize=128)
     def full(self,atlas):
@@ -99,13 +99,23 @@ class Art:
             poses.append(cell(t,40,36))
         strip(poses).save(self.db/'characters/hero.png')
         # Sword hilt is at bottom left in the source. Each frame pivots around it.
-        sword=self.sprite('gear',12,23,23)
-        frames=[]
-        for angle in range(0,360,15):
-            im=canvas((64,64));im.alpha_composite(sword,(28,36-sword.height))
-            frames.append(im.rotate(45-angle,resample=Image.Resampling.BICUBIC,center=(32,32)))
-        strip(frames).save(self.db/'characters/steel.png')
-        for n,(sheet,idx) in enumerate([('gear',12),('gear',5),('gear',10),('loot',4),('loot',0),('loot',1),('mineGear',9),('loot',8),('loot',14),('loot',13),('loot',10),('mineProps',13),('loot',9),('charms',4)]):
+        for level in range(4):
+            sword=self.sprite('arsenal',level,24,24)
+            frames=[]
+            for angle in range(0,360,15):
+                im=canvas((64,64))
+                im.alpha_composite(sword,(28,36-sword.height))
+                frames.append(im.rotate(45-angle,resample=Image.Resampling.BICUBIC,center=(32,32)))
+            strip(frames).save(self.db/f'characters/blade{level+1}.png')
+            cell(self.sprite('arsenal',level,48,48),48,48).save(self.db/f'items/blade{level+1}.png')
+        cell(self.sprite('arsenal',5,13,13),16,16,1).save(self.db/'characters/paw.png')
+        for name,n in [('shaft',4),('flame',8),('tide',9),('ice',10),('curse',11)]:
+            sprite=self.sprite('arsenal',n,20 if n==4 else 17,12)
+            im=cell(sprite,32,32,(32-sprite.height)//2)
+            strip([im.rotate(-a,resample=Image.Resampling.BICUBIC) for a in range(0,360,15)]).save(self.db/f'characters/{name}.png')
+        for key,idx in [('map',7),('bell',6)]:
+            cell(self.sprite('arsenal',idx,72,72),76,76).save(self.db/f'items/{key}-76.png')
+        for n,(sheet,idx) in enumerate([('arsenal',0),('arsenal',5),('gear',10),('loot',4),('loot',0),('loot',1),('mineGear',9),('loot',8),('loot',14),('loot',13),('loot',10),('mineProps',13),('loot',9),('charms',4)]):
             cell(self.sprite(sheet,idx,46,46),48,48).save(self.db/f'items/hud{n}.png')
         for i in range(4):
             for sz in (16,32,80):
@@ -125,8 +135,9 @@ class Art:
             shows={f'{a}:{d}':('north' if d==3 else name) for a,name in enumerate(('idle','walk','attack')) for d in range(4)},otherwise='idle'))
     def actors(self,npcs,foes):
         for i,name in enumerate(npcs):
-            self.actor('local'+str(i),name,[('locals',i,t) for t in (1,.96,.91,1)],0x10+i,36,36)
-            cell(self.sprite('locals',i,132,142),144,144).save(self.db/f'portraits/{i}.png')
+            poses=[('lio',j,1) for j in range(4)] if i==12 else [('locals',i,t) for t in (1,.96,.91,1)]
+            self.actor('local'+str(i),name,poses,0x10+i,36,36)
+            cell(self.sprite(poses[0][0],poses[0][1],132,142),144,144).save(self.db/f'portraits/{i}.png')
         for i,(fr,en,idx) in enumerate(foes):
             group=['monster','strikeClean','rearA'] if idx<16 else ['monsterClean','strikeB','rearB']
             j=idx%16
@@ -140,11 +151,11 @@ class Art:
         kinds={'chest':('caches',4),'open':('caches',7),'brake':('mineProps',13),'pulled':('mineProps',14),
                'ore':('mineGear',9),'herb':('wildflower',2),'coin':('loot',4),'heart':('loot',0),
                'well':('props',7),'tablet':('mineProps',4),'shop':('mineProps',5),'closed':('mineGear',4),
-               'gem':('loot',10),'relay':('mineProps',15),'return':('arches',6),'bell':('charms',0),
-               'embers':('sparks',0),'scroll':('loot',8),'arrow':('loot',14),'staff':('loot',13),
+               'gem':('loot',10),'relay':('mineProps',15),'return':('arsenal',6),'bell':('loot',1),
+               'spent':('mineProps',15),'rock':('mineGear',7),'empty':('caches',7),'scroll':('loot',8),'arrow':('loot',14),'staff':('loot',13),
                **{f'relic{d}':r[3] for d,r in relics.items()}}
         for k,(s,i) in kinds.items():
-            size={'closed':45,'well':40,'return':41,'tablet':32,'embers':11,'coin':14,'heart':14,'ore':23}.get(k,27)
+            size={'closed':45,'well':40,'return':41,'tablet':32,'rock':16,'empty':15,'spent':18,'coin':14,'heart':14,'ore':23}.get(k,27)
             cell(self.sprite(s,i,size,size),48,48).save(self.db/f'world/{k}.png')
         for k in ('return','arrow','staff','bell','heart','scroll'):
             s,i=kinds[k]

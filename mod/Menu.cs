@@ -12,6 +12,7 @@ public sealed partial class Valbois
         g.Box(x,y,width,586,true);
         g.Fill(x+10,y+10,width-20,61,Slate);
         string label=panel switch { Panel.Map=>T("Plan de la galerie","Survey map"),Panel.Bag=>T("Sac du mineur","Miner’s bag"),_=>T("Journal de Valbois","Valbois journal") };
+        if (panel==Panel.Journal && chapter!=0) label=chapter==1?T("Carnet de Lio","Lio’s notebook"):T("Trophées des gardiens","Keeper trophies");
         if (panel==Panel.Map && floor==0) label=T("Plan du village","Village map");
         g.Head(label,x+34,y+20,Gold,width*.46f,1.36f);
         g.Hint((floor>0 ? T("Étage ","Floor ")+floor+"   ·   " : "")+L(area),x+width*.54f,y+30,Cream,width*.33f);
@@ -20,11 +21,13 @@ public sealed partial class Valbois
         g.Fill(x+22,y+74,width-44,2,Bronze);
         if (panel==Panel.Map) Map(g,x+28,y+94,width-56);
         else if (panel==Panel.Bag) Bag(g,x+28,y+91,width-56);
-        else Journal(g,x+28,y+91,width-56);
+        else if (chapter==0) Journal(g,x+28,y+91,width-56);
+        else Archives(g,x+28,y+91,width-56);
         g.Fill(x+22,y+523,width-44,1,Bronze);
         string hint=panel switch {
+            Panel.Map when Neighbors.Length>1=>T("Flèches    Choisir un habitant        X ou Z    Fermer le plan","Arrows    Locate a neighbor        X or Z    Close map"),
             Panel.Map=>T("X ou Z    Fermer le plan","X or Z    Close map"),
-            Panel.Journal=>T("Haut / Bas    Choisir une mission        J ou Z    Fermer","Up / Down    Select a quest        J or Z    Close"),
+            Panel.Journal=>T("Haut / Bas    Choisir       Gauche / Droite    Missions, carnet et trophées       Z    Fermer","Up / Down    Select       Left / Right    Quests, notebook and trophies       Z    Close"),
             _=>T("Haut / Bas    Choisir      Gauche / Droite    Formation      X    Valider      Z    Fermer",
                   "Up / Down    Select      Left / Right    Training      X    Confirm      Z    Close")
         };
@@ -65,7 +68,7 @@ public sealed partial class Valbois
         {
             int value=Game.Items[gear].Level;
             float left=split+12+j*(ww-12)/3;
-            g.Pic("items/hud"+j,left,y+108,43,43,value>0?1:.32f);
+            g.Pic(j==0?"items/blade"+Blade:"items/hud"+j,left,y+108,43,43,value>0?1:.32f);
             string title=j==0?T("Lame","Blade"):j==1?T("Écu","Shield"):T("Cotte","Mail");
             g.Hint(title+"  "+value,left+50,y+121,Cream,ww*.2f);
             j++;
@@ -88,7 +91,10 @@ public sealed partial class Valbois
             g.Fill(split+8,y+328,ww-8,83,Slate);
             g.Head(L(item),split+22,y+335,Gold,ww*.62f);
             if (Equipped==item) g.Hint(T("Équipé","Equipped"),split+ww*.74f,y+340,Aqua);
-            g.Hint(T(item.Desc,item.About),split+22,y+375,Cream,ww-44);
+            string note=T(item.Desc,item.About);
+            if (item.Id==7) note=note.Replace("12 mana",(12-V(22))+" mana");
+            if (item.Id==10) note=note.Replace("16 mana",(16-V(22))+" mana");
+            g.Hint(note,split+22,y+375,Cream,ww-44);
         }
     }
     private void Journal(Paint g,float x,float y,float w)
@@ -151,9 +157,17 @@ public sealed partial class Valbois
         {
             if(!Visible(o)) continue;
             if(o.Kind is "up" or "down" or "gate") mark(o.X+.5f,o.Y+.5f,o.Kind=="up"?Mist:Gold,.42f);
-            else if(o.Kind=="npc") mark(o.X+.5f,o.Y+.5f,Aqua,.65f);
+            else if(o.Kind=="npc") mark(o.X+.5f,o.Y+.5f,o.Index==12&&!S(8)?Violet:Aqua,.65f);
             else if(o.Kind=="brake" && !S(o.Flag)) mark(o.X+.5f,o.Y+.5f,Coral,.64f);
             else if(o.Kind is "ore" or "relic" or "chest" && !S(o.Flag)) mark(o.X+.5f,o.Y+.5f,Violet,.55f);
+        }
+        var neighbors=Neighbors;
+        var target=neighbors.Length>cursor ? neighbors[cursor]:null;
+        if (target!=null)
+        {
+            var goal=g.V(mx+(target.X+.5f)*tile,my+(target.Y+.5f)*tile);
+            g.P.Glow(goal,25*g.S,25*g.S,Aqua*.44f);
+            g.Edge(mx+(target.X-.78f)*tile,my+(target.Y-.78f)*tile,2.56f*tile,2.56f*tile,Gold,2);
         }
         if(guardian?.IsAlive==true) mark(guardian.X/16f+.5f,guardian.Y/16f+.85f,Coral,.94f);
         mark(FeetX/16f,FeetY/16f,Color.White,.67f+.13f*MathF.Sin(frame*.13f));
@@ -169,8 +183,17 @@ public sealed partial class Valbois
             g.Hint(legend[i],info+32,yy,Cream,ww-40);
         }
         g.Fill(info,y+334,ww,1,Bronze);
-        g.Hint(T("Dernier palier  ·  ","Deepest landing  ·  ")+V(4),info,y+348,Gold);
-        if (S(1)) g.Hint(T("Cloche de rappel dans le sac","Return bell in the bag"),info,y+380,Mist,ww);
+        if(target!=null)
+        {
+            g.Pic("portraits/"+target.Index,info,y+343,63,63);
+            g.Head(L(target),info+73,y+345,Gold,ww-75);
+            g.Hint(L(book.People[target.Index]),info+73,y+380,Aqua,ww-75);
+        }
+        else
+        {
+            g.Hint(T("Dernier palier  ·  ","Deepest landing  ·  ")+V(4),info,y+348,Gold);
+            if (S(1)) g.Hint(T("Cloche de rappel dans le sac","Return bell in the bag"),info,y+380,Mist,ww);
+        }
     }
     private void Epilogue(Paint g,float x,float y,float w)
     {

@@ -314,6 +314,15 @@ def mine(art,d,seed):
         x,y=HUBS[i]
         m.stamp('caches',rng.choice([8,9,12]),x-2,y+2,1.35,1.35,True,1,165)
         m.stamp('caches',rng.choice([8,13]),x+2,y-1,1.45,1.45,True,1,155)
+    # A local landmark for each landing. Group props along a chamber's far wall
+    # instead of obscuring the floor where the player, the levers and the doors are.
+    feature={1:5,2:4,3:4,4:5,5:6,6:6,7:7,8:7,9:8,10:9,11:9,12:9,13:10,14:11,15:10,16:11}[d]
+    side={1:4,2:5,3:5,4:4,5:7,6:7,7:6,8:6,9:9,10:8,11:8,12:8,13:11,14:10,15:11,16:10}[d]
+    for x,y,n,scale in [(13,14,feature,3),(25,14,side,2.4),(13,5,feature,2.6),(25,5,feature,2.6)]:
+        m.stamp('lio',n,x,y,scale,scale,True,1,152,x>19)
+        m.light(x,y-.6,33 if n!=11 else 44,z)
+    for x in [5,33]:
+        m.stamp('lio',feature,x,22,2.25,2.25,True,1,176,x==33)
     m.stamp('portes',z+4,19,4,4.25,4.25,False,0,180)
     m.stamp('portes',z,19,31,4.7,4.7,False,0,186)
     for x,y in ((19,5),(19,28)):m.light(x,y,47,z)
