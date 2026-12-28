@@ -301,8 +301,13 @@ class Progress(TestCase):
             self.p.action(site*100+10)
             self.assertNotIn(616+i,self.flags)
             self.flags.update([610+i,613+i])
+            where=[50,56,52][i]
+            self.assertEqual(self.p.action(site*100+10),(where,20,28))
+            self.assertIsNone(self.p.action(where*100+10))
+            self.assertNotIn(616+i,self.flags)
+            self.flags.add(730+i)
             for _ in range(2):
-                self.p.action(site*100+10)
+                self.assertEqual(self.p.action(where*100+10)[0],site)
                 self.assertIn(616+i,self.flags)
                 self.assertEqual(self.v[14],i+1)
                 self.assertEqual(self.v[6],2*(i+1))
@@ -354,3 +359,62 @@ class Progress(TestCase):
                         self.assertEqual(area['grid'][mark['y']][mark['x']],'0')
             seen.update(day)
         self.assertEqual(len(seen),11)
+
+    def test_station_never_previews_a_new_depth(self):
+        for town in (0,1700):
+            self.assertIsNone(self.p.action(town+80))
+        self.flags.add(3)
+        for town,trial in [(0,53),(1700,58)]:
+            self.assertEqual(self.p.action(town+80),(trial,20,28))
+            self.assertIsNone(self.p.action(trial*100+9))
+        self.flags.add(733)
+        for i in (0,1):
+            where=54+5*i
+            self.assertEqual(self.p.action(1700*i+80),(where,20,28))
+            self.assertEqual(self.p.action((where-1)*100+9),(where,20,28))
+            for j in range(8):
+                target=1+2*j+i
+                gate=where*100+20+j
+                self.assertIsNone(self.p.action(gate))
+                self.flags.add(120+target)
+                self.assertEqual(self.p.action(gate),(target,19,26))
+                self.assertIn(734,self.flags)
+
+    def test_switchyard_needs_fire_and_three_signals_in_order(self):
+        self.p.action(5840)
+        self.assertEqual(self.v[217],0)
+        self.p.action(5304)
+        self.assertEqual(self.v[216],3600)
+        for num,signal in enumerate([5840,5341,5842]):
+            self.p.action([5842,5840,5341][num])
+            self.assertEqual(self.v[217],num)
+            self.p.action(signal)
+            self.p.action(signal)
+            self.assertEqual(self.v[217],num+1)
+        self.p.action(5804)
+        self.assertEqual(self.v[217],0)
+
+    def test_sluices_either_key_first_and_both_wheels(self):
+        for first,last in [(5105,5605),(5605,5105)]:
+            self.flags.clear()
+            self.p.action(5104)
+            self.assertEqual(self.v[214],1)
+            self.p.action(5604)
+            self.assertEqual(self.v[214],2)
+            self.p.action(first)
+            self.p.action(first)
+            self.assertNotIn(731,self.flags)
+            self.p.action(last)
+            self.assertTrue({735,736,731}<=self.flags)
+
+    def test_optics_reverse_before_victory_and_lock_after(self):
+        for i,n in enumerate([5220,5721,5722,5223]):
+            self.p.action(n)
+            self.assertIn(740+i,self.flags)
+            self.p.action(n)
+            self.assertNotIn(740+i,self.flags)
+            self.p.action(n)
+        self.flags.add(732)
+        for n in [5220,5721,5722,5223]:self.p.action(n)
+        self.assertTrue(set(range(740,744))<=self.flags)
+

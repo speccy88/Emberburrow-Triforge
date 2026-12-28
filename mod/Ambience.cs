@@ -9,7 +9,7 @@ public sealed partial class Valbois
     private int nextBird, birdIndex;
     private void EnvironmentSound()
     {
-        bool village=(floor==0 || Wild) && !Shadow;
+        bool village=(floor==0 || Wild && !Works) && !Shadow;
         bool quiet=busy || music;
         int y=FeetY;
         float stream=village?Math.Clamp(1-Math.Abs(y-229)/150f,0,1)*.102f :

@@ -16,6 +16,17 @@ def tape(label):
         'wheel':r'Deck 38 · .*?open True · frame (\d+)',
         'firstPair':r'Double 46 · plate 700 · .*?frame (\d+)',
         'firstBridge':r'Together 42 · 700 · gateway 680=True · frame (\d+)',
+        'clock':r'Works 53 · state 0 · frame (\d+)',
+        'signal':r'Express \d+ · best \d+ · frame (\d+)',
+        'station':r'Works 59 · state 0 · frame (\d+)',
+        'cart':r'Cart 55 · 20,21 · frame (\d+)',
+        'cartDone':r'Cart 50 · 26,12 · frame (\d+)',
+        'weir':r'Weir 51 · 1 · .*?frame (\d+)',
+        'weirDone':r'Weir 56 · 6 · .*?frame (\d+)',
+        'beam':r'Ray 52 · 1 · .*?frame (\d+)',
+        'beamDone':r'Ray 52 · 15 · .*?True · frame (\d+)',
+        'goldShield':r'Gilt 3 · .*?frame (\d+)',
+        'lastChime':r'Chime 3 · .*?frame (\d+)',
         'abbey':r'Belfry 1 · 41 · frame (\d+)',
     }
     markers={k:int(m[1]) for k,pattern in keys.items() if (m:=re.search(pattern,log))}
@@ -46,7 +57,7 @@ def inspect(path,record):
         s,h=data['MapEvents'],data['Triforge']
         assert h['World']=='data.m1',h['World']
         visited={k for k,rooms in h['Worlds.Visited'].items() if rooms}
-        assert visited=={f'data.m{i}' for i in range(1,51 if record["tasks"]==12 else 35)}
+        assert visited=={f'data.m{i}' for i in range(1,61 if record["tasks"]==12 else 35)}
         assert all(s.get('S'+str(i)) for i in range(1,10))
         assert s['V1']==4 and s['V4']==16 and s['V18']==0
         assert {f'Project.Own{i}' for i in range(1,11)}==set(h['ModItems.Owned'])
@@ -67,6 +78,11 @@ def inspect(path,record):
             assert s['V200']==s['V201']==0
             assert log.count('Together ')==11 and log.count('Double ')==11
             assert all(s.get(f'S{n}') for n in range(652,658))
+            assert all(s.get(f'S{n}') for n in [*range(720,738),740,741,742,743])
+            assert (s['V211'],s['V212'],s['V214'],s['V216'])==(4,4,2,0)
+            assert 0<s['V218']<=1800 and log.count('Express ')==1
+            assert log.count('Cart stop ')==1 and log.count('Cart 50 · ')==8 and log.count('Cart 55 · ')==4
+            assert 'Weir 56 · 6 · keys True True' in log and 'Ray 52 · 15 · 7 segments · 3 · True' in log
             assert log.count('Gilt ')==log.count('Chime ')==3
             assert all(log.count(f'Belfry {stage} · ')==1 for stage in range(1,4))
             assert all(s.get(f"S{i}") for i in [*range(610,619),*range(630,638),*range(640,646),649])
@@ -78,7 +94,7 @@ def inspect(path,record):
     trace={int(n):(m,int(x),int(y)) for n,m,_,_,x,y in (r.split() for r in (path/'trace.txt').read_text().splitlines())}
     f=(record['end']+160)//30*30
     assert trace[f][0]=='09' and trace[f+60][1]>trace[f][1]+20 and trace[f+120]==trace[f],(trace[f],trace[f+60],trace[f+120])
-    summary=dict(refuges=sum(bool(s.get(f'S{n}')) for n in range(690,694)),boundPairs=log.count('Together '),shelteredHits=log.count('Star · sheltered · '),abbey=s.get("S643",False),dawn=s.get("S649",False),crossings=s["V29"],names=s.get("V27",0),miette=s.get("S225",False),wards=4,tasks=tasks,pages=s.get('V17',0),hero=h['World'],visited=len(visited),lanterns=s['V1'],rank=s['V10'],kills=s['V8'],knight=s['V19'],sword=s['V9'],itemCount=len(h['ModItems.Owned']),equipped=h['ModItems.Equipped'],steps=[trace[f],trace[f+60],trace[f+120]],trace=hashlib.sha256((path/'trace.txt').read_bytes()).hexdigest())
+    summary=dict(workshops=sum(bool(s.get('S'+str(j))) for j in range(730,733)),expressTicks=s.get('V218',0),chimes=log.count('Chime '),refuges=sum(bool(s.get(f'S{n}')) for n in range(690,694)),boundPairs=log.count('Together '),shelteredHits=log.count('Star · sheltered · '),abbey=s.get("S643",False),dawn=s.get("S649",False),crossings=s["V29"],names=s.get("V27",0),miette=s.get("S225",False),wards=4,tasks=tasks,pages=s.get('V17',0),hero=h['World'],visited=len(visited),lanterns=s['V1'],rank=s['V10'],kills=s['V8'],knight=s['V19'],sword=s['V9'],itemCount=len(h['ModItems.Owned']),equipped=h['ModItems.Equipped'],steps=[trace[f],trace[f+60],trace[f+120]],trace=hashlib.sha256((path/'trace.txt').read_bytes()).hexdigest())
     (path/'verified.json').write_text(json.dumps(summary,indent=2)+'\n')
     print('Verified',summary)
     return summary

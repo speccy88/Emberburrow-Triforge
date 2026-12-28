@@ -6,7 +6,7 @@ from forge.art import Art,write
 from forge.lore import FOES,NAMES,RELICS
 from forge.world import ZONES,START,mine,village
 from forge.story import Book
-from forge import reflection as twin,fields,refuges
+from forge import reflection as twin,fields,refuges,works
 
 ROOT=Path(__file__).resolve().parent
 SOURCE=Path.home()/'Documents/ChatGPT/Ember/emberburrow/.sites-checkout/public'
@@ -19,6 +19,7 @@ def build(out,src,seed):
     art.player()
     art.actors(NAMES,FOES)
     art.objects(RELICS)
+    works.sprites(art)
     audio=art.audio()
     shutil.copytree(ROOT/'assets/credits',out/'zelda3_database/credits',ignore=shutil.ignore_patterns('.DS_Store'))
     maps=[village(art,seed)]+[mine(art,i,seed) for i in range(1,17)]
@@ -26,11 +27,12 @@ def build(out,src,seed):
     maps+= [twin.nighttown(art,seed)]+[twin.cloister(art,i,seed) for i in range(1,17)]
     maps+=[fields.field(art,i,side,seed) for side in (0,1) for i in range(4)]
     maps+=[refuges.garden(art,i,side,seed) for side in (0,1) for i in range(4)]
+    maps+=[works.room(art,i,side,seed) for side in (0,1) for i in range(5)]
     book,meta,items=Book(maps,seed).write()
     scenes,sets=zip(*(r.serialize() for r in maps))
     world=dict(Version=1,Kind='Empty',Name='Emberburrow · Les quatre lanternes',
-        Folders=[dict(Id=i,Name=s,Parent=0) for i,s in enumerate(ZONES+twin.ZONES+[f[0] for f in fields.REGIONS+refuges.REGIONS],1)],Maps=scenes,
-        Start=dict(Map=1,X=START[0],Y=START[1]),Tilesets=sets,NextMapId=len(maps)+1,NextFolderId=14)
+        Folders=[dict(Id=i,Name=s,Parent=0) for i,s in enumerate(ZONES+twin.ZONES+[f[0] for f in fields.REGIONS+refuges.REGIONS+works.REGIONS],1)],Maps=scenes,
+        Start=dict(Map=1,X=START[0],Y=START[1]),Tilesets=sets,NextMapId=len(maps)+1,NextFolderId=16)
     db=dict(sprites=art.looks,effects={},system=dict(title='picture',titlePicture='system/title.png'),
         **audio,ownItems=items,link=dict(beamFrom=0),
         start=dict(progress=1,hearts=6,magic=128,rupees=15,equipment=dict(Sword=1)))

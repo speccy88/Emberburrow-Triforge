@@ -41,7 +41,7 @@ public sealed partial class Valbois : Mod
         Log("Opening Valbois");
         if (!File.Exists(FileAt("valbois.json"))) { LogWarning("No Valbois project in this profile."); return; }
         book = JsonSerializer.Deserialize<Catalog>(File.ReadAllText(FileAt("valbois.json")), new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-        if (book?.Version != 3 || book.Areas.Length != 50) throw new InvalidDataException("Valbois format");
+        if (book?.Version != 4 || book.Areas.Length != 60) throw new InvalidDataException("Valbois format");
         var preset = Path.Combine(ctx.Folder, "..", "..", "valbois.txt");
         var settings=Path.Combine(ctx.Folder,"..","..","settings.json");
         if (File.Exists(settings))
@@ -143,6 +143,7 @@ public sealed partial class Valbois : Mod
             if(V(2)<0 || V(2)>=book.Lines.Length) Set(2,0);
             if(MirrorFrame()) return;
             if(Refuge && !busy) ResolveFootprints();
+            if(Works && !busy) WorkshopTick();
             // Triforge's fourth digit shifts the native item icons past their hidden
             // HUD rectangles. Keep surplus gold at the village bank, in full 300s.
             if (Game.Link.Rupees>960)

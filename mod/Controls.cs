@@ -62,6 +62,7 @@ public sealed partial class Valbois
         }
         if (panel==Panel.None)
         {
+            if(floor==25 && has(Buttons.A) && PushCart()){input.Held=Buttons.None;return;}
             if (has(Buttons.Start)) Toggle(Panel.Bag);
             else if (has(Buttons.Select)) RequestMirror();
             else if (has(Buttons.X)) Toggle(Panel.Map);

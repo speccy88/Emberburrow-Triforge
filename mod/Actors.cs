@@ -33,6 +33,7 @@ public sealed partial class Valbois
     private void DrawActors()
     {
         if(Refuge)PaintRefuge();
+        if(floor==25)DrawCart();
         foreach (var o in area.Objects)
         {
             int cx = o.X*16+8, ground = o.Y*16+16;
@@ -82,6 +83,8 @@ public sealed partial class Valbois
             }
             if (string.IsNullOrEmpty(o.Sprite) || !Visible(o)) continue;
             string sprite = S(o.Flag) && o.Opened.Length>0 ? o.Opened : o.Sprite;
+            if(o.Kind=="signal" && SignalLit(o.Index))sprite="ready";
+            if(o.Kind=="wheel" && !S(731) && V(214)==o.Index)sprite="awake";
             int lift = o.Kind switch {
                 "stand" => 13,"offering"=>12+(frame/22)%2, "relic" or "ore" => 1+(frame/22)%2, _ => 0
             };

@@ -172,7 +172,10 @@ public sealed partial class Valbois
                 g.Pic("world/"+o.Sprite,mx+(o.X-1.16f)*tile,my+(o.Y-1.16f)*tile,tile*3.33f,tile*3.33f,S(o.Flag)?.38f:1);
                 if(V(200)==o.Flag) g.Edge(mx+(o.X-.72f)*tile,my+(o.Y-.72f)*tile,tile*2.44f,tile*2.44f,Aqua,2);
             }
-            if(o.Kind is "road" or "abbey")mark(o.X+.5f,o.Y+.5f,Gold,.6f);
+            if(Works && o.Kind is "wheel" or "waterkey" or "focus" or "lens" or "raygate" or "clock" or "signal" or "reset")
+                mark(o.X+.5f,o.Y+.5f,S(o.Flag)?Aqua:Coral,.72f);
+            if(o.Kind=="stop")g.Hint(o.Index.ToString(),mx+tile*(o.X+.5f),my+tile*(o.Y+.5f)-12,S(o.Flag)?Aqua:Mist,tile*2,true);
+            if(o.Kind is "road" or "abbey" or "workshop" or "line")mark(o.X+.5f,o.Y+.5f,Gold,.6f);
             if(o.Kind is "offering" or "gift" && !S(o.Flag))mark(o.X+.5f,o.Y+.5f,Aqua,.82f);
             if(o.Kind=="device" && floor==10 && o.Flag!=NextRite?.Flag)continue;
             if(o.Kind=="device" && !S(o.Flag))mark(o.X+.5f,o.Y+.5f,Coral,.72f);

@@ -18,14 +18,14 @@ TREASURES=[('Feuille du souvenir','Leaf of remembrance'),('Larme du meunier','Mi
 REGIONS=[('Terres de Valbois','Valbois wilds'),('Marches de Valcendre','Valcendre marches')]
 TRIALS=[
  ('Le verger','The orchard',
- 'Panneau ouest de la place. Tourne la roue à la lumière. Son reflet abaisse un pont à l’ouest dans les épines. Vise la cible au nord avec l’arc. Cueille la feuille côté soleil.',
- 'West sign in the square. Turn the wheel in daylight. It lowers a bridge in the thorn orchard to the west. Shoot the north target with the bow. Pick the leaf in daylight.'),
+ 'Panneau ouest de la place. Tourne la roue à la lumière. Son reflet abaisse un pont à l’ouest dans les épines. Vise la cible au nord avec l’arc. Entre au pressoir côté soleil.',
+ 'West sign in the square. Turn the wheel in daylight. It lowers a bridge in the thorn orchard to the west. Shoot the north target with the bow. Enter the press in daylight.'),
  ('Le moulin','The mill',
- 'Panneau est. Débloque la roue dans le reflet du moulin. Le pont apparaît à l’est dans la lumière. Charge le prisme au bâton. La larme est au nord, à Valcendre.',
- 'East sign. Unjam the wheel in the mill’s reflection. A bridge rises in daylight to the east. Charge the prism with the staff. The tear is to the north in Valcendre.'),
+ 'Panneau est. Débloque la roue dans le reflet du moulin. Le pont apparaît à l’est dans la lumière. Charge le prisme au bâton. La citerne t’attend au nord, à Valcendre.',
+ 'East sign. Unjam the wheel in the mill’s reflection. A bridge rises in daylight to the east. Charge the prism with the staff. Reach the northern cistern in Valcendre.'),
  ('La dernière luciole','The last firefly',
- 'Panneau sud. Éteins le brasier à la lumière avec le givre de l’Arpenteur. Passe au milieu des marais par le reflet. Frappe la cloche à l’épée. La luciole revient au soleil.',
- 'South sign. Quench the brazier in daylight with the Surveyor’s frost shard. Cross the middle of the marsh in shadow. Strike the bell with your blade. A firefly returns to the sun.'),
+ 'Panneau sud. Éteins le brasier à la lumière avec le givre de l’Arpenteur. Passe au milieu des marais par le reflet. Frappe la cloche à l’épée. Entre dans le fanal au soleil.',
+ 'South sign. Quench the brazier in daylight with the Surveyor’s frost shard. Cross the middle of the marsh in shadow. Strike the bell with your blade. Enter the beacon in daylight.'),
  ('Le dernier glas','The last toll',
  'À l’abbaye, quand le Sonneur s’entoure d’or, traverse. Vise la cible ouest à l’arc, puis le prisme est au bâton, enfin le brasier central au givre. Reviens après chaque tir.',
  'At the abbey, cross when the bell ringer glows gold. Use the bow on the west target, the staff on the east prism, then frost on the central brazier. Cross back after each shot.')
@@ -202,13 +202,11 @@ def roads(b):
             if not side and i==0:
                 b.ev(j,4,(23,26),'Râtelier',[pg(enough(13,6,say('Six flèches suffiront.','Six arrows should do.'),[var(13,6),snd(0x20b)]))],'quiver','arrow',solid=True,en='Arrow rack')
             if side==(i==1):
-                fr,en=TREASURES[i]
-                d=[4,8,15][i]
-                gain=say(f'{fr} ! Le panneau du puits au centre du chemin du nord rejoint désormais l’étage {d}.',
-                        f'{en}! The shaft sign in the middle of the north road now leads to floor {d}.')
-                b.ev(j,10,OFFER[i],fr,[pg(say(*TRIALS[i][2:])),
-                      pg([sw(616+i),snd(0x20b),inc(14),inc(6,2),op('fullheal'),*gain],613+i),
-                      pg([op('fullheal'),snd(0x20b)],616+i)],'offering',['leaf','tear','firefly'][i],i,616+i,True,en=en,opened='awake')
+                from . import works
+                entrance=works.site(i,side)
+                fr,en=works.NAMES[entrance-works.FIRST]
+                b.ev(j,10,OFFER[i],fr,[pg(say(*TRIALS[i][2:])),pg([transfer(entrance,(20,28))],613+i)],
+                     'workshop',['press','sluice','lightbox'][i],i,613+i,True,en=en)
             d=[4,8,15][i]
             b.ev(j,11,(20,9),'Puits · '+str(d),[pg(say('Le raccourci attend son offrande.','Claim the offering to open this shortcut.')),
                 pg(on(120+d,[transfer(d,(19,26))],say('Découvre d’abord cet étage.','Find that landing first.')),616+i)],

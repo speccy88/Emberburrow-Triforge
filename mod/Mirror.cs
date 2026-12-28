@@ -10,7 +10,7 @@ public sealed partial class Valbois
     private int KeeperFlag=>Abbey?640+BellStage:(Shadow?240:20)+floor;
     private int WaveFlag=>Abbey?646+BellStage:(Shadow?260:200)+floor;
     private int Ward=>floor==16?296:20+floor;
-    private static int Seal(int d)=>d>=21?690+d-21:d==20?643:d>=17?616+d-17:d==0 ? 220 : (d%4==0?240:280)+d;
+    private static int Seal(int d)=>d>=25?730+d-25:d>=21?690+d-21:d==20?643:d>=17?616+d-17:d==0 ? 220 : (d%4==0?240:280)+d;
     private bool requestMirror, lookingAcross, riteSwing;
     private int lastCross=-100, lastRite, mirrorToast;
     private Rite[] circuit=[];
@@ -38,6 +38,8 @@ public sealed partial class Valbois
     }
     private void OnCrossing()
     {
+        if(floor!=28 && V(216)>0) { Set(216,0);Set(217,0); }
+        if(Works)WorkshopArrival();
         circuit=book.Rites.Where(s=>s.Depth==floor).ToArray();
         lastRite=circuit.Count(r=>S(r.Flag));
         riteSwing=false;
@@ -97,6 +99,7 @@ public sealed partial class Valbois
         if(!S(1) || area==null || !Game.World.IsPlaying)return;
         float s=p.GameScale;
         if(Refuge) FootprintLight(p);
+        if(Works) WorkshopLight(p);
         if(Shadow)
         {
             // Deterministic airborne cinders occupy the foreground. No effect on collision or AI.

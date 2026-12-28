@@ -27,6 +27,7 @@ public sealed partial class Valbois
         var rite=book.Trials[cursor];
         g.Tile(pane,y,75,true);
         if(cursor>0 && cursor<=16 && cursor%4==0 && met) g.Pic("characters/foe"+(25+cursor/4),pane+3,y+2,69,69,piece:new Rectangle(0,0,52,52));
+        else if(cursor>=25)g.Pic("items/works"+(cursor-25),pane+3,y+2,69,69);
         else if(cursor>=21)g.Pic("items/charm"+(cursor-21),pane+3,y+2,69,69);
         else if(cursor>16)g.Pic("items/"+new[]{"leaf","tear","firefly","daybell"}[cursor-17],pane+3,y+2,69,69);
         else g.Pic("items/mirror-76",pane+3,y+2,69,69);
@@ -34,6 +35,20 @@ public sealed partial class Valbois
         g.Hint(met? L(book.Areas[In(cursor,false)])+"  /  "+L(book.Areas[In(cursor,true)]) : "—",pane+92,y+44,Violet,wd-98);
         g.Body(met?T(rite.HintFr,rite.HintEn):T("Trouve le prochain escalier dans la mine.","Find the next stairway in the mine."),pane,y+101,wd,Cream,.98f);
         g.Fill(pane,y+239,wd,1,Bronze);
+        if(cursor>=25)
+        {
+            g.Hint(S(Seal(cursor))?T("Épreuve réussie","Trial complete"):T("En cours","In progress"),pane,y+252,Aqua,wd-50);
+            string advice=cursor switch{
+                25=>T("Le gong au sud-est ramène le wagon au départ. Place-toi derrière le wagon pour le pousser d’un arrêt.","The gong to the southeast resets the cart. Stand behind it to push it one stop."),
+                26=>T("La roue bleue ouvre le pont ouest dans les cendres. La roue d’or ouvre le pont est au soleil.","Blue opens the west bridge in ashes. Gold opens the east bridge in daylight."),
+                27=>T("Le dernier éclat de la luciole brille à droite de la grande salle du jour.","The firefly’s final glimmer shines to the right of the great sunlit hall."),
+                28=>T("Tu as une minute. Moins de trente secondes rapporte un point de talent.","You have one minute. Finish within thirty seconds to earn a skill point."),
+                _=>T("Le feu à droite de la mine donne accès à la gare. La pendule du quai te ramène sur la ligne pour améliorer ton temps.","The signal beside the mine leads to the station. Use the platform clock to try for a faster time.")
+            };
+            g.Body(advice,pane,y+292,wd,Cream,.95f);
+            if(cursor>=28 && V(218)>0)g.Hint(T("Meilleur temps   ","Best time   ")+(V(218)/60f).ToString("F1")+" s",pane,y+387,Gold,wd);
+            return;
+        }
         if(cursor>=21)
         {
             int n=cursor-21;

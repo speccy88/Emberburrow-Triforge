@@ -70,7 +70,7 @@ public sealed partial class Valbois
             foes.Add(s);
             if (f.Elite) guardian=s;
         }
-        if (floor<=0) { if(!restored) Set(31,0); return; }
+        if (floor<=0 || Works) { if(!restored) Set(31,0); return; }
         // A state with no living creatures must stay empty. A regular entrance repopulates minor creatures.
         if (!restored)
         {

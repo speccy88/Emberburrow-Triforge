@@ -60,6 +60,7 @@ internal sealed class Area : Pair
     public int Deck {get;set;}
     public int[] Ripples {get;set;}=[];
     public int[] Bridges {get;set;}=[];
+    public int[][] Spans {get;set;}=[];
     public int Bend { get; set; }
     public int Brake { get; set; }
     public int Boss { get; set; }
@@ -107,6 +108,7 @@ internal sealed class Trial : Pair
 }
 internal sealed class Catalog
 {
+    public string[] Rail {get;set;}
     public Rite[] Rites {get;set;}
     public Trial[] Trials {get;set;}
     public Pair[] Souls {get;set;}

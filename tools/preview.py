@@ -39,7 +39,7 @@ def prepare(temp,game,profile,language):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('floor',nargs='?',type=int,choices=range(50))
+    p.add_argument('floor',nargs='?',type=int,choices=range(60))
     p.add_argument('x',nargs='?',type=int)
     p.add_argument('y',nargs='?',type=int)
     p.add_argument('--language',choices=('fr','en'),default='fr')
@@ -52,14 +52,14 @@ def main():
     profile=home/'Profiles/emberburrow-quatre-lanternes'
     world=json.loads((game/'zelda3_world.json').read_text())
     if args.check:
-        for level in range(50):print(location(world,level))
+        for level in range(60):print(location(world,level))
         return
     if args.floor is None:
         print('Tes modifications enregistrées seront copiées sur le SSD pour un essai sans sauvegarde.')
         for entry in sorted(world['Maps'],key=lambda m:m['Id']):
             print("  %2d   %s"%(entry['Id']-1,entry['Name']))
         value=input('Carte de départ [0]  ').strip() or '0'
-        if not value.isdigit() or not 0<=int(value)<=49:p.error('Carte de 0 à 49')
+        if not value.isdigit() or not 0<=int(value)<=59:p.error('Carte de 0 à 59')
         args.floor=int(value)
     start,title=location(world,args.floor,args.x,args.y)
     loc=ROOT/'.work/previews'

@@ -76,7 +76,7 @@ static class ReadBack
             var nodes=Fields(w.Maps).OrderBy(t=>t.Id).ToArray();
             var book=Get<EventBook>(w,"BookModel");
             Console.WriteLine($"Pass {pass} · {nodes.Length} fields · {book.Events.Count} events · {book.Common.Count} common");
-            Check(nodes.Length==50 && book.Events.Count==count && book.Common.Count==10,"Tree or events mismatch");
+            Check(nodes.Length==60 && book.Events.Count==count && book.Common.Count==10,"Tree or events mismatch");
             var task=GameSprites.Load(assets); Pump(task);
             var db=task.Result;
             Console.WriteLine($"Database · {db.Music.Count} tracks · {db.Sounds.Count} sound ids · {db.More.OwnItems.Count} items");
@@ -106,7 +106,7 @@ static class ReadBack
                 if (node.Id==1 && pass==1) Stroke(w,false);
                 if (pass==1) continue;
                 typeof(MainWindow).GetMethod("TestMapPng",Internal).Invoke(w,[Path.Combine(path,$"lower-{node.Id}.png"),Path.Combine(path,$"upper-{node.Id}.png")]);
-                if (node.Id is 1 or 5 or 8 or 13 or 17 or 18 or 21 or 25 or 31 or 34 or 35 or 42 or 43 or 50)
+                if (node.Id is 1 or 5 or 8 or 13 or 17 or 18 or 21 or 25 or 31 or 34 or 35 or 42 or 43 or 50 or 51 or 52 or 53 or 57 or 59 or 60)
                 {
                     w.SetLayer(EditLayer.Events); Settle(w);
                     for(int i=0;i<6;i++) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); }
@@ -124,7 +124,7 @@ static class ReadBack
             }
             w.Close();
         }
-        Console.WriteLine("PASS · 50 maps compared before and after editor save");
+        Console.WriteLine("PASS · 60 maps compared before and after editor save");
         return 0;
     }
 }

@@ -22,6 +22,7 @@
   </ItemGroup>
   <ItemGroup Condition="'$(Playtest)' == 'true'">
     <Compile Include="../tests/Shops.cs" Link="Shops.cs" />
+    <Compile Include="../tests/Works.cs" Link="Works.cs" />
     <Compile Include="../tests/Secrets.cs" Link="Secrets.cs" />
     <Compile Include="../tests/Shores.cs" Link="Shores.cs" />
     <Compile Include="../tests/Playtest.cs" Link="Playtest.cs" />

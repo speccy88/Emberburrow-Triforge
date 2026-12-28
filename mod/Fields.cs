@@ -1,18 +1,19 @@
 namespace Emberburrow;
 public sealed partial class Valbois
 {
-    private static bool Dusky(int site)=>site is >=17 and <34 or >=38 and <42 or >=46;
-    private static int In(int depth,bool dusk)=>depth<17?depth+(dusk?17:0):depth+(depth<21?17:21)+(dusk?4:0);
-    private static int SurfaceIndex(int site)=>site<34 ? site%17 : (site<42?17:21)+(site-34)%4;
+    private static bool Dusky(int site)=>site is >=17 and <34 or >=38 and <42 or >=46 and <50 or >=55;
+    private static int In(int depth,bool dusk)=>depth>=25?depth+25+(dusk?5:0):depth<17?depth+(dusk?17:0):depth+(depth<21?17:21)+(dusk?4:0);
+    private static int SurfaceIndex(int site)=>site>=50 ? 25+(site-50)%5 : site<34 ? site%17 : (site<42?17:21)+(site-34)%4;
     private bool Wild=>floor>=17;
     private bool Abbey=>floor==20;
-    private bool Refuge=>floor>=21;
+    private bool Refuge=>floor is >=21 and <25;
+    private bool Works=>floor>=25;
     private int BellStage=>S(641)?2:S(640)?1:0;
     private bool RingHere=>!S(642) && Shadow==(BellStage!=1);
     private readonly Dictionary<int,ModImage> originals=new();
     private readonly Dictionary<(int site,int span),bool> openedDeck=new();
     private int deckState;
-    private int DeckMask=>Refuge ? (S(GateId)?1:0)+(S(GateId+1)?2:0):
+    private int DeckMask=>Works?WorksMask:Refuge ? (S(GateId)?1:0)+(S(GateId+1)?2:0):
         Wild && !Abbey ? (S(610+floor-17)?1:0)+(S(Seal(floor))?2:0):0;
     private void RefreshRoad()
     {
@@ -24,6 +25,16 @@ public sealed partial class Valbois
         deckState=DeckMask;
         foreach(var a in new[]{area,Twin})
         {
+            if(Works)
+            {
+                for(int j=0;j<a.Spans.Length;j++)
+                {
+                    var p=a.Spans[j];
+                    PaintDeck(a,j,LinkOpen(a,j),p[0]-1,p[1],3,2,$"link{a.Index}-{j}");
+                }
+                if(floor==25) PaintCartBlock(a);
+                continue;
+            }
             if(Refuge)
             {
                 for(int j=0;j<a.Bridges.Length;j++)
@@ -62,6 +73,7 @@ public sealed partial class Valbois
     }
     private string RoadGoal()
     {
+        if(Works)return WorkshopGoal();
         if(Refuge)return RefugeGoal();
         if(Abbey)
         {
@@ -73,7 +85,7 @@ public sealed partial class Valbois
         }
         int i=floor-17;
         if(S(616+i))return T("Raccourci au nord","Shortcut to the north");
-        if(S(613+i))return Shadow!=(i==1)?T("D   Prends l’offrande","D   Claim the offering"):i==1?T("Larme au nord-est","Tear to the northeast"):T("Offrande au nord-ouest","Offering to the northwest");
+        if(S(613+i))return Shadow!=(i==1)?T("D   Entre dans l’atelier","D   Enter the workshop"):i==1?T("Citerne au nord-est","Cistern to the northeast"):i==0?T("Pressoir au nord-ouest","Press to the northwest"):T("Fanal au nord-ouest","Beacon to the northwest");
         if(NextRite is {} r)
         {
             if(r.Action==6 && !S(164))return T("Arc à l’étage 4","Bow on floor 4");

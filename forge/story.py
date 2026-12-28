@@ -32,7 +32,7 @@ def fallback(s):
     lines=textwrap.wrap(raw,22)[:3]
     return ''.join(('' if i==0 else f'[{i+1}]')+line for i,line in enumerate(lines))
 
-from . import refuges
+from . import refuges, works
 
 class Book:
     def __init__(self,places,seed):
@@ -49,6 +49,9 @@ class Book:
             self.flags[i*2]=fr+' en poche'
             self.flags[i*2+1]=fr+' à Valbois'
         for d,m in enumerate(places):
+            if d>=works.FIRST:
+                works.catalog(self,d,m)
+                continue
             if d>=refuges.FIRST:
                 refuges.catalog(self,d,m)
                 continue
@@ -73,6 +76,7 @@ class Book:
         tw.add_campaign(self,seed)
         fields.roads(self)
         refuges.register(self)
+        works.register(self)
         self.journal()
         for m,entry in zip(places,self.maps):
             entry['ripples']=[y*m.w+x for y in range(1,m.h-1) for x in range(1,m.w-1)
@@ -85,11 +89,13 @@ class Book:
         found={'drop':'Trouvaille','shop':'Boutique','chest':'Coffre','echo':'Écho'}
         vars.extend([f"{found[g['origin']]} · {g['fr']}" for g in self.gear])
         vars.extend(['']*(99-len(vars)))
-        vars.extend(['Santé · '+m['fr'] for m in self.maps])
+        vars.extend(['Santé · '+m['fr'] for m in self.maps[:50]])
         vars.extend(['']*(149-len(vars)))
-        vars.extend(['Ennemis repoussés · '+m['fr'] for m in self.maps])
+        vars.extend(['Ennemis repoussés · '+m['fr'] for m in self.maps[:50]])
         assert len(vars)==199
         vars.extend(['Empreinte · Paire','Empreinte · Rive','Étoile · Palier protégé'])
+        vars.extend(['']*(210-len(vars)))
+        vars.extend(['Wagon · abscisse','Wagon · rangée','Réserve','Vannes · pont actif','Réserve','Convoi · braise','Convoi · signaux','Convoi · meilleur temps'])
         eventbook=dict(Version=1,Switches=[self.flags.get(i,'') for i in range(1,max(self.flags)+1)],Variables=vars,
             Events=sorted(self.events,key=lambda e:e['Id']),Common=self.common,NextEventId=max(e['Id'] for e in self.events)+1,NextCommonId=1+max(c['Id'] for c in self.common))
         people=[dict(name=n,fr=r[0],en=r[1]) for n,r in zip(NAMES,ROLES)]
@@ -100,9 +106,9 @@ class Book:
         prizes=[dict(index=d,fr=p[0],en=p[1]) for d,p in PRIZES.items()]
         echoes=[dict(index=i,depth=d,x=x,y=y,kind=k,fr=f,en=e) for i,(d,x,y,k,f,e) in enumerate(SEALS)]
         rites=[stage for d in tw.RITES for stage in tw.steps(d)]+list(fields.rites())
-        trials=[dict(index=i,fr=f,en=e,hintFr=h,hintEn=a) for i,(f,e,h,a) in enumerate(tw.TRIALS+fields.TRIALS+refuges.TRIALS)]
+        trials=[dict(index=i,fr=f,en=e,hintFr=h,hintEn=a) for i,(f,e,h,a) in enumerate(tw.TRIALS+fields.TRIALS+refuges.TRIALS+works.TRIALS)]
         souls=[dict(index=i,name=n,fr=f,en=e) for i,(n,f,e) in enumerate(tw.MEMORIES,1)]
-        meta=dict(version=3,rites=rites,trials=trials,souls=souls,gear=self.gear,echoes=echoes,people=people,foes=foes,prizes=prizes,notes=[dict(fr=fr,en=en) for fr,en in STORIES],areas=self.maps,lines=self.lines,items=self.items,tasks=self.tasks)
+        meta=dict(version=4,rail=works.RAIL,rites=rites,trials=trials,souls=souls,gear=self.gear,echoes=echoes,people=people,foes=foes,prizes=prizes,notes=[dict(fr=fr,en=en) for fr,en in STORIES],areas=self.maps,lines=self.lines,items=self.items,tasks=self.tasks)
         dbitems=[dict(id=i['id'],name=i['fr'],does='common',icon=i['icon'],common=i['id'],magic=0) for i in self.items]
         return eventbook,meta,dbitems
     def line(self,i,fr,en,choice=False):
@@ -288,7 +294,7 @@ class Book:
             ev(1+k,(UP[0]+k-1,UP[1]),'Remonter',[touch([transfer(d-1,ARRIVE if d==1 else BACK,2)])],'up')
         if d in LOCKS:
             pos=(7 if LOCKS[d]==0 else 31,16)
-            ev(10,pos,'Frein du treuil',seen(40+d,[snd(0x225),*self.line(-1,'Le frein est levé. Rejoins la porte au nord.','Brake released. Head to the north gate.')]),'brake','brake',flag=40+d,solid=True,en='Lift brake',opened='pulled')
+            ev(10,pos,'Frein du treuil',seen(40+d,[snd(0x225),*self.line(-1,'Le frein est levé. La serrure du nord se libère.','Brake released. The north lock is free.')]),'brake','brake',flag=40+d,solid=True,en='Lift brake',opened='pulled')
         g=self.gear[d-1]
         what='Objet à identifier' if g['hidden'] else g['fr']
         title='Unidentified find' if g['hidden'] else g['en']

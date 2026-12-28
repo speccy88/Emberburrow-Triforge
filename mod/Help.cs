@@ -24,7 +24,7 @@ public sealed partial class Valbois
                 ("D",T("Changer de rive sur place","Change world in place")),
                 ("S",T("Ouvrir la carte locale","Open the local map")),
                 (T("S  ·  D","S  ·  D"),T("Comparer les deux rives","Compare both shores")),
-                (T("S  ·  Entrée","S  ·  Enter"),T("Voir l’atlas des 50 cartes","Open the 50-map atlas")),
+                (T("S  ·  Entrée","S  ·  Enter"),T("Voir l’atlas des 60 cartes","Open the 60-map atlas")),
                 ("J",T("Missions et journal de Lio","Quests and Lio’s journal")),
                 (T("J  ·  Gauche","J  ·  Left"),T("Lire l’indice de ce lieu","Read the local hint")),
                 ("V",T("Passer à l’objet suivant","Cycle through items")),

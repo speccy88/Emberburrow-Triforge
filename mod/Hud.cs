@@ -45,6 +45,7 @@ public sealed partial class Valbois
         if (EnemyHud(g)) return;
         if(mirrorToast>frame && toastTime>0){Prompt(g,toast,"");return;}
         if (RefugePrompt(g)) return;
+        if (Works && WorkshopPrompt(g))return;
         if (NearEcho) { EchoHint(g); return; }
         var choice=FacingObject();
         if (choice!=null)

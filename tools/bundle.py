@@ -86,7 +86,7 @@ def bundle(label,data,photo):
     (art/'package.json').write_text(json.dumps(dict(
         license='Projet local Emberburrow · voir les crédits des ressources',
         tags=['quest','gameplay','graphics','audio','fr','en'],
-        changes='Valbois et Valcendre, 50 cartes reliées par le miroir, seize étages, quatre refuges. Nécessite le projet Emberburrow – Les quatre lanternes. / Requires the matching Emberburrow game.'),ensure_ascii=False))
+        changes='Valbois et Valcendre, 60 cartes reliées par le miroir, seize étages, quatre refuges. Nécessite le projet Emberburrow – Les quatre lanternes. / Requires the matching Emberburrow game.'),ensure_ascii=False))
     pp=w/'pack-profile'
     pp.mkdir()
     run([RUNTIME/'Triforge','--profile',pp,'--pack',build,'--pack-assets',art,
