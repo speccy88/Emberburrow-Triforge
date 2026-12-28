@@ -93,6 +93,7 @@ def field(art,i,shade,seed):
     m.blend(tone(stone,*path,180,9),'pb',6,'#4b3241' if shade else '#877144')
     m.blend(tone(m.water(1),(42,38,89),(124,65,128),163) if shade else m.water(),'r',2,'#1b1126')
     m.blend(tone(m.water(2 if shade else 1),(27,94,110),(137,205,230),167),'s',3)
+    m.banks(shade)
     for n in range(138):
         x,y=rng.randint(2,38),rng.randint(3,31)
         if m.climate[y,x]=='g':

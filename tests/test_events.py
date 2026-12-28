@@ -306,3 +306,51 @@ class Progress(TestCase):
                 self.assertIn(616+i,self.flags)
                 self.assertEqual(self.v[14],i+1)
                 self.assertEqual(self.v[6],2*(i+1))
+
+    def test_refuges_unlock_by_lamp_with_two_persistent_gates(self):
+        for i in range(4):
+            portal=1770+i
+            target=42+i+(4 if i%2 else 0)
+            self.assertIsNone(self.p.action(portal))
+            self.flags.add(3+2*i)
+            self.assertEqual(self.p.action(portal),(46+i,20,28))
+            gate=680+2*i
+            house=100*target+9
+            self.assertIsNone(self.p.action(house))
+            self.flags.add(gate+1)
+            self.assertIsNone(self.p.action(house))
+            self.assertNotIn(690+i,self.flags)
+            self.flags.add(gate)
+            before=self.v[14]
+            self.assertEqual(self.p.action(house),(17,20,23))
+            self.assertIn(690+i,self.flags)
+            self.assertEqual(self.v[14],before+1)
+            self.assertEqual(self.p.action(house),(17,20,23))
+            self.assertEqual(self.v[14],before+1)
+            self.assertIsNone(self.p.action(1774+i,True))
+            d=1+4*i
+            self.flags.add(120+d)
+            self.assertIsNone(self.p.action(1774+i,False))
+            self.assertEqual(self.p.action(1774+i,True),(d,19,26))
+
+    def test_reflection_has_one_pad_per_side_that_is_clear_in_both(self):
+        seen=set()
+        for i in range(4):
+            a,b=CAT['areas'][42+i],CAT['areas'][46+i]
+            def symbols(area):return {o['flag']:o for o in area['objects'] if o['kind']=='pad'}
+            day=symbols(a)
+            night=symbols(b)
+            self.assertEqual(day.keys(),night.keys())
+            self.assertFalse(set(day)&seen)
+            for key,plate in day.items():
+                other=night[key]
+                self.assertEqual(plate['fr'],other['fr'])
+                self.assertEqual(plate['y']<22,other['y']<22)
+                self.assertNotEqual((plate['x'],plate['y']),(other['x'],other['y']))
+                for mark in (plate,other):
+                    self.assertIsNone(self.p.action(mark['eventId']))
+                    self.assertNotIn(key,self.flags)
+                    for area in (a,b):
+                        self.assertEqual(area['grid'][mark['y']][mark['x']],'0')
+            seen.update(day)
+        self.assertEqual(len(seen),11)

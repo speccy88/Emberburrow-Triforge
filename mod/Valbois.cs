@@ -41,7 +41,7 @@ public sealed partial class Valbois : Mod
         Log("Opening Valbois");
         if (!File.Exists(FileAt("valbois.json"))) { LogWarning("No Valbois project in this profile."); return; }
         book = JsonSerializer.Deserialize<Catalog>(File.ReadAllText(FileAt("valbois.json")), new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-        if (book?.Version != 2 || book.Areas.Length != 42) throw new InvalidDataException("Valbois format");
+        if (book?.Version != 3 || book.Areas.Length != 50) throw new InvalidDataException("Valbois format");
         var preset = Path.Combine(ctx.Folder, "..", "..", "valbois.txt");
         var settings=Path.Combine(ctx.Folder,"..","..","settings.json");
         if (File.Exists(settings))
@@ -63,6 +63,8 @@ public sealed partial class Valbois : Mod
         Shortcut("map", "Carte / Map", Keys.K, "R2", Panel.Map);
         ctx.AddControl("equipment","Équipement / Gear","Équipement / Gear",ControlInput.OfKey(Keys.E),null)
             .Pressed.Subscribe(()=> Toggle(Panel.Gear));
+        ctx.AddControl("fieldguide","Aide / Help","Guide de jeu / Field guide",ControlInput.OfKey(Keys.H),null)
+            .Pressed.Subscribe(()=> Toggle(Panel.Help));
         ctx.AddControl("mirror","Miroir / Mirror","Valbois ↔ Valcendre",ControlInput.OfKey(Keys.D),null)
             .Pressed.Subscribe(RequestMirror);
         Game.Events.Input.Read.Subscribe(ButtonsRead);
@@ -140,6 +142,7 @@ public sealed partial class Valbois : Mod
         {
             if(V(2)<0 || V(2)>=book.Lines.Length) Set(2,0);
             if(MirrorFrame()) return;
+            if(Refuge && !busy) ResolveFootprints();
             // Triforge's fourth digit shifts the native item icons past their hidden
             // HUD rectangles. Keep surplus gold at the village bank, in full 30s.
             if (Game.Link.Rupees>960)

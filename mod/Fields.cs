@@ -1,20 +1,22 @@
 namespace Emberburrow;
 public sealed partial class Valbois
 {
-    private static bool Dusky(int site)=>site is >=17 and <34 or >=38;
-    private static int In(int depth,bool dusk)=>depth<17?depth+(dusk?17:0):depth+17+(dusk?4:0);
-    private static int SurfaceIndex(int site)=>site<34 ? site%17 : 17+(site-34)%4;
+    private static bool Dusky(int site)=>site is >=17 and <34 or >=38 and <42 or >=46;
+    private static int In(int depth,bool dusk)=>depth<17?depth+(dusk?17:0):depth+(depth<21?17:21)+(dusk?4:0);
+    private static int SurfaceIndex(int site)=>site<34 ? site%17 : (site<42?17:21)+(site-34)%4;
     private bool Wild=>floor>=17;
     private bool Abbey=>floor==20;
+    private bool Refuge=>floor>=21;
     private int BellStage=>S(641)?2:S(640)?1:0;
     private bool RingHere=>!S(642) && Shadow==(BellStage!=1);
     private readonly Dictionary<int,ModImage> originals=new();
-    private readonly Dictionary<int,bool> openedDeck=new();
+    private readonly Dictionary<(int site,int span),bool> openedDeck=new();
     private int deckState;
-    private int DeckMask=>Wild && !Abbey ? (S(610+floor-17)?1:0)+(S(Seal(floor))?2:0):0;
+    private int DeckMask=>Refuge ? (S(GateId)?1:0)+(S(GateId+1)?2:0):
+        Wild && !Abbey ? (S(610+floor-17)?1:0)+(S(Seal(floor))?2:0):0;
     private void RefreshRoad()
     {
-        if(Wild && !Abbey && DeckMask!=deckState)SyncDecks();
+        if(Wild && !Abbey && DeckMask!=deckState) SyncDecks();
     }
     private void SyncDecks()
     {
@@ -22,38 +24,45 @@ public sealed partial class Valbois
         deckState=DeckMask;
         foreach(var a in new[]{area,Twin})
         {
-            int i=SurfaceIndex(a.Index)-17;
-            bool open=S(616+i) || (S(610+i) && Dusky(a.Index)==(i!=1));
-            if(openedDeck.TryGetValue(a.Index,out var prev) && prev==open)continue;
-            var world=Game.World.ModWorlds.All.FirstOrDefault(w=>w.FullId=="data.m"+(a.Index+1));
-            if(world==null)continue;
-            int left=a.Deck-2, top=12;
-            if(a.Width<left+5 || a.Height<top+6 || !paint.TryGetValue(a.Index,out var map))continue;
-            // ClearPicture would also erase the author's own layer. Restore each
-            // editor tile with its real image and type when loading an earlier save.
-            if(!open && !originals.ContainsKey(a.Index))originals[a.Index]=
-                ModImage.Load(Path.Combine(Game.Data.Folder,atlasNames[a.Index]),16,16);
-            for(int y=top;y<top+6;y++)
+            if(Refuge)
             {
-                var row=a.Grid[y].ToCharArray();
-                for(int x=left;x<left+5;x++)
-                {
-                    int n=y*a.Width+x;
-                    int tile=System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(map.stencil.AsSpan(2*n))-1;
-                    if(tile<0 || tile>=map.types.Length)continue;
-                    row[x]=open?'0':"0123456789ABCDEF"[Math.Clamp(map.types[tile],0,15)];
-                    if(!open)Game.World.Tiles.SetPicture(world,x*16,y*16,originals[a.Index],tile,behavior:(TileBehavior)map.types[tile]);
-                }
-                a.Grid[y]=new string(row);
+                for(int j=0;j<a.Bridges.Length;j++)
+                    PaintDeck(a,j,S(GateId+j),a.Bridges[j]-1,19-j*10,3,4,$"span{a.Index}-{j}");
+                continue;
             }
-            if(open)
-                Game.World.Tiles.SetPicture(world,left*16,top*16,Image("world/deck"+a.Index,80,96),behavior:TileBehavior.Floor);
-            openedDeck[a.Index]=open;
-            Log($"Deck {a.Index} · {left},{top} · open {open} · frame {frame}");
+            int i=floor-17;
+            bool open=S(616+i) || (S(610+i) && Dusky(a.Index)==(i!=1));
+            PaintDeck(a,0,open,a.Deck-2,12,5,6,"deck"+a.Index);
         }
+    }
+    private void PaintDeck(Area a,int span,bool open,int left,int top,int width,int height,string image)
+    {
+        if(openedDeck.TryGetValue((a.Index,span),out var prev) && prev==open)return;
+        var world=Game.World.ModWorlds.All.FirstOrDefault(w=>w.FullId=="data.m"+(a.Index+1));
+        if(world==null || a.Width<left+width || a.Height<top+height || !paint.TryGetValue(a.Index,out var map))return;
+        // Restore the authored lower picture as well as its behavior on save-state rollback.
+        if(!open && !originals.ContainsKey(a.Index))originals[a.Index]=
+            ModImage.Load(Path.Combine(Game.Data.Folder,atlasNames[a.Index]),16,16);
+        for(int y=top;y<top+height;y++)
+        {
+            var row=a.Grid[y].ToCharArray();
+            for(int x=left;x<left+width;x++)
+            {
+                int n=y*a.Width+x;
+                int tile=System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(map.stencil.AsSpan(2*n))-1;
+                if(tile<0 || tile>=map.types.Length)continue;
+                row[x]=open?'0':"0123456789ABCDEF"[Math.Clamp(map.types[tile],0,15)];
+                if(!open)Game.World.Tiles.SetPicture(world,x*16,y*16,originals[a.Index],tile,behavior:(TileBehavior)map.types[tile]);
+            }
+            a.Grid[y]=new string(row);
+        }
+        if(open) Game.World.Tiles.SetPicture(world,left*16,top*16,Image("world/"+image,16*width,16*height),behavior:TileBehavior.Floor);
+        openedDeck[(a.Index,span)]=open;
+        Log($"Deck {a.Index} · {left},{top} · open {open} · frame {frame}");
     }
     private string RoadGoal()
     {
+        if(Refuge)return RefugeGoal();
         if(Abbey)
         {
             if(S(643))return T("Retour par le panneau sud","Take the south road back");

@@ -28,7 +28,7 @@ def authored(data):
         if p.suffix not in allowed or not re.fullmatch(
             r'zelda3_(world|events|database)\.json|zelda3_tilesets/\d+\.png|zelda3_database/(valbois\.json|'
             r'(characters|items|portraits|system|world)/[\w-]+\.png|sounds/[\w-]+\.wav|'
-            r'music/(valbois|galeries|aqueducs|geodes|gardiens|creuset|ouverture)\.mp3|credits/[\w.-]+)',f):
+            r'music/(valbois|galeries|aqueducs|geodes|gardiens|creuset|ouverture|valcendre)\.mp3|credits/[\w.-]+)',f):
             raise ValueError(f'Unexpected project file: {p}')
     if files(data/PROJECT/'credits')!=files(ROOT/'assets/credits'): raise ValueError('Credits missing')
     validate(data)
@@ -86,7 +86,7 @@ def bundle(label,data,photo):
     (art/'package.json').write_text(json.dumps(dict(
         license='Projet local Emberburrow · voir les crédits des ressources',
         tags=['quest','gameplay','graphics','audio','fr','en'],
-        changes='Valbois, quatre lanternes, seize étages et le carnet de Lio. Nécessite le projet Emberburrow – Les quatre lanternes. / Requires the matching Emberburrow game.'),ensure_ascii=False))
+        changes='Valbois et Valcendre, 50 cartes reliées par le miroir, seize étages, quatre refuges. Nécessite le projet Emberburrow – Les quatre lanternes. / Requires the matching Emberburrow game.'),ensure_ascii=False))
     pp=w/'pack-profile'
     pp.mkdir()
     run([RUNTIME/'Triforge','--profile',pp,'--pack',build,'--pack-assets',art,

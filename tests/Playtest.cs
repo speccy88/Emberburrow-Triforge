@@ -58,6 +58,7 @@ public sealed partial class Valbois
             return Tap(refuse?Buttons.B:Buttons.A,16);
         }
         if (plan=="echo") return Secrets();
+        if (plan=="refuge" || All && S(618) && (floor==0 && !S(693) || Refuge))return FindRefuges();
         if (panel==Panel.Bag)
         {
             if (useNext>0)

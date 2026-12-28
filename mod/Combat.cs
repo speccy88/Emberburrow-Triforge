@@ -74,7 +74,7 @@ public sealed partial class Valbois
         {
             // An enemy already driven off stays gone across a mirror trip.
             // Leaving this landing by bell or stairs resets only common foes.
-            if (V(31)!=floor) {Set(150+Site,0);Set(150+Twin.Index,0);Set(31,floor);}
+            if (V(31)!=floor) {Set(202,0);Set(150+Site,0);Set(150+Twin.Index,0);Set(31,floor);}
             for(int j=0;j<area.Spawns.Length;j++) Summon(j);
         }
         Log($"Roster {Site} · {foes.Count} actors · boss {guardian!=null} · restored {restored}");
@@ -137,11 +137,16 @@ public sealed partial class Valbois
         var h=Game.Link;
         bool spin=h.State is LinkState.SpinAttacking or LinkState.SpinAttackMotion;
         int look=(int)h.Facing, front=-dx*DirX[look]-dy*DirY[look], side=Math.Abs(dx*DirY[look]-dy*DirX[look]);
-        bool blade = spin ? distance<=f.Reach+10 : front>=-3 && front<=f.Reach+8 && side<=f.Reach;
+        bool blade = spin ? distance<=f.Reach+(S(690)?23:10) : front>=-3 && front<=f.Reach+8 && side<=f.Reach;
         if (h.IsSwingingSword && blade && sight && f.Hurt==0 && (spin || h.SwordFrames is >=2 and <=7))
         {
             int power=Game.Items[Equipment.Sword].Level*2;
             s.Damage(spin?power*2:power);
+            if(spin && S(690) && distance>f.Reach+10)
+            {
+                Log($"Wing · {distance} · frame {frame}");
+                Pulse(s.X+8,s.Y+12,16,Gold);
+            }
             Play("hit",.25f);
         }
         else if (f.Rush>0 && f.Stun==0 && (f.Elite || f.Hurt==0) && !h.IsSwingingSword)
@@ -311,7 +316,7 @@ public sealed partial class Valbois
         int x=s.X+8,y=s.Y+14;
         if (!loot)
         {
-            string spell=m.Kind switch { -2 or 6=>"shaft", -3=>"curse", 7=>"tide", 10=>"ice", _=>"flame" };
+            string spell=m.Kind switch { -2 or 6=>"shaft", -3=>"curse", 7 or 11=>"tide", 10=>"ice", _=>"flame" };
             int angle=((int)MathF.Round(MathF.Atan2(m.Dy,m.Dx)*12/MathF.PI)+24)%24;
             Game.Graphics.DrawWorldInFront(Image("characters/"+spell,32,32),angle,x-16,y-26);
             return;
@@ -336,7 +341,7 @@ public sealed partial class Valbois
         {
             s.X=m.Ox-8+(int)MathF.Round(m.Dx*m.Age);
             s.Y=m.Oy-14+(int)MathF.Round(m.Dy*m.Age);
-            if (m.Kind>0 && (HitDevice(s.X+8,s.Y+14,m.Kind) || ArrowAtStone(s.X+8,s.Y+14,m.Kind))) { s.Remove(); return; }
+            if (m.Kind is >0 and <11 && (HitDevice(s.X+8,s.Y+14,m.Kind) || ArrowAtStone(s.X+8,s.Y+14,m.Kind))) { s.Remove(); return; }
             if (!FloorAt(s.X+8,s.Y+14) && !OverWater(s.X+8,s.Y+14)) { s.Remove(); return; }
         }
         int dx=Game.Link.X-s.X,dy=Game.Link.Y-s.Y;
@@ -348,7 +353,14 @@ public sealed partial class Valbois
             switch(m.Kind)
             {
                 case 4:Found(book.Gear[m.Power]); s.Remove();return;
-                case 1:Game.Link.Heal(m.Power>=16?16:8);break;
+                case 1:
+                    Game.Link.Heal(m.Power>=16?16:8);
+                    if(S(692)) {
+                        Game.Link.Magic+=Math.Min(24,128-Game.Link.Magic);
+                        Play("lueur",.24f);
+                        Log($"Rose · mana {Game.Link.Magic} · frame {frame}");
+                    }
+                    break;
                 case 2:Game.Link.Magic+=32;break;
                 case 3:Set(5,V(5)+1);break;
                 default:Game.Link.Rupees+=m.Power;break;
@@ -365,8 +377,21 @@ public sealed partial class Valbois
             {
                 int facing=(int)Game.Link.Facing;
                 if (Game.Items[Equipment.Shield].Level>0 && !Game.Link.IsSwingingSword && (DirX[facing]*m.Dx+DirY[facing]*m.Dy)<-1)
+                {
                     Play("parry");
-                else { Game.Link.Damage(Math.Max(2,m.Power-Game.Items[Equipment.Armor].Level-Power(1))); recovery=48; }
+                    if(S(691))
+                    {
+                        // Reverse the actual projectile in-place. An impossible item id
+                        // keeps a deflected shot from substituting for a puzzle weapon.
+                        m.Dx*=-1.5f; m.Dy*=-1.5f;
+                        m.Ox=s.X+8;m.Oy=s.Y+14;m.Age=0;m.Kind=11;
+                        m.Power+=Power(1)+2;
+                        Pulse(m.Ox,m.Oy,15,Aqua);
+                        Log($"Shell · reflected · frame {frame}");
+                        return;
+                    }
+                }
+                else if(!StarGuard()) { Game.Link.Damage(Math.Max(2,m.Power-Game.Items[Equipment.Armor].Level-Power(1))); recovery=48; }
             }
             s.Remove();
         }

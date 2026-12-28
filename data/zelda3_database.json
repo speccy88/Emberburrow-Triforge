@@ -3465,6 +3465,314 @@
         "otherwise": "idle"
       }
     },
+    "0x20": {
+      "name": "Plume",
+      "look": {
+        "picture": "characters/local16.png",
+        "frameWidth": 36,
+        "frameHeight": 36,
+        "originX": 10,
+        "originY": 20,
+        "animations": [
+          {
+            "name": "idle",
+            "frames": [
+              0,
+              1
+            ],
+            "times": [
+              31,
+              13
+            ]
+          },
+          {
+            "name": "walk",
+            "frames": [
+              0,
+              1,
+              0,
+              1
+            ],
+            "times": [
+              7,
+              6,
+              7,
+              6
+            ]
+          },
+          {
+            "name": "attack",
+            "frames": [
+              2,
+              2,
+              1
+            ],
+            "times": [
+              4,
+              4,
+              8
+            ]
+          },
+          {
+            "name": "north",
+            "frames": [
+              3,
+              3
+            ],
+            "times": [
+              10,
+              10
+            ]
+          }
+        ],
+        "shows": {
+          "0:0": "idle",
+          "0:1": "idle",
+          "0:2": "idle",
+          "0:3": "north",
+          "1:0": "walk",
+          "1:1": "walk",
+          "1:2": "walk",
+          "1:3": "north",
+          "2:0": "attack",
+          "2:1": "attack",
+          "2:2": "attack",
+          "2:3": "north"
+        },
+        "otherwise": "idle"
+      }
+    },
+    "0x21": {
+      "name": "Alizé",
+      "look": {
+        "picture": "characters/local17.png",
+        "frameWidth": 36,
+        "frameHeight": 36,
+        "originX": 10,
+        "originY": 20,
+        "animations": [
+          {
+            "name": "idle",
+            "frames": [
+              0,
+              1
+            ],
+            "times": [
+              31,
+              13
+            ]
+          },
+          {
+            "name": "walk",
+            "frames": [
+              0,
+              1,
+              0,
+              1
+            ],
+            "times": [
+              7,
+              6,
+              7,
+              6
+            ]
+          },
+          {
+            "name": "attack",
+            "frames": [
+              2,
+              2,
+              1
+            ],
+            "times": [
+              4,
+              4,
+              8
+            ]
+          },
+          {
+            "name": "north",
+            "frames": [
+              3,
+              3
+            ],
+            "times": [
+              10,
+              10
+            ]
+          }
+        ],
+        "shows": {
+          "0:0": "idle",
+          "0:1": "idle",
+          "0:2": "idle",
+          "0:3": "north",
+          "1:0": "walk",
+          "1:1": "walk",
+          "1:2": "walk",
+          "1:3": "north",
+          "2:0": "attack",
+          "2:1": "attack",
+          "2:2": "attack",
+          "2:3": "north"
+        },
+        "otherwise": "idle"
+      }
+    },
+    "0x22": {
+      "name": "Sauge",
+      "look": {
+        "picture": "characters/local18.png",
+        "frameWidth": 36,
+        "frameHeight": 36,
+        "originX": 10,
+        "originY": 20,
+        "animations": [
+          {
+            "name": "idle",
+            "frames": [
+              0,
+              1
+            ],
+            "times": [
+              31,
+              13
+            ]
+          },
+          {
+            "name": "walk",
+            "frames": [
+              0,
+              1,
+              0,
+              1
+            ],
+            "times": [
+              7,
+              6,
+              7,
+              6
+            ]
+          },
+          {
+            "name": "attack",
+            "frames": [
+              2,
+              2,
+              1
+            ],
+            "times": [
+              4,
+              4,
+              8
+            ]
+          },
+          {
+            "name": "north",
+            "frames": [
+              3,
+              3
+            ],
+            "times": [
+              10,
+              10
+            ]
+          }
+        ],
+        "shows": {
+          "0:0": "idle",
+          "0:1": "idle",
+          "0:2": "idle",
+          "0:3": "north",
+          "1:0": "walk",
+          "1:1": "walk",
+          "1:2": "walk",
+          "1:3": "north",
+          "2:0": "attack",
+          "2:1": "attack",
+          "2:2": "attack",
+          "2:3": "north"
+        },
+        "otherwise": "idle"
+      }
+    },
+    "0x23": {
+      "name": "Orion",
+      "look": {
+        "picture": "characters/local19.png",
+        "frameWidth": 36,
+        "frameHeight": 36,
+        "originX": 10,
+        "originY": 20,
+        "animations": [
+          {
+            "name": "idle",
+            "frames": [
+              0,
+              1
+            ],
+            "times": [
+              31,
+              13
+            ]
+          },
+          {
+            "name": "walk",
+            "frames": [
+              0,
+              1,
+              0,
+              1
+            ],
+            "times": [
+              7,
+              6,
+              7,
+              6
+            ]
+          },
+          {
+            "name": "attack",
+            "frames": [
+              2,
+              2,
+              1
+            ],
+            "times": [
+              4,
+              4,
+              8
+            ]
+          },
+          {
+            "name": "north",
+            "frames": [
+              3,
+              3
+            ],
+            "times": [
+              10,
+              10
+            ]
+          }
+        ],
+        "shows": {
+          "0:0": "idle",
+          "0:1": "idle",
+          "0:2": "idle",
+          "0:3": "north",
+          "1:0": "walk",
+          "1:1": "walk",
+          "1:2": "walk",
+          "1:3": "north",
+          "2:0": "attack",
+          "2:1": "attack",
+          "2:2": "attack",
+          "2:3": "north"
+        },
+        "otherwise": "idle"
+      }
+    },
     "0x5E": {
       "name": "Sonneur des morts",
       "look": {
@@ -4027,8 +4335,8 @@
       "volume": 52
     },
     "24": {
-      "file": "music/geodes.mp3",
-      "volume": 32
+      "file": "music/valcendre.mp3",
+      "volume": 43
     },
     "25": {
       "file": "music/creuset.mp3",
@@ -4043,8 +4351,8 @@
       "volume": 32
     },
     "28": {
-      "file": "music/geodes.mp3",
-      "volume": 32
+      "file": "music/valcendre.mp3",
+      "volume": 43
     },
     "29": {
       "file": "music/valbois.mp3",

@@ -9,6 +9,45 @@ public sealed partial class Valbois
         Target(key,mark.Fr);
         return Navigate(mark.X,mark.Y,true,Dusky(a.Index));
     }
+    private int nextHome=-1;
+    private Buttons FindRefuges()
+    {
+        int index=Array.FindIndex(book.Trials,21,trial=>!S(Seal(trial.Index)));
+        if(Refuge)
+        {
+            int i=floor-21;
+            if(MatchingPad is {} goal)
+            {
+                Target(goal.EventId,"Second "+goal.Fr);
+                return Navigate(goal.X,goal.Y,false,Shadow,true);
+            }
+            if(!S(GateId+1))
+            {
+                bool first=S(GateId);
+                var pad=area.Objects.First(p=>p.Kind=="pad" && (p.Y<22)==first && !S(p.Flag));
+                if(pad==Footprint){
+                    if(padFrame<rest)return Buttons.None;
+                    return Tap(Buttons.Select,14);
+                }
+                Target(pad.EventId,pad.Fr);
+                return Navigate(pad.X,pad.Y,false,Shadow,true);
+            }
+            if(S(Rescue))return Use(100*Site+1);
+            return Use(100*In(floor,i%2==1)+9);
+        }
+        if(index>=21)
+        {
+            nextHome=index-21;
+            return Use(1770+nextHome);
+        }
+        if(plan=="refuge")
+        {
+            if(Shadow)return Navigate(20,23,false);
+            Log($"CHECK {padFrame} · four shelters · crossings {V(29)} · skills {V(14)}");
+            stopped=padFrame;
+        }
+        return Buttons.None;
+    }
     private Buttons CountryWalk()
     {
         if(Abbey) {
@@ -49,7 +88,7 @@ public sealed partial class Valbois
         if(tap!=Buttons.None)rest=padFrame+44;
         return tap;
     }
-    private Buttons Navigate(int tx,int ty,bool action,bool dark=false)
+    private Buttons Navigate(int tx,int ty,bool action,bool dark=false,bool lockShore=false)
     {
         int cx=FeetX>>4,cy=FeetY>>4,dx=tx-cx,dy=ty-cy;
         if(Math.Abs(dx)+Math.Abs(dy)<=1 && action && dark==Shadow)
@@ -66,7 +105,7 @@ public sealed partial class Valbois
         PriorityQueue<(int x,int y,int dir,bool other),int> queue=new();
         var cost=new int[2,area.Width,area.Height];
         queue.Enqueue((cx,cy,-1,Shadow),1);
-        bool allowed=S(1);
+        bool allowed=S(1) && !lockShore;
         int dir=-1;
         while(queue.TryDequeue(out var v,out int priority))
         {

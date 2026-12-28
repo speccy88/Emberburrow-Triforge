@@ -58,6 +58,8 @@ internal sealed class Area : Pair
     public int Width { get; set; }
     public int Height { get; set; }
     public int Deck {get;set;}
+    public int[] Ripples {get;set;}=[];
+    public int[] Bridges {get;set;}=[];
     public int Bend { get; set; }
     public int Brake { get; set; }
     public int Boss { get; set; }

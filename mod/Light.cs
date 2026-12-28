@@ -2,6 +2,27 @@ namespace Emberburrow;
 public sealed partial class Valbois
 {
     private readonly Color[] shade = new Color[48*27];
+    private void Current(UiPainter p)
+    {
+        float scale=p.GameScale;
+        Color tint=Shadow ? area.Zone==4 && !Wild?Gold:Violet : area.Zone==4 && !Wild?Coral:Aqua;
+        foreach(int n in area.Ripples)
+        {
+            int col=n%area.Width,row=n/area.Width;
+            if(row>=area.Height || area.Grid[row][col]!='1')continue;
+            int x=col*16+3+(n*91)%7,y=row*16+3+(n*517)%11;
+            if(Math.Abs(FeetX-x)>310 || Math.Abs(FeetY-y)>222)continue;
+            int beat=(frame+n*17)%147;
+            if(beat>=58)continue;
+            float t=beat/58f;
+            var q=Game.World.PointOn(p,x+4*t,y+MathF.Sin(5*t+n));
+            if(q.X<0 || q.Y<0 || q.X>p.Width || q.Y>p.Height)continue;
+            float shine=MathF.Sin(t*MathF.PI);
+            var line=new Vector2(scale*(1+shine),-scale*.27f);
+            p.Line(q-line,q+line,scale*.82f,tint*(.57f*shine));
+            if(n%3==0) p.Circle(q+new Vector2(-2,1)*scale,scale*.57f,Cream*(.54f*shine));
+        }
+    }
     private void Lighting(UiPainter p)
     {
         if (area==null) return;
@@ -25,6 +46,7 @@ public sealed partial class Valbois
             if (q.X < -size || q.Y < -size || q.X>p.Width+size || q.Y>p.Height+size) continue;
             p.Glow(q,size,size,Tints[l[3]+1]*(floor>0?.16f:.085f));
         }
+        Current(p);
         MirrorLight(p);
         if(!Shadow && floor==0 && V(2)==0 && (!S(1)||S(2)&&!S(3)||S(4)&&!S(5)||S(6)&&!S(7)||S(8)&&!S(9)))
         {

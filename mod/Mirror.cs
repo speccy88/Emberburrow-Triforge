@@ -10,7 +10,7 @@ public sealed partial class Valbois
     private int KeeperFlag=>Abbey?640+BellStage:(Shadow?240:20)+floor;
     private int WaveFlag=>Abbey?646+BellStage:(Shadow?260:200)+floor;
     private int Ward=>floor==16?296:20+floor;
-    private static int Seal(int d)=>d==20?643:d>=17?616+d-17:d==0 ? 220 : (d%4==0?240:280)+d;
+    private static int Seal(int d)=>d>=21?690+d-21:d==20?643:d>=17?616+d-17:d==0 ? 220 : (d%4==0?240:280)+d;
     private bool requestMirror, lookingAcross, riteSwing;
     private int lastCross=-100, lastRite, mirrorToast;
     private Rite[] circuit=[];
@@ -21,6 +21,7 @@ public sealed partial class Valbois
     private void RequestMirror()
     {
         if(area==null || !Game.World.IsPlaying || V(2)!=0) return;
+        if(panel==Panel.Atlas){lookingAcross=!lookingAcross;Play("tap");return;}
         if(panel==Panel.Map) { lookingAcross=!lookingAcross; cursor=0; Play("tap"); return; }
         if(panel!=Panel.None) return;
         if(!S(1)) { Alert(T("Léon a le miroir","Léon has the mirror"));return; }
@@ -46,6 +47,7 @@ public sealed partial class Valbois
             Set(30,Shadow?1:0);
             // The mirror changes the projection, never the unlocked lift destination.
             Set(18,Site);
+            if(!Refuge && V(200)!=0) ForgetFootprint();
         }
     }
     private bool MirrorFrame()
@@ -67,6 +69,7 @@ public sealed partial class Valbois
                 }
                 else
                 {
+                    if(Refuge) LeaveFootprint(x,y);
                     Set(29,V(29)+1);
                     Play("miroir",.54f);
                     Log($"Mirror {Site} → {Twin.Index} · {x},{y} · frame {frame}");
@@ -93,6 +96,7 @@ public sealed partial class Valbois
     {
         if(!S(1) || area==null || !Game.World.IsPlaying)return;
         float s=p.GameScale;
+        if(Refuge) FootprintLight(p);
         if(Shadow)
         {
             // Deterministic airborne cinders occupy the foreground. No effect on collision or AI.

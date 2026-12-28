@@ -26,12 +26,12 @@ def reachable(walkable,start,stops):
 def validate(path):
     path=Path(path).resolve()
     world,book,db,meta=load(path)
-    assert world['Kind']=='Empty' and world['Version']==book['Version']==1 and meta['version']==2
+    assert world['Kind']=='Empty' and world['Version']==book['Version']==1 and meta['version']==3
     assert world['Start']=={'Map':1,'X':20,'Y':24}
     maps={m['Id']:m for m in world['Maps']}
     tiles={s['Id']:s for s in world['Tilesets']}
-    assert len(world['Maps'])==len(world['Tilesets'])==len(meta['areas'])==42
-    assert set(maps)==set(tiles)==set(range(1,43))
+    assert len(world['Maps'])==len(world['Tilesets'])==len(meta['areas'])==50
+    assert set(maps)==set(tiles)==set(range(1,51))
     assert {m['Folder'] for m in maps.values()}=={0}|{f['Id'] for f in world['Folders']}
     assert world['NextMapId']>max(maps)
     assets=path/'zelda3_database'
@@ -58,7 +58,7 @@ def validate(path):
     for i in db['ownItems']:
         assert i['common'] in {c['Id'] for c in book['Common']}
         with Image.open(present(i['icon'])) as im:assert im.size==(16,16)
-    assert len(set(s['file'] for s in db['music'].values()))==7
+    assert len(set(s['file'] for s in db['music'].values()))==8
     for name in set(s['file'] for s in db['music'].values()):
         p=present(name)
         assert subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_name','-of','csv=p=0',str(p)]).strip().startswith(b'mp3')
@@ -102,6 +102,8 @@ def validate(path):
         assert str(m['Music']) in db['music']
         assert (m['Width'],m['Height'])==(info['width'],info['height'])
         w,h=m['Width'],m['Height']
+        with Image.open(present(f'system/survey{mid-1}.png')) as mini:
+            assert mini.size==(8*w,8*h)
         ts=tiles[m['Tileset']]
         types=ts['Types']
         total+=len(types)
@@ -137,13 +139,19 @@ def validate(path):
         if 1<mid<=17:assert mid-1 in graph[mid]
         if mid<17:assert mid+1 in graph[mid]
     pairs=0
-    for depth in range(21):
-        i=depth+1 if depth<17 else depth+18
+    for depth in range(25):
+        i=depth+1 if depth<17 else depth+(18 if depth<21 else 22)
         j=i+(17 if depth<17 else 4)
-        spans=range(3) if 17<=depth<20 else [2]
+        spans=range(3) if 17<=depth<20 or depth>=21 else [2]
         for phase in spans:
             walk={mid:set(grids[mid][0]) for mid in [i,j]}
             for k in (i,j):
+                if depth>=21:
+                    for b,bridge in enumerate(meta['areas'][k-1]['bridges']):
+                        with Image.open(present(f'world/span{k-1}-{b}.png')) as img:assert img.size==(48,64)
+                        if b<phase:
+                            walk[k].update((x,y) for x in range(bridge-1,bridge+2) for y in range(19-b*10,23-b*10))
+                    continue
                 if not 17<=depth<20:continue
                 deck=meta['areas'][k-1]['deck']
                 with Image.open(present('world/deck%d.png'%(k-1))) as img:assert img.size==(80,96)
@@ -162,6 +170,16 @@ def validate(path):
                     visited[k].add(pt)
                     if pt in landing:queue.append((i+j-k,pt))
                     queue.extend((k,q) for q in adjacent(*pt))
+                if depth>=21 and phase<2:
+                    assert all(y>=22-10*phase for k in [i,j] for x,y in visited[k]),(depth,phase)
+                    def pads(k):return {o['flag']:(o['x'],o['y']) for o in meta['areas'][k-1]['objects'] if o['kind']=='pad' and (o['y']<22)==bool(phase)}
+                    for left,right in [(i,j),(j,i)]:
+                        src,tgt=pads(left),pads(right)
+                        assert src and src.keys()==tgt.keys()
+                        for key,pt in src.items():
+                            assert pt in visited[left] and pt in landing,(key,left,pt)
+                            assert tgt[key] in reachable(walk[right],pt,set()),(key,right,tgt[key])
+                    continue
                 if phase==0:
                     assert all(y>=17 for k in [i,j] for x,y in visited[k])
                     r=next(r for r in meta['rites'] if r['depth']==depth and r['index']==0)
@@ -183,8 +201,13 @@ def validate(path):
                     if r['action']>=0:
                         dist=1 if r['action']==0 else 4 if i==7 else 2
                         assert (r['x'],r['y']+dist) in visited[k], (k,r)
+    for i in range(8):present(f'world/house{i}.png')
+    for i in range(4):present(f'items/charm{i}.png')
+    present('world/double.png')
+    assert len([o for a in meta['areas'] for o in a['objects'] if o['kind']=='pad'])==22
+    print('11 pairs of pressure plates · 8 physical crossings · both directions from every entry')
     print(f'{pairs} bidirectional mirror positions · no unavoidable spikes · four broken light crossings · three two-way bridge puzzles')
-    assert len(meta['trials'])==21 and len(meta['souls'])==16
+    assert len(meta['trials'])==25 and len(meta['souls'])==16
     assert len({r['eventId'] for r in meta['rites']})==len(meta['rites'])
     for r in meta['rites']:
         event=ev[r['eventId']]
@@ -194,7 +217,7 @@ def validate(path):
     for key in ['miaou','cristal','lueur','lantern','miroir','glas','cendres','stream','birds','wind','tap','hit','parry','lever','blade','gem','spell']:
         present('sounds/'+key+'.wav')
     for k in ['mirror','knell','map','bell']:present('items/'+k+'-76.png')
-    assert len(meta['foes'])==35 and len(meta['people'])==16
+    assert len(meta['foes'])==35 and len(meta['people'])==20
     assert len({g['variable'] for g in meta['gear']})==len(meta['gear'])
     for g in meta['gear']:
         assert book['Variables'][g['variable']-1].endswith(g['fr'])

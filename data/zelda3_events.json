@@ -651,7 +651,71 @@
     "Renfort · dernier glas",
     "Épilogue vu",
     "Source · Jardin du matin",
-    "Source · Abbaye du dernier glas"
+    "Source · Abbaye du dernier glas",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "Visite · Volière des aulnes",
+    "Visite · Phare des marées",
+    "Visite · Serre de lierre",
+    "Visite · Observatoire",
+    "Visite · Volière de fer",
+    "Visite · Phare des naufragés",
+    "Visite · Serre des ronces",
+    "Visite · Tour de l’éclipse",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "Volière des aulnes · Pont sud",
+    "Volière des aulnes · Pont nord",
+    "Phare des marées · Pont sud",
+    "Phare des marées · Pont nord",
+    "Serre de lierre · Pont sud",
+    "Serre de lierre · Pont nord",
+    "Observatoire · Pont sud",
+    "Observatoire · Pont nord",
+    "",
+    "",
+    "Plume · Aile de feu",
+    "Alizé · Nacre",
+    "Sauge · Rose de rosée",
+    "Orion · Étoile polaire",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "Volière des aulnes · Paire 1",
+    "Volière des aulnes · Paire 2",
+    "",
+    "",
+    "Phare des marées · Paire 1",
+    "Phare des marées · Paire 2",
+    "",
+    "",
+    "Serre de lierre · Paire 1",
+    "Serre de lierre · Paire 2",
+    "Serre de lierre · Paire 3",
+    "",
+    "Observatoire · Paire 1",
+    "Observatoire · Paire 2",
+    "Observatoire · Paire 3",
+    "Observatoire · Paire 4"
   ],
   "Variables": [
     "Lanternes",
@@ -795,14 +859,14 @@
     "Santé · Moulin des noyés",
     "Santé · Marais des âmes",
     "Santé · Abbaye du dernier glas",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
+    "Santé · Volière des aulnes",
+    "Santé · Phare des marées",
+    "Santé · Serre de lierre",
+    "Santé · Observatoire",
+    "Santé · Volière de fer",
+    "Santé · Phare des naufragés",
+    "Santé · Serre des ronces",
+    "Santé · Tour de l’éclipse",
     "Ennemis repoussés · Valbois",
     "Ennemis repoussés · Puits abandonné",
     "Ennemis repoussés · Atelier du Fracasseur",
@@ -844,7 +908,18 @@
     "Ennemis repoussés · Verger des épines",
     "Ennemis repoussés · Moulin des noyés",
     "Ennemis repoussés · Marais des âmes",
-    "Ennemis repoussés · Abbaye du dernier glas"
+    "Ennemis repoussés · Abbaye du dernier glas",
+    "Ennemis repoussés · Volière des aulnes",
+    "Ennemis repoussés · Phare des marées",
+    "Ennemis repoussés · Serre de lierre",
+    "Ennemis repoussés · Observatoire",
+    "Ennemis repoussés · Volière de fer",
+    "Ennemis repoussés · Phare des naufragés",
+    "Ennemis repoussés · Serre des ronces",
+    "Ennemis repoussés · Tour de l’éclipse",
+    "Empreinte · Paire",
+    "Empreinte · Rive",
+    "Étoile · Palier protégé"
   ],
   "Events": [
     {
@@ -25034,6 +25109,702 @@
       ]
     },
     {
+      "Id": 1770,
+      "Map": "map:12",
+      "X": 7,
+      "Y": 18,
+      "Name": "Volière des aulnes",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                323,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Une empreinte est[2]gravee dans la pierre.[3]Rapporte la lanterne"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                47,
+                20,
+                28,
+                1,
+                1
+              ]
+            }
+          ],
+          "Switch1": 3
+        }
+      ]
+    },
+    {
+      "Id": 1771,
+      "Map": "map:12",
+      "X": 33,
+      "Y": 18,
+      "Name": "Phare des marées",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                332,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Une empreinte est[2]gravee dans la pierre.[3]Rapporte la lanterne"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                48,
+                20,
+                28,
+                1,
+                1
+              ]
+            }
+          ],
+          "Switch1": 5
+        }
+      ]
+    },
+    {
+      "Id": 1772,
+      "Map": "map:12",
+      "X": 13,
+      "Y": 28,
+      "Name": "Serre de lierre",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                341,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Une empreinte est[2]gravee dans la pierre.[3]Rapporte la lanterne"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                49,
+                20,
+                28,
+                1,
+                1
+              ]
+            }
+          ],
+          "Switch1": 7
+        }
+      ]
+    },
+    {
+      "Id": 1773,
+      "Map": "map:12",
+      "X": 27,
+      "Y": 28,
+      "Name": "Observatoire",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                350,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Une empreinte est[2]gravee dans la pierre.[3]Rapporte la lanterne"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                50,
+                20,
+                28,
+                1,
+                1
+              ]
+            }
+          ],
+          "Switch1": 9
+        }
+      ]
+    },
+    {
+      "Id": 1774,
+      "Map": "map:12",
+      "X": 9,
+      "Y": 18,
+      "Name": "Plume",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        },
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                325,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Mon passage souterrain[2]est ouvert. Veux-tu[3]rejoindre l'etage 1 de"
+            },
+            {
+              "Op": "waitkey",
+              "N": [
+                3,
+                0
+              ]
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "if",
+              "N": [
+                1,
+                3,
+                0,
+                5
+              ]
+            },
+            {
+              "Op": "if",
+              "N": [
+                0,
+                121,
+                1
+              ]
+            },
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                2,
+                19,
+                26,
+                1,
+                1
+              ]
+            },
+            {
+              "Op": "else"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                324,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Decouvre le palier[2]avant de prendre le[3]tunnel."
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "end"
+            },
+            {
+              "Op": "end"
+            }
+          ],
+          "Switch1": 690
+        }
+      ]
+    },
+    {
+      "Id": 1775,
+      "Map": "map:12",
+      "X": 31,
+      "Y": 18,
+      "Name": "Alizé",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        },
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                334,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Mon passage souterrain[2]est ouvert. Veux-tu[3]rejoindre l'etage 5 de"
+            },
+            {
+              "Op": "waitkey",
+              "N": [
+                3,
+                0
+              ]
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "if",
+              "N": [
+                1,
+                3,
+                0,
+                5
+              ]
+            },
+            {
+              "Op": "if",
+              "N": [
+                0,
+                125,
+                1
+              ]
+            },
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                6,
+                19,
+                26,
+                1,
+                1
+              ]
+            },
+            {
+              "Op": "else"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                333,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Decouvre le palier[2]avant de prendre le[3]tunnel."
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "end"
+            },
+            {
+              "Op": "end"
+            }
+          ],
+          "Switch1": 691
+        }
+      ]
+    },
+    {
+      "Id": 1776,
+      "Map": "map:12",
+      "X": 15,
+      "Y": 28,
+      "Name": "Sauge",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        },
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                343,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Mon passage souterrain[2]est ouvert. Veux-tu[3]rejoindre l'etage 9 de"
+            },
+            {
+              "Op": "waitkey",
+              "N": [
+                3,
+                0
+              ]
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "if",
+              "N": [
+                1,
+                3,
+                0,
+                5
+              ]
+            },
+            {
+              "Op": "if",
+              "N": [
+                0,
+                129,
+                1
+              ]
+            },
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                10,
+                19,
+                26,
+                1,
+                1
+              ]
+            },
+            {
+              "Op": "else"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                342,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Decouvre le palier[2]avant de prendre le[3]tunnel."
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "end"
+            },
+            {
+              "Op": "end"
+            }
+          ],
+          "Switch1": 692
+        }
+      ]
+    },
+    {
+      "Id": 1777,
+      "Map": "map:12",
+      "X": 25,
+      "Y": 28,
+      "Name": "Orion",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        },
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                352,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Mon passage souterrain[2]est ouvert. Veux-tu[3]rejoindre l'etage 13"
+            },
+            {
+              "Op": "waitkey",
+              "N": [
+                3,
+                0
+              ]
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "if",
+              "N": [
+                1,
+                3,
+                0,
+                5
+              ]
+            },
+            {
+              "Op": "if",
+              "N": [
+                0,
+                133,
+                1
+              ]
+            },
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                14,
+                19,
+                26,
+                1,
+                1
+              ]
+            },
+            {
+              "Op": "else"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                351,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Decouvre le palier[2]avant de prendre le[3]tunnel."
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "end"
+            },
+            {
+              "Op": "end"
+            }
+          ],
+          "Switch1": 693
+        }
+      ]
+    },
+    {
       "Id": 1790,
       "Map": "map:12",
       "X": 0,
@@ -30856,6 +31627,1964 @@
           ]
         }
       ]
+    },
+    {
+      "Id": 4201,
+      "Map": "map:2B",
+      "X": 20,
+      "Y": 30,
+      "Name": "Valcendre",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                18,
+                20,
+                23,
+                1,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 4209,
+      "Map": "map:2B",
+      "X": 20,
+      "Y": 7,
+      "Name": "Plume",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                329,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Les deux ponts doivent[2]etre en place."
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "if",
+              "N": [
+                0,
+                680,
+                1
+              ]
+            },
+            {
+              "Op": "switch",
+              "N": [
+                690,
+                690,
+                1
+              ]
+            },
+            {
+              "Op": "variable",
+              "N": [
+                14,
+                14,
+                1,
+                0,
+                1,
+                0
+              ]
+            },
+            {
+              "Op": "fullheal"
+            },
+            {
+              "Op": "sound",
+              "N": [
+                523
+              ]
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                327,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "La derniere mesange a[2]refuse de partir sans[3]moi. Prends cette"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                328,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Aile de feu ! Tu[2]obtiens aussi un point[3]de talent. Retrouve-"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                18,
+                20,
+                23,
+                1,
+                1
+              ]
+            },
+            {
+              "Op": "else"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                329,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Les deux ponts doivent[2]etre en place."
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "end"
+            }
+          ],
+          "Switch1": 681
+        },
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                18,
+                20,
+                23,
+                1,
+                1
+              ]
+            }
+          ],
+          "Switch1": 690
+        }
+      ]
+    },
+    {
+      "Id": 4250,
+      "Map": "map:2B",
+      "X": 15,
+      "Y": 26,
+      "Name": "Patte",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        }
+      ]
+    },
+    {
+      "Id": 4251,
+      "Map": "map:2B",
+      "X": 10,
+      "Y": 16,
+      "Name": "Lune",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        }
+      ]
+    },
+    {
+      "Id": 4290,
+      "Map": "map:2B",
+      "X": 0,
+      "Y": 0,
+      "Name": "Arrivée",
+      "Pages": [
+        {
+          "Trigger": "Enter",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                18,
+                18,
+                0,
+                0,
+                42,
+                0
+              ]
+            },
+            {
+              "Op": "switch",
+              "N": [
+                660,
+                660,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 4301,
+      "Map": "map:2C",
+      "X": 20,
+      "Y": 30,
+      "Name": "Valcendre",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                18,
+                20,
+                23,
+                1,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 4309,
+      "Map": "map:2C",
+      "X": 20,
+      "Y": 7,
+      "Name": "Phare des marées",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                336,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "La porte ne cede pas.[2]D pour trouver Alize[3]de l'autre cote."
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                18,
+                20,
+                23,
+                1,
+                1
+              ]
+            }
+          ],
+          "Switch1": 691
+        }
+      ]
+    },
+    {
+      "Id": 4350,
+      "Map": "map:2C",
+      "X": 31,
+      "Y": 27,
+      "Name": "Soleil",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        }
+      ]
+    },
+    {
+      "Id": 4351,
+      "Map": "map:2C",
+      "X": 7,
+      "Y": 14,
+      "Name": "Patte",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        }
+      ]
+    },
+    {
+      "Id": 4390,
+      "Map": "map:2C",
+      "X": 0,
+      "Y": 0,
+      "Name": "Arrivée",
+      "Pages": [
+        {
+          "Trigger": "Enter",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                18,
+                18,
+                0,
+                0,
+                43,
+                0
+              ]
+            },
+            {
+              "Op": "switch",
+              "N": [
+                661,
+                661,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 4401,
+      "Map": "map:2D",
+      "X": 20,
+      "Y": 30,
+      "Name": "Valcendre",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                18,
+                20,
+                23,
+                1,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 4409,
+      "Map": "map:2D",
+      "X": 20,
+      "Y": 7,
+      "Name": "Sauge",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                347,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Les deux ponts doivent[2]etre en place."
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "if",
+              "N": [
+                0,
+                684,
+                1
+              ]
+            },
+            {
+              "Op": "switch",
+              "N": [
+                692,
+                692,
+                1
+              ]
+            },
+            {
+              "Op": "variable",
+              "N": [
+                14,
+                14,
+                1,
+                0,
+                1,
+                0
+              ]
+            },
+            {
+              "Op": "fullheal"
+            },
+            {
+              "Op": "sound",
+              "N": [
+                523
+              ]
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                345,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "C'est la seule rose[2]qui a pousse sans[3]soleil. Glisse-la dans"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                346,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Rose de rosee ! Tu[2]obtiens aussi un point[3]de talent. Retrouve-"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                18,
+                20,
+                23,
+                1,
+                1
+              ]
+            },
+            {
+              "Op": "else"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                347,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Les deux ponts doivent[2]etre en place."
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "end"
+            }
+          ],
+          "Switch1": 685
+        },
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                18,
+                20,
+                23,
+                1,
+                1
+              ]
+            }
+          ],
+          "Switch1": 692
+        }
+      ]
+    },
+    {
+      "Id": 4450,
+      "Map": "map:2D",
+      "X": 8,
+      "Y": 28,
+      "Name": "Lune",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        }
+      ]
+    },
+    {
+      "Id": 4451,
+      "Map": "map:2D",
+      "X": 9,
+      "Y": 14,
+      "Name": "Patte",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        }
+      ]
+    },
+    {
+      "Id": 4452,
+      "Map": "map:2D",
+      "X": 32,
+      "Y": 14,
+      "Name": "Soleil",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        }
+      ]
+    },
+    {
+      "Id": 4490,
+      "Map": "map:2D",
+      "X": 0,
+      "Y": 0,
+      "Name": "Arrivée",
+      "Pages": [
+        {
+          "Trigger": "Enter",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                18,
+                18,
+                0,
+                0,
+                44,
+                0
+              ]
+            },
+            {
+              "Op": "switch",
+              "N": [
+                662,
+                662,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 4501,
+      "Map": "map:2E",
+      "X": 20,
+      "Y": 30,
+      "Name": "Valcendre",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                18,
+                20,
+                23,
+                1,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 4509,
+      "Map": "map:2E",
+      "X": 20,
+      "Y": 7,
+      "Name": "Observatoire",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                354,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "La porte ne cede pas.[2]D pour trouver Orion[3]de l'autre cote."
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                18,
+                20,
+                23,
+                1,
+                1
+              ]
+            }
+          ],
+          "Switch1": 693
+        }
+      ]
+    },
+    {
+      "Id": 4550,
+      "Map": "map:2E",
+      "X": 31,
+      "Y": 24,
+      "Name": "Lune",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        }
+      ]
+    },
+    {
+      "Id": 4551,
+      "Map": "map:2E",
+      "X": 8,
+      "Y": 24,
+      "Name": "Soleil",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        }
+      ]
+    },
+    {
+      "Id": 4552,
+      "Map": "map:2E",
+      "X": 15,
+      "Y": 17,
+      "Name": "Patte",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        }
+      ]
+    },
+    {
+      "Id": 4553,
+      "Map": "map:2E",
+      "X": 26,
+      "Y": 17,
+      "Name": "Soleil",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        }
+      ]
+    },
+    {
+      "Id": 4590,
+      "Map": "map:2E",
+      "X": 0,
+      "Y": 0,
+      "Name": "Arrivée",
+      "Pages": [
+        {
+          "Trigger": "Enter",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                18,
+                18,
+                0,
+                0,
+                45,
+                0
+              ]
+            },
+            {
+              "Op": "switch",
+              "N": [
+                663,
+                663,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 4601,
+      "Map": "map:2F",
+      "X": 20,
+      "Y": 30,
+      "Name": "Valcendre",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                18,
+                20,
+                23,
+                1,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 4609,
+      "Map": "map:2F",
+      "X": 20,
+      "Y": 7,
+      "Name": "Volière des aulnes",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                331,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "La porte ne cede pas.[2]D pour trouver Plume[3]de l'autre cote."
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                18,
+                20,
+                23,
+                1,
+                1
+              ]
+            }
+          ],
+          "Switch1": 690
+        }
+      ]
+    },
+    {
+      "Id": 4650,
+      "Map": "map:2F",
+      "X": 25,
+      "Y": 26,
+      "Name": "Patte",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        }
+      ]
+    },
+    {
+      "Id": 4651,
+      "Map": "map:2F",
+      "X": 29,
+      "Y": 15,
+      "Name": "Lune",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        }
+      ]
+    },
+    {
+      "Id": 4690,
+      "Map": "map:2F",
+      "X": 0,
+      "Y": 0,
+      "Name": "Arrivée",
+      "Pages": [
+        {
+          "Trigger": "Enter",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                18,
+                18,
+                0,
+                0,
+                46,
+                0
+              ]
+            },
+            {
+              "Op": "if",
+              "N": [
+                0,
+                664,
+                1
+              ]
+            },
+            {
+              "Op": "else"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                330,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Sur une dalle, appuie[2]sur D. Ton reflet y[3]reste ! Marche sur le"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "end"
+            },
+            {
+              "Op": "switch",
+              "N": [
+                664,
+                664,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 4701,
+      "Map": "map:30",
+      "X": 20,
+      "Y": 30,
+      "Name": "Valcendre",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                18,
+                20,
+                23,
+                1,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 4709,
+      "Map": "map:30",
+      "X": 20,
+      "Y": 7,
+      "Name": "Alizé",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                340,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Les deux ponts doivent[2]etre en place."
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "if",
+              "N": [
+                0,
+                682,
+                1
+              ]
+            },
+            {
+              "Op": "switch",
+              "N": [
+                691,
+                691,
+                1
+              ]
+            },
+            {
+              "Op": "variable",
+              "N": [
+                14,
+                14,
+                1,
+                0,
+                1,
+                0
+              ]
+            },
+            {
+              "Op": "fullheal"
+            },
+            {
+              "Op": "sound",
+              "N": [
+                523
+              ]
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                338,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "J'ai vu ma propre[2]lanterne me faire[3]signe dans la brume."
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                339,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Nacre ! Tu obtiens[2]aussi un point de[3]talent. Retrouve-moi a"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                18,
+                20,
+                23,
+                1,
+                1
+              ]
+            },
+            {
+              "Op": "else"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                340,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Les deux ponts doivent[2]etre en place."
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "end"
+            }
+          ],
+          "Switch1": 683
+        },
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                18,
+                20,
+                23,
+                1,
+                1
+              ]
+            }
+          ],
+          "Switch1": 691
+        }
+      ]
+    },
+    {
+      "Id": 4750,
+      "Map": "map:30",
+      "X": 9,
+      "Y": 25,
+      "Name": "Soleil",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        }
+      ]
+    },
+    {
+      "Id": 4751,
+      "Map": "map:30",
+      "X": 33,
+      "Y": 17,
+      "Name": "Patte",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        }
+      ]
+    },
+    {
+      "Id": 4790,
+      "Map": "map:30",
+      "X": 0,
+      "Y": 0,
+      "Name": "Arrivée",
+      "Pages": [
+        {
+          "Trigger": "Enter",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                18,
+                18,
+                0,
+                0,
+                47,
+                0
+              ]
+            },
+            {
+              "Op": "if",
+              "N": [
+                0,
+                665,
+                1
+              ]
+            },
+            {
+              "Op": "else"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                337,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Sur une dalle, appuie[2]sur D. Ton reflet y[3]reste ! Marche sur le"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "end"
+            },
+            {
+              "Op": "switch",
+              "N": [
+                665,
+                665,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 4801,
+      "Map": "map:31",
+      "X": 20,
+      "Y": 30,
+      "Name": "Valcendre",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                18,
+                20,
+                23,
+                1,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 4809,
+      "Map": "map:31",
+      "X": 20,
+      "Y": 7,
+      "Name": "Serre de lierre",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                349,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "La porte ne cede pas.[2]D pour trouver Sauge[3]de l'autre cote."
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                18,
+                20,
+                23,
+                1,
+                1
+              ]
+            }
+          ],
+          "Switch1": 692
+        }
+      ]
+    },
+    {
+      "Id": 4850,
+      "Map": "map:31",
+      "X": 29,
+      "Y": 26,
+      "Name": "Lune",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        }
+      ]
+    },
+    {
+      "Id": 4851,
+      "Map": "map:31",
+      "X": 32,
+      "Y": 17,
+      "Name": "Patte",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        }
+      ]
+    },
+    {
+      "Id": 4852,
+      "Map": "map:31",
+      "X": 9,
+      "Y": 17,
+      "Name": "Soleil",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        }
+      ]
+    },
+    {
+      "Id": 4890,
+      "Map": "map:31",
+      "X": 0,
+      "Y": 0,
+      "Name": "Arrivée",
+      "Pages": [
+        {
+          "Trigger": "Enter",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                18,
+                18,
+                0,
+                0,
+                48,
+                0
+              ]
+            },
+            {
+              "Op": "if",
+              "N": [
+                0,
+                666,
+                1
+              ]
+            },
+            {
+              "Op": "else"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                348,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Sur une dalle, appuie[2]sur D. Ton reflet y[3]reste ! Marche sur le"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "end"
+            },
+            {
+              "Op": "switch",
+              "N": [
+                666,
+                666,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 4901,
+      "Map": "map:32",
+      "X": 20,
+      "Y": 30,
+      "Name": "Valcendre",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                18,
+                20,
+                23,
+                1,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 4909,
+      "Map": "map:32",
+      "X": 20,
+      "Y": 7,
+      "Name": "Orion",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                358,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Les deux ponts doivent[2]etre en place."
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "if",
+              "N": [
+                0,
+                686,
+                1
+              ]
+            },
+            {
+              "Op": "switch",
+              "N": [
+                693,
+                693,
+                1
+              ]
+            },
+            {
+              "Op": "variable",
+              "N": [
+                14,
+                14,
+                1,
+                0,
+                1,
+                0
+              ]
+            },
+            {
+              "Op": "fullheal"
+            },
+            {
+              "Op": "sound",
+              "N": [
+                523
+              ]
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                356,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Les etoiles n'ont pas[2]bouge. C'est la tour[3]qui tournait ! Ton"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                357,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Etoile polaire ! Tu[2]obtiens aussi un point[3]de talent. Retrouve-"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                18,
+                20,
+                23,
+                1,
+                1
+              ]
+            },
+            {
+              "Op": "else"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                358,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Les deux ponts doivent[2]etre en place."
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "end"
+            }
+          ],
+          "Switch1": 687
+        },
+        {
+          "Trigger": "Action",
+          "Commands": [
+            {
+              "Op": "transfer",
+              "N": [
+                3,
+                18,
+                20,
+                23,
+                1,
+                1
+              ]
+            }
+          ],
+          "Switch1": 693
+        }
+      ]
+    },
+    {
+      "Id": 4950,
+      "Map": "map:32",
+      "X": 8,
+      "Y": 29,
+      "Name": "Lune",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        }
+      ]
+    },
+    {
+      "Id": 4951,
+      "Map": "map:32",
+      "X": 31,
+      "Y": 29,
+      "Name": "Soleil",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        }
+      ]
+    },
+    {
+      "Id": 4952,
+      "Map": "map:32",
+      "X": 26,
+      "Y": 14,
+      "Name": "Patte",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        }
+      ]
+    },
+    {
+      "Id": 4953,
+      "Map": "map:32",
+      "X": 15,
+      "Y": 14,
+      "Name": "Soleil",
+      "Pages": [
+        {
+          "Trigger": "Action",
+          "Priority": "Below",
+          "Through": true,
+          "Commands": []
+        }
+      ]
+    },
+    {
+      "Id": 4990,
+      "Map": "map:32",
+      "X": 0,
+      "Y": 0,
+      "Name": "Arrivée",
+      "Pages": [
+        {
+          "Trigger": "Enter",
+          "Commands": [
+            {
+              "Op": "variable",
+              "N": [
+                18,
+                18,
+                0,
+                0,
+                49,
+                0
+              ]
+            },
+            {
+              "Op": "if",
+              "N": [
+                0,
+                667,
+                1
+              ]
+            },
+            {
+              "Op": "else"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                355,
+                0
+              ]
+            },
+            {
+              "Op": "text",
+              "T": "Sur une dalle, appuie[2]sur D. Ton reflet y[3]reste ! Marche sur le"
+            },
+            {
+              "Op": "variable",
+              "N": [
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "Op": "end"
+            },
+            {
+              "Op": "switch",
+              "N": [
+                667,
+                667,
+                1
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "Common": [
@@ -31301,6 +34030,6 @@
       ]
     }
   ],
-  "NextEventId": 4191,
+  "NextEventId": 4991,
   "NextCommonId": 11
 }

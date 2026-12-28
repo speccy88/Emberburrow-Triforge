@@ -102,6 +102,42 @@ class Place:
                 self.ground.paste(fringe,(0,0,*self.size),rim)
         if isinstance(layer,tuple):self.ground.paste(layer,(0,0,*self.size),raw)
         else:self.ground.paste(texture(layer,self.size),(0,0),raw)
+    def banks(self,night):
+        """Seat exposed banks in the turf. Keep every bridge and sign clear."""
+        r=random.Random(self.seed+1849)
+        occupied=set()
+        for y in range(3,self.h-3):
+            for x in range(2,self.w-2):
+                if self.climate[y,x]!='r':continue
+                if r.random()<.17:continue
+                north,south=self.climate[y-1,x]!='r',self.climate[y+1,x]!='r'
+                west,east=self.climate[y,x-1]!='r',self.climate[y,x+1]!='r'
+                if not any([north,south,west,east]):continue
+                u,v=x*16+8,y*16+8
+                if north:v-=8
+                elif south:v+=8
+                elif west:u-=8
+                elif east:u+=8
+                u+=r.randint(-4,4)
+                v+=r.randint(-2,2)
+                if any((u//9+a,v//9+b) in occupied for a,b in [(0,0),(1,0),(-1,0),(0,1)]):continue
+                occupied.add((u//9,v//9))
+                size=r.randint(8,18)
+                index=r.choice([0,1,2,3,4,5,6,7] if night else [1,2,3,4,5,7,8,9,10,11,12,13,15])
+                sprite=self.art.sprite('shallows',index,size,size,r.random()<.5)
+                if night:
+                    stone=tone(sprite,(27,19,37),(150,119,160),170)
+                    stone.putalpha(sprite.getchannel('A'))
+                    sprite=stone
+                shade(self.ground,u,v,size*.56,154,(13,14,27),.38)
+                self.ground.alpha_composite(sprite,(u-sprite.width//2,v-sprite.height+2))
+                if west or east:continue
+                if r.random()<.31:
+                    x2=u+r.randint(-7,7)
+                    y2=v+(6 if north else -6)
+                    fleck=ImageDraw.Draw(self.ground)
+                    fleck.line((x2,y2,x2+3,y2),'#79678b' if night else '#85d1cc')
+                    fleck.point((x2-2,y2+1),'#d3bcda' if night else '#cbe7dc')
     def rails(self,x,y1,y2,w=7):
         draw=ImageDraw.Draw(self.ground)
         cx=x*16+8
@@ -144,6 +180,14 @@ class Place:
         cols=32
         atlas=canvas((cols*16,math.ceil(len(pics)/cols)*16))
         for i,p in enumerate(pics):atlas.paste(p,(i%cols*16,i//cols*16))
+        # An original miniature of the same layers for the field map and atlas.
+        # Live collision and bridge state are drawn separately by the game.
+        overview=self.ground.copy()
+        if 42<=self.d<50:
+            home=self.art.sprite('sanctuaires',self.d-42,132,124)
+            overview.alpha_composite(home,(328-home.width//2,112-home.height))
+        overview.alpha_composite(self.upper)
+        overview.resize((self.w*8,self.h*8),R).save(self.art.db/f'system/survey{self.d}.png')
         rel=f'zelda3_tilesets/{self.d+1}.png'
         path=self.art.out/rel
         path.parent.mkdir(exist_ok=True)

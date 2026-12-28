@@ -99,7 +99,7 @@ def install(bundle,data,photo,stage=None):
             edited=True,base=md['rom'],added=now))
         cover(game/'title.tfclip',photo,now)
         shutil.copytree(bundle/'profile/Mods/Valbois',profile/'Mods/Valbois')
-        put(profile/'profile.json',dict(name=TITLE,notes="Valbois · SSD2TB · X parler · Z épée · A objet · Entrée sac · E équipement · J journal · M carte · L FR/EN",rom=key))
+        put(profile/'profile.json',dict(name=TITLE,notes="Valbois · SSD2TB · X parler · Z épée · A objet · Entrée sac · E équipement · J journal · S carte · D miroir · H aide · L FR/EN · Ctrl + Q sauvegarder",rom=key))
         put(profile/'settings.json',profile_config())
         put(storage/'release.json',dict(files=files(bundle/'package'),content=files(game),mod=files(profile/'Mods/Valbois')))
         with ident.open('x') as f:f.write(key+'\n')

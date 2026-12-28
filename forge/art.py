@@ -66,7 +66,7 @@ class Art:
         for d in ('characters','system','music','items','sounds','world','portraits'):
             (self.db/d).mkdir(exist_ok=True,parents=True)
         self.new={k:list(sheet_cells(SOURCES/(k+'.png'),w,h)) for k,w,h in
-                  [('nocturnes',4,3),('aube',4,3),('lisiere',4,3),('valcendre',4,3),('veilleurs',4,3),('faille',4,3),('arsenal',4,3),('lio',4,3),('valbois',2,2),('chaton',4,3),('lanternes',2,2),('portes',4,2),('gardiens-alpha',4,2)]}
+                  [('sanctuaires',4,3),('veilleursdujour',4,3),('nocturnes',4,3),('aube',4,3),('lisiere',4,3),('valcendre',4,3),('veilleurs',4,3),('faille',4,3),('arsenal',4,3),('lio',4,3),('valbois',2,2),('chaton',4,3),('lanternes',2,2),('portes',4,2),('gardiens-alpha',4,2)]}
         self.looks={}
     @lru_cache(maxsize=128)
     def full(self,atlas):
@@ -154,6 +154,8 @@ class Art:
         for j,name in enumerate(['Miette','Oswin']):
             self.actor('local'+str(13+j),name,[('faille',4+2*j+n,1) for n in [0,1,1,0]],0x1D+j,36,36)
             cell(self.sprite('faille',4+j*2,132,142),144,144).save(self.db/f'portraits/{13+j}.png')
+        from .refuges import sprites
+        sprites(self)
         from .fields import BEASTS
         for j,(label,en) in enumerate(BEASTS):
             if j==1:frames=[('aube',k,1) for k in [4,4,5,6]]
@@ -199,6 +201,8 @@ class Art:
         orig=self.src/'audio/valbois'
         for k in ('valbois','galeries','ouverture','aqueducs','geodes','creuset','gardiens'):
             shutil.copyfile(orig/(k+'.mp3'),self.db/f'music/{k}.mp3')
+        from .score import nocturne
+        nocturne(self.db/'music/valcendre.mp3')
         cues=json.loads((orig/'foley.json').read_text())
         def decode(path):
             return np.frombuffer(subprocess.check_output(['ffmpeg','-v','error','-i',str(path),'-ac','1','-ar',str(cues['hz']),'-f','f32le','pipe:1']),dtype='<f4')
@@ -239,7 +243,7 @@ class Art:
                 alt=i%len(cues['cues'][group])
                 sounds[f'0x{code:03X}']=f'sounds/{group}{alt or ""}.wav'
         levels={k: (0 if k in ('0x20C','0x129') else 12 if k=='0x12B' else 38 if k[:3]=='0x1' else 46) for k in sounds}
-        pick={1:'ouverture',2:'valbois',11:'ouverture',17:'aqueducs',18:'galeries',20:'geodes',21:'gardiens',22:'creuset',24:'geodes',25:'creuset',26:'galeries',27:'aqueducs',28:'geodes'}
+        pick={1:'ouverture',2:'valbois',11:'ouverture',17:'aqueducs',18:'galeries',20:'geodes',21:'gardiens',22:'creuset',24:'valcendre',25:'creuset',26:'galeries',27:'aqueducs',28:'valcendre'}
         # Cover startup, file select, incidental stingers, defeat and unplanned engine track requests.
-        tracks={str(k):dict(file='music/'+pick.get(k,'valbois')+'.mp3',volume=32 if 24<=k<=28 else 52) for k in range(1,35)}
+        tracks={str(k):dict(file='music/'+pick.get(k,'valbois')+'.mp3',volume=43 if k in (24,28) else 32 if 24<=k<=28 else 52) for k in range(1,35)}
         return dict(music=tracks,sounds=sounds,soundVolumes=levels)

@@ -102,7 +102,7 @@ public sealed partial class Valbois
             grid[y]=new string(row);
         }
         area.Width=width; area.Height=height; area.Grid=grid;
-        if (Wild && !Abbey) openedDeck.Remove(Site);
+        if (Wild && !Abbey) { openedDeck.Remove((Site,0)); openedDeck.Remove((Site,1)); }
         Log($"Grid {Site} · {width}x{height} · {hits} live cells · {read} project cells · {diff} changes");
     }
 

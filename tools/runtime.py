@@ -34,7 +34,7 @@ def capture(folder):
         out = folder/'rgb'/file.name
         out.parent.mkdir(exist_ok=True)
         # macOS GL backbuffer stores RGB independent of its unused transparency plane.
-        subprocess.run(['magick',str(file),'-alpha','off','PNG24:'+str(out)],check=True)
+        subprocess.run(['magick',str(file),'-alpha','off','-define','png:compression-level=1','-define','png:compression-filter=0','PNG24:'+str(out)],check=True)
         with Image.open(file) as im, Image.open(out) as vis:
             assert im.convert('RGB').tobytes() == vis.convert('RGB').tobytes()
             alpha = im.convert('RGBA').getchannel('A').histogram()

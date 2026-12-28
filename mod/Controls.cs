@@ -2,7 +2,7 @@ namespace Emberburrow;
 
 public sealed partial class Valbois
 {
-    private enum Panel { None, Bag, Map, Journal, End, Gear, Dawn }
+    private enum Panel { None, Bag, Map, Journal, End, Gear, Dawn, Atlas, Help }
     private Panel panel;
     private int cursor, training = -1;
     private Buttons prior;
@@ -48,6 +48,12 @@ public sealed partial class Valbois
             return;
         }
         bool has(Buttons b) => (pressed & b) != 0;
+        if(panel is Panel.Atlas or Panel.Help)
+        {
+            ReferenceKeys(pressed);
+            input.Held=Buttons.None;
+            return;
+        }
         if(panel==Panel.Gear)
         {
             GearButton(pressed);
@@ -76,6 +82,13 @@ public sealed partial class Valbois
                 return;
             }
         }
+        else if(panel==Panel.Map && has(Buttons.Start))
+        {
+            panel=Panel.Atlas;
+            cursor=Array.IndexOf(AtlasOrder,floor);
+            Play("tap");
+        }
+        else if(panel==Panel.Bag && has(Buttons.R))Toggle(Panel.Help);
         else if(panel==Panel.Dawn){ if(has(Buttons.A|Buttons.B|Buttons.Start)){panel=Panel.None;SetFlag(649);} }
         else if (panel == Panel.End)
         {

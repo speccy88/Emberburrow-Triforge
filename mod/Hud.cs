@@ -44,18 +44,21 @@ public sealed partial class Valbois
         if (V(2)>0) { Conversation(g,book.Lines[V(2)]); return; }
         if (EnemyHud(g)) return;
         if(mirrorToast>frame && toastTime>0){Prompt(g,toast,"");return;}
+        if (RefugePrompt(g)) return;
         if (NearEcho) { EchoHint(g); return; }
         var choice=FacingObject();
         if (choice!=null)
         {
             string s=choice.Kind=="npc" ? T("Parler à ","Talk to ")+L(choice) : L(choice);
+            if (Refuge && choice.Kind=="npc" && S(choice.Flag))s=T("Retourner à Valcendre","Return to Valcendre");
             if (choice.Kind=="npc" && choice.Index==12 && !S(8)) s=T("Lettre de Lio","Lio’s letter");
             if (choice.Kind=="npc" && AtCounter(choice.Index)!=Service.Outfit)
                 s+="      E   "+ServiceName(AtCounter(choice.Index));
             Prompt(g,s,"X");
         }
         else if (toastTime>0) Prompt(g,toast,"");
-        else if (floor==0 && !S(1)) Prompt(g,T("Flèches pour marcher   ·   X pour parler","Arrows to move   ·   X to talk"),"");
+        else if (floor==0 && !S(1)) Prompt(g,T("Flèches   Marcher      X   Parler      H   Aide","Arrows   Move      X   Talk      H   Help"),"");
+        else if(floor==0 && Shadow && S(3) && frame-arrival<260 && !S(690)) Prompt(g,T("Les refuges   ·   J puis gauche   ·   Volière au nord-ouest","The refuges   ·   J then left   ·   Aviary to the northwest"),"");
         else if (floor==0 && S(220) && frame-arrival<260)Prompt(g,T("X   Panneaux de route       S   Carte       J   Journal","X   Road signs       S   Map       J   Journal"),"");
         else if (floor==1 && frame-arrival<330) Prompt(g,T("Z   Épée       A   Objet       Entrée   Sac       S   Carte","Z   Sword       A   Item       Enter   Bag       S   Map"),"");
     }

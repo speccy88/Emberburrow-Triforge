@@ -13,6 +13,7 @@ public sealed partial class Valbois
     private bool Visible(Mark o) => o.Kind switch {
         "npc" when o.Index==13=>!S(225),
         "npc" when o.Index==15=>S(225),
+        "npc" when o.Index>=16=>Refuge || S(o.Flag),
         "gift"=>S(642),
         "offering"=>S(613+o.Index),
         "device" when floor==10=>o.Flag==NextRite?.Flag,
@@ -24,16 +25,26 @@ public sealed partial class Valbois
     {
         int x = FeetX >> 4, y = FeetY >> 4, dir = (int)Game.Link.Facing;
         foreach (var o in area.Objects)
-            if ((o.Kind == "stand" || Visible(o)) && o.Kind is not ("gate" or "up" or "down") &&
+            if ((o.Kind == "stand" || Visible(o)) && o.Kind is not ("gate" or "up" or "down" or "pad") &&
                 !(o.Kind is "brake" or "chest" && S(o.Flag)) &&
                 (o.X == x && o.Y == y || o.X == x+DirX[dir] && o.Y == y+DirY[dir])) return o;
         return null;
     }
     private void DrawActors()
     {
+        if(Refuge)PaintRefuge();
         foreach (var o in area.Objects)
         {
             int cx = o.X*16+8, ground = o.Y*16+16;
+            if(o.Kind=="pad"){
+                Game.Graphics.DrawWorld(Image("world/"+o.Sprite),0,cx-24,ground-32);
+                continue;
+            }
+            if(Refuge && o.Kind=="npc" && S(o.Flag))
+            {
+                Game.Graphics.DrawWorld(Image("world/road"),0,cx-24,ground-48);
+                continue;
+            }
             if (o.Kind == "npc" && !Visible(o)) continue;
             if (o.Kind == "npc")
             {
@@ -42,12 +53,16 @@ public sealed partial class Valbois
                     Game.Graphics.DrawWorld(Image("world/scroll"),0,cx-24,ground-48);
                     continue;
                 }
-                Game.Graphics.DrawShadow(cx, ground-9);
                 int pose = (frame + o.Index*29) % 150 < 32 ? 1 : 0;
                 if (V(2)>0 && book.Lines[V(2)].Speaker==o.Index) pose = (frame/12)%2;
                 if(o.Index==15)pose=(frame/32)%4;
                 if (o.Index==12) pose=V(2)>0 && book.Lines[V(2)].Speaker==12 ? 1:frame%200<45?2:frame%200>124?3:0;
-                Game.Graphics.DrawWorld(Image("characters/"+o.Sprite,36,36),pose,cx-18,ground-43,flipX: FeetX < cx);
+                // A three-quarter pose leaves room for both faces when the player approaches from below.
+                int dx=FeetX-cx,dy=FeetY-(ground-8);
+                int rise=Math.Clamp(Math.Min(24-Math.Abs(dx),36-dy),0,10)*Math.Clamp(dy,0,8)/8;
+                int step=rise*6/5;
+                Game.Graphics.DrawShadow(cx+step,ground-9-rise);
+                Game.Graphics.DrawWorld(Image("characters/"+o.Sprite,36,36),pose,cx-18+step,ground-43-rise,flipX: FeetX < cx+step);
                 continue;
             }
             if (o.Kind=="down" && o.Index==1)
