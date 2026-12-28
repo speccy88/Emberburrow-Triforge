@@ -9,12 +9,12 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from bundle import GAME, MOD, ROOT, WORK, digest
+from bundle import GAME, MOD, ROOT, WORK, VERSION, digest
 from install import inspection
 
 NAME = "Emberburrow-Triforge"
-VERSION = "v1.0.0-beta.1"
 CREDITS = {
+    "CREDITS.txt",
     "Valbois.md",
     "Emberburrow.txt",
     "Le-fil-de-cuivre.md",
@@ -41,7 +41,7 @@ def release(label, out):
     wanted.update({f"credits/{name}": source / name for name in sorted(CREDITS)})
     assert all(p.is_file() and not p.is_symlink() for p in wanted.values())
     assert out.is_relative_to(ROOT / "dist")
-    archive = out / f"{NAME}-{VERSION}.zip"
+    archive = out / f"{NAME}-v{VERSION}.zip"
     checked = out / "SHA256SUMS.txt"
     dist = out / NAME
     if any(p.exists() for p in [archive, checked, dist]):

@@ -6,15 +6,24 @@ namespace Emberburrow;
 public sealed partial class Valbois : Mod
 {
     public override string Id => "Valbois";
-    public override string Name => "Emberburrow · Valbois";
-    public override Version Version => new(1, 0, 0);
-    public override string Description => "Les quatre lanternes  /  The Four Lanterns";
+    public override string Name => "Emberburrow · The Four Lanterns";
+    public override Version Version => new(1, 0, 1);
+    public override string Website => "https://github.com/speccy88/Emberburrow-Triforge/releases/tag/v1.0.1";
+    public override string Description =>
+        "Cross a mirror to find a missing apprentice in two versions of the same village. " +
+        "Requires the companion .tfgame from About → Website and your own USA game data.\n\n" +
+        "In a fresh profile, use Game data → Add a shared game… and choose Play it here. " +
+        "Enable this mod on that same profile. Talk to Léon in the square with X, then press D to cross.\n\n" +
+        "Leave your reflection on a switch in Valcendre while you race to its twin in Valbois. " +
+        "Guide a mine cart across two sets of tracks, bend light through the Prism Crypt and bring four flames home. " +
+        "Explore 30 locations on both sides of the mirror, 16 mine floors, 12 side quests and two endings.\n\n" +
+        "English by default. Press L for French, H for help or J for the journal. Single player. Plays offline.";
     public override string Author => "Emberburrow";
     public override void LoadServer(ModServer server) { }
 
     private Catalog book;
     private string root;
-    private bool english, bound, counter;
+    private bool english, bound;
     private Area area;
     private int floor = -1, frame, arrival, before, lastLine;
     private string toast;
@@ -39,22 +48,10 @@ public sealed partial class Valbois : Mod
     {
         root = Path.Combine(Game.Data.Folder, "zelda3_database");
         Log("Opening Valbois");
-        if (!File.Exists(FileAt("valbois.json"))) { LogWarning("No Valbois project in this profile."); return; }
+        if (!File.Exists(FileAt("valbois.json"))) { LogWarning("Select Emberburrow in Game data. Get the .tfgame from this mod’s Website."); return; }
         book = JsonSerializer.Deserialize<Catalog>(File.ReadAllText(FileAt("valbois.json")), new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
         if (book?.Version != 4 || book.Areas.Length != 60) throw new InvalidDataException("Valbois format");
-        var preset = Path.Combine(ctx.Folder, "..", "..", "valbois.txt");
-        var settings = Path.Combine(ctx.Folder, "..", "..", "settings.json");
-        if (File.Exists(settings))
-        {
-            try
-            {
-                using var json = JsonDocument.Parse(File.ReadAllText(settings));
-                counter = json.RootElement.TryGetProperty("display", out var d) && d.TryGetProperty("showFps", out var fps)
-                    && string.Equals(fps.ToString(), "screen", StringComparison.OrdinalIgnoreCase);
-            }
-            catch (Exception e) when (e is JsonException or IOException) { LogWarning("Could not check the FPS display."); }
-        }
-        english = ctx.Settings.Get("english", File.Exists(preset) && File.ReadAllText(preset).Trim() == "en");
+        english = ctx.Settings.Get("english", Game.Launch.Get("VALBOIS_LANGUAGE", "en") != "fr");
         ctx.AddControl("language", "Français / English", "Langue · Language", ControlInput.OfKey(Keys.L), null)
             .Pressed.Subscribe(() => { english = !english; ctx.Settings.Set("english", english); Alert(T("Français", "English")); });
         void Shortcut(string key, string title, Keys code, string pad, Panel which) =>

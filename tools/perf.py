@@ -7,7 +7,6 @@ from PIL import Image
 from statistics import median
 import json
 import argparse
-import os
 import re
 
 BOOT = "150-154:8;300-303:8;450-454:8;600-604:8"
@@ -61,7 +60,6 @@ def benchmark(
     if not shots:
         capture_frames = [833, end]
     sequence = ";".join([BOOT] + [f"{a}-{b}:{c}" for a, b, c in record["hold"] if a <= end])
-    os.environ["VALBOIS_PROFILE_RENDER"] = "on"
     timing = RUNTIME / "profile.log"
     start = timing.stat().st_size if profile and timing.exists() else 0
     folder = native(
@@ -76,7 +74,7 @@ def benchmark(
         timeout=max(135, int(end / 25)),
         audio=audio,
         wav=True,
-        extra=["--TF_PROFILE=1", "--TF_HITCHMS=38"] if profile else [],
+        extra=["--VALBOIS_PROFILE_RENDER=1"] + (["--TF_PROFILE=1", "--TF_HITCHMS=38"] if profile else []),
     )
     if profile:
         with timing.open("rb") as raw:

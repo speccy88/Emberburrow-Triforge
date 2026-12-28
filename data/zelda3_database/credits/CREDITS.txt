@@ -1,0 +1,65 @@
+Emberburrow · The Four Lanterns
+Credits for the Valbois mod and its companion Triforge project
+
+Game and artwork
+
+Emberburrow created the characters, story, maps, interface and gameplay
+for this adventure. The illustrations and sprites combine artwork from
+the Emberburrow project with new artwork made for this edition using
+OpenAI ImageGen. The mod runs through Triforge's API. Players supply
+their own Triforge installation and base game data.
+
+Original music
+
+Le fil de cuivre by Emberburrow includes seven instrumental pieces
+for the adventure — Ouverture, Valbois, Galeries, Aqueducs, Géodes,
+Creuset and Gardiens. Emberburrow created the additional piece
+Valcendre · Ceux qui veillent with OpenAI Sound and edited it into
+a 56-second loop.
+
+Instrument recordings
+
+The following sample libraries were used to render Le fil de cuivre.
+Each is available under the CC0 1.0 Universal public domain dedication.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Spanish classical guitar (2019-06-18)
+Recorded by roberto@zenvoid.org for FreePats.
+https://freepats.zenvoid.org/Guitar/acoustic-guitar.html
+
+VS Chamber Orchestra 2, Community Edition by Versilian Studios
+Recorded by Sam Gossner and Simon Dalzell.
+Sample editing by Elan Hickler of Soundemote.
+https://github.com/sgossner/VSCO-2-CE
+
+Meta Steel Guitar by Meta Open Sound
+https://github.com/facebookincubator/Meta-open-sound/tree/main/systems/instruments/meta-steel-guitar
+
+Sound effects
+
+“Oculus Audio Pack 01” by Oculus VR, LLC
+https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Meta Open Sound renamed the original WAV files using the Universal
+Category System and converted them to OGG previews.
+https://github.com/facebookincubator/Meta-open-sound/blob/main/corpora/oculus-audio-pack/ATTRIBUTION.md
+
+Emberburrow trimmed, filtered and balanced the previews, mixed them
+with synthesized sounds and assembled a mono sound bank. For this
+edition, Emberburrow split the bank into individual effects, adjusted
+their levels and fades, and exported them as PCM WAV files.
+
+Emberburrow used OpenAI Sound to create the kitten, crystal, light,
+mirror, ash wind, bell, mine cart, steam whistle, sluice gate and
+prism effects. The lantern combines the light and crystal recordings.
+
+Additional notices
+
+The companion project's zelda3_database/credits/audio-sources.json
+lists source recordings and their identifiers. Credits for older
+editions describe their respective engines and assets. This edition
+uses Triforge's interface for text and includes no font binaries.
+
+Third-party materials retain their respective licences.

@@ -11,9 +11,21 @@ from pathlib import Path
 from runtime import APP, ROOT, WORK, RUNTIME, source_data, stage
 from validate import validate
 
-TITLE = "Emberburrow - Les quatre lanternes"
+TITLE = "Emberburrow - The Four Lanterns"
+VERSION = "1.0.1"
+WEBSITE = f"https://github.com/speccy88/Emberburrow-Triforge/releases/tag/v{VERSION}"
+SHOTS = {
+    815: "01-Valbois",
+    1049: "02-Valcendre",
+    959: "03-The-Missing-Apprentice",
+    7981: "04-Hounds-Pit",
+    13755: "05-Sunken-Nave",
+    45095: "06-Ribbon-Press",
+    50424: "07-Prism-Crypt",
+    51811: "08-Alder-Aviary",
+}
 GAME = "Emberburrow-Valbois.tfgame"
-MOD = "Valbois-1.0.0.tfmod"
+MOD = f"Valbois-{VERSION}.tfmod"
 CODE = "Valbois.dll"
 DAT = "zelda3_assets.dat"
 TABLES = "zelda3_assets.tables"
@@ -115,19 +127,26 @@ def bundle(label, data, photo):
         digest(photo / "base" / p) == d for p, d in auth.items()
     ), "Screenshots made with different maps"
     shutil.copy2(code, build / CODE)
+    credits = ROOT / "CREDITS.txt"
+    assert digest(credits) == auth[f"{PROJECT}/credits/CREDITS.txt"]
+    shutil.copyfile(credits, build / credits.name)
     art = w / "assets"
     shots = art / "screenshots"
     shots.mkdir(parents=True)
     for source, destination in [("logo", "banner"), ("portrait", "icon")]:
         shutil.copy2(data / PROJECT / f"system/{source}.png", art / f"{destination}.png")
-    for n, name in ((815, "Valbois"), (1049, "Valcendre"), (50424, "Prismes"), (51811, "Refuge")):
+    assert json.loads((photo / "verified.json").read_text())["visited"] == 60
+    for n, name in SHOTS.items():
         shutil.copyfile(photo / f"rgb/shot_{n}.png", shots / f"{name}.png")
     (art / "package.json").write_text(
         json.dumps(
             dict(
-                license="Projet local Emberburrow · voir les crédits des ressources",
-                tags=["quest", "gameplay", "graphics", "audio", "fr", "en"],
-                changes="Valbois et Valcendre, 60 cartes reliées par le miroir, seize étages, quatre refuges. Nécessite le projet Emberburrow – Les quatre lanternes. / Requires the matching Emberburrow game.",
+                license="Emberburrow · See CREDITS.txt for third-party licenses",
+                tags=["gameplay", "quest", "graphics", "audio", "en", "fr"],
+                changes=(
+                    "English is now the default for new profiles. Press L for French. "
+                    "Use the matching Emberburrow-Valbois.tfgame linked under About → Website."
+                ),
             ),
             ensure_ascii=False,
         )
@@ -153,13 +172,20 @@ def bundle(label, data, photo):
     )
     with zipfile.ZipFile(pack / MOD) as z:
         manifest = json.loads(z.read("mod.json").decode("utf-8-sig"))
-        expected = {"mod.json", CODE, *("package/" + p for p in files(art) if p != "package.json")}
+        expected = {
+            "mod.json",
+            CODE,
+            credits.name,
+            *("package/" + p for p in files(art) if p != "package.json"),
+        }
         assert sorted(z.namelist()) == sorted(expected), z.namelist()
         assert z.read(CODE) == code.read_bytes()
-        for name in expected - {"mod.json", CODE}:
+        assert z.read(credits.name) == credits.read_bytes()
+        for name in expected - {"mod.json", CODE, credits.name}:
             assert z.read(name) == (art / name.removeprefix("package/")).read_bytes()
         assert manifest["api"] == "14.5" and manifest["id"] == "Valbois" and manifest["built"]["optimized"]
-        assert manifest["version"] == "1.0.0"
+        assert manifest["version"] == VERSION and manifest["website"] == WEBSITE
+        assert manifest["screenshots"] == [f"package/screenshots/{name}.png" for name in SHOTS.values()]
     test = w / "profile"
     mods = test / "Mods"
     mods.mkdir(parents=True)

@@ -15,7 +15,7 @@ def staged(label, rehearsal, index):
     installed = WORK / "launcher" / rehearsal / "store"
     folder = WORK / "runs" / label
     folder.mkdir(parents=True)
-    game, profile = prepare(folder, installed / "game", installed / "profile", "fr")
+    game, profile = prepare(folder, installed / "game", installed / "profile")
     assert not (profile / "saves").exists()
     files = json.loads((game / "zelda3_world.json").read_text())
     for i in range(60):
@@ -30,6 +30,7 @@ def staged(label, rehearsal, index):
         profile,
         "--assets",
         game / "zelda3_assets.dat",
+        "--VALBOIS_LANGUAGE=fr",
         "--TF_FAST=1",
         "--TF_NOAUDIO=1",
         "--TF_NOTOASTS=1",

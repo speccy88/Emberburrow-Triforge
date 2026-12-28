@@ -205,7 +205,6 @@ def native(
         for key, content in settings.items():
             config[key].update(content)
     (profile / "settings.json").write_text(json.dumps(config, indent=2))
-    (profile / "valbois.txt").write_text(language + "\n")
     (folder / "raw").mkdir()
     frames = sorted(set(frames))
     args = [
@@ -219,6 +218,8 @@ def native(
         f'--TF_SHOT={slot},{(";".join(map(str,frames)))},{folder}/raw',
         "--TF_KEYS=" + (keys or "0-0:Space"),
     ]
+    if language:
+        args.append(f"--VALBOIS_LANGUAGE={language}")
     if boot:
         args += [f"--TF_TESTHERE={boot}", f"--TF_TESTSPRITES={interval}", "--TF_TESTNAME=Valbois"]
     if fast:

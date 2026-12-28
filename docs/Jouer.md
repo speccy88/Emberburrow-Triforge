@@ -6,7 +6,7 @@ Valbois a perdu Lio, son apprenti. À la même place, de l’autre côté du mir
 
 ## La première traversée
 
-1. Sur Mac, branche le SSD et ouvre [Play-Valbois.command](../Play-Valbois.command). Dans Triforge, ce profil s’appelle **Emberburrow - Les quatre lanternes**.
+1. [Installe les deux fichiers](Installation.md) sur un même profil Triforge. Lance le jeu et appuie sur **L** pour passer au français.
 2. À l’écran titre, appuie sur **Entrée**. Choisis une case libre et donne un nom au chaton. Quatre pressions espacées sur Entrée depuis le titre suffisent pour garder **EMBER** dans la première case libre d’un profil neuf.
 3. Remonte la place. Fais face à **Léon**, le chef de la mine, et appuie sur **X** pour lui parler. Lis ses deux répliques. L’icône du miroir apparaît sous ton portrait.
 4. Sur la place, appuie sur **D**. Les lanternes se refroidissent et le puits est toujours là. Approche-toi de la petite chatte bleue, **Miette**. Termine la conversation avec **X**, puis retraverse avec **D**.
@@ -15,7 +15,7 @@ Valbois a perdu Lio, son apprenti. À la même place, de l’autre côté du mir
 
 **Une case occupée bloque le passage.** Le miroir s’assombrit si l’autre rive contient un mur, une porte, de l’eau profonde ou un obstacle. Marche un peu, puis réessaie. Avec **S** puis **D**, tu peux voir la carte jumelle sans changer de monde. Ton point blanc se trouve au même endroit sur les deux plans.
 
-## Commandes du profil fourni
+## Commandes du profil de test
 
 | Touche | En jeu |
 | --- | --- |
@@ -44,7 +44,7 @@ Sur certains claviers Apple, ajoute **Fn** pour les touches de fonction. Le prof
 
 ## Garder sa partie
 
-La sauvegarde classique par **Ctrl gauche + Q** garde la progression et reprend sur la place de Valbois. Utilise-la avant de fermer la fenêtre. La sauvegarde rapide mémorise aussi la salle, le côté du miroir et les combats. Tu peux utiliser plusieurs emplacements, par exemple **Maj + F2** puis **F2**, pour garder un point de retour avant un gardien. Une nouvelle sauvegarde rapide dans le même emplacement remplace la précédente. L’auto-sauvegarde est désactivée dans le profil fourni.
+Associe **Save and quit** à **Ctrl gauche + Q** dans Triforge. La sauvegarde classique garde la progression et reprend sur la place de Valbois. Utilise-la avant de fermer la fenêtre. La sauvegarde rapide mémorise aussi la salle, le côté du miroir et les combats. Tu peux utiliser plusieurs emplacements, par exemple **Maj + F2** puis **F2**, pour garder un point de retour avant un gardien. Une nouvelle sauvegarde rapide dans le même emplacement remplace la précédente. Vérifie le réglage de sauvegarde automatique dans ton profil.
 
 Si tu reprends en plein dialogue, une boîte interrompue peut se fermer. Reparle alors au personnage ou quitte la dalle et reviens dessus. Les objets déjà reçus restent acquis.
 

@@ -27,7 +27,7 @@ def location(world, floor, x=None, y=None):
     return f"m:{floor+1:X}:{x}:{y}:0", field["Name"]
 
 
-def prepare(temp, game, profile, language):
+def prepare(temp, game, profile):
     clone = temp / "game"
     clone.mkdir()
     for name in (
@@ -45,7 +45,6 @@ def prepare(temp, game, profile, language):
         profile / "Mods/Valbois", staging / "Mods/Valbois", ignore=shutil.ignore_patterns("settings.json")
     )
     shutil.copyfile(profile / "settings.json", staging / "settings.json")
-    (staging / "valbois.txt").write_text(language + "\n")
     return clone, staging
 
 
@@ -80,7 +79,7 @@ def main():
     loc = ROOT / ".work/previews"
     loc.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=loc, prefix="essai-") as d:
-        clone, staging = prepare(Path(d), game, profile, args.language)
+        clone, staging = prepare(Path(d), game, profile)
         subprocess.run(
             [
                 APP / "Triforge",
@@ -88,6 +87,7 @@ def main():
                 staging,
                 "--assets",
                 clone / "zelda3_assets.dat",
+                "--VALBOIS_LANGUAGE=" + args.language,
                 "--TF_TESTHERE=" + start,
                 "--TF_TESTNAME=" + title,
             ],

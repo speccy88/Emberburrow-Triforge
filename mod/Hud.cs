@@ -21,7 +21,7 @@ public sealed partial class Valbois
     // Opt-in cross-check of the engine's own on-screen FPS, with no drawing or files
     // of its own. One AddFixed callback per HUD draw, independent of simulation ticks.
     private readonly System.Diagnostics.Stopwatch drawWatch =
-        Environment.GetEnvironmentVariable("VALBOIS_PROFILE_RENDER") == "on" ? new() : null;
+        Game.Launch.Has("VALBOIS_PROFILE_RENDER") ? new() : null;
     private int drawFirst, drawCount;
     private void DrawSample()
     {
@@ -109,6 +109,7 @@ public sealed partial class Valbois
         }
         // The engine places its counter inside the game's picture, which may
         // have black margins at non-integer window sizes.
+        bool counter = g.P.Corner.Y - g.P.GameView.Top > 8 * g.P.GameScale;
         float w = 312, right = counter ? Math.Min(g.W - 122, g.P.GameView.Right / g.S - 116) : g.W - 20, left = right - w;
         g.Box(left, 20, w, 95);
         g.Head((floor == 0 || Wild ? "" : $"{floor:00}   ") + L(area), left + 17, 27, Cream, w - 36, .99f);

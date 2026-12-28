@@ -4,29 +4,26 @@ import argparse
 import json
 import shutil
 import tempfile
-from io import BytesIO
 from pathlib import Path
-from zipfile import ZipFile
 
 from bundle import CODE, DAT, GAME, MOD, TABLES, digest, files, run
 from replay import inspect, play
 from runtime import APP, ROOT, RUNTIME, WORK, source_data
-from verify_release import PREFIX, PROOF, require, verify
+from verify_release import PROOF, require, verify
 
 
-def exercise(archive, compiled, language):
+def exercise(downloads, compiled, language):
     if not __debug__:
         raise RuntimeError("Playback verification needs Python assertions")
-    payload = verify(archive, compiled)
+    payload = verify(downloads, compiled)
     local = source_data()
     work = Path(tempfile.mkdtemp(dir=WORK, prefix="download-"))
     stage, project = work / "input", work / "reconstructed"
     mods = work / "profile/Mods"
     stage.mkdir()
     mods.mkdir(parents=True)
-    with ZipFile(BytesIO(payload)) as z:
-        (work / GAME).write_bytes(z.read(PREFIX + GAME))
-        (mods / MOD).write_bytes(z.read(PREFIX + MOD))
+    (work / GAME).write_bytes(payload[GAME])
+    (mods / MOD).write_bytes(payload[MOD])
     del payload
     for name in (DAT, TABLES):
         shutil.copyfile(local / name, stage / name)
@@ -62,7 +59,7 @@ def exercise(archive, compiled, language):
         title=True,
         project=project,
         mods_from=mods,
-        lang=language,
+        lang="fr" if language == "fr" else None,
         shots=(100, 815, 1049, 50424, 51811),
         timeout=370,
         settings={"display": {"showFps": "off"}},
@@ -79,8 +76,8 @@ def exercise(archive, compiled, language):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("zip", type=Path)
+    parser.add_argument("folder", type=Path)
     parser.add_argument("compiled", type=Path)
     parser.add_argument("--lang", choices=["fr", "en"], default="fr")
     options = parser.parse_args()
-    exercise(options.zip, options.compiled, options.lang)
+    exercise(options.folder, options.compiled, options.lang)

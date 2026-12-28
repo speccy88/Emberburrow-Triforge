@@ -6,7 +6,7 @@ Lio, the clockmaker’s apprentice, is missing. A kitten named Miette calls from
 
 ## Crossing for the first time
 
-1. Connect the SSD to the Mac. Open [Play-Valbois.command](../Play-Valbois.command), or start **Emberburrow - Les quatre lanternes** in Triforge. Press **L** to switch to English. The profile remembers this choice.
+1. [Install the shared game and mod](../README.md#play-in-triforge) on one Triforge profile and choose **Play**. New profiles start in English. Press **L** to switch languages. The profile remembers your choice.
 2. Press **Enter** to start. Choose an empty slot. Use the arrows and **X** to name your kitten, **Z** to erase a letter and **Enter** to confirm. Leave the name blank for **EMBER**. On a new profile, four separate presses of Enter from the title screen will get you into the game.
 3. Walk up the square to **Léon**, the mine foreman. Face him and press **X**. Read both messages. A mirror appears under your portrait.
 4. Press **D** in the square. The lanterns burn cold. Find **Miette** by the well, finish talking to her and press **D** again.
@@ -38,13 +38,13 @@ Lio, the clockmaker’s apprentice, is missing. A kitten named Miette calls from
 | Left Ctrl + Q | Save progress and return to the file screen |
 | Left Shift + F1, then F1 | Save a quick state, then restore it in place |
 
-On some Apple keyboards, hold **Fn** as well for the function keys. Prompts use the bindings of the supplied profile.
+On some Apple keyboards, hold **Fn** as well for the function keys. These keys match the test profile. Check your bindings in Triforge if they differ.
 
 On a controller, Triforge’s logical **A** interacts, **B** swings, **Y** uses the equipped item and **X** opens the map. **Select** crosses the mirror and **Start** opens the bag. Use **L** for equipment, **R** to cycle items, **L2** for the journal and **R2** for the map. Physical labels vary by controller.
 
 ## Saving your progress
 
-Use **Left Ctrl + Q** before closing the window. Opening a regular save returns you to the square with your progress intact. Autosave is off in this profile.
+Bind **Save and quit** to **Left Ctrl + Q** in Triforge to match the test profile. Save before closing the window. Opening a regular save returns you to the square with your progress intact. Check your profile’s autosave setting.
 
 A quick state also remembers your position, shore and encounter. Keep a spare slot before a guardian, for example with **Left Shift + F2**. **F2** restores it. Saving another state to the same slot replaces the previous one. A conversation interrupted by a reload may close. Speak to the character again, or step off the tile and back onto it.
 

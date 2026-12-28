@@ -1,24 +1,19 @@
 # Développer et vérifier Les quatre lanternes
 
-Pour jouer, suis le [guide d’installation](Installation.md). Le ZIP de la bêta contient le jeu et son module déjà compilé. Pour travailler sur le projet, clone le dépôt sur un volume avec plusieurs gigaoctets libres. Toutes les commandes ci-dessous partent de sa racine.
+Pour jouer, suis le [guide d’installation](Installation.md). La version 1.0.1 propose le jeu et son module déjà compilé en deux fichiers distincts. Pour travailler sur le projet, clone le dépôt sur un volume avec plusieurs gigaoctets libres. Toutes les commandes ci-dessous partent de sa racine.
 
 ## Contrôler le téléchargement
 
-Dans la version du dépôt correspondant à la bêta 1, cette commande compare l’archive à l’empreinte publiée, ouvre les deux paquets en mémoire et confronte chaque ressource du jeu à sa copie du dépôt. Elle requiert seulement Python 3.13. Remplace le chemin du ZIP par celui du téléchargement.
+Place les deux fichiers de la [version 1.0.1](https://github.com/speccy88/Emberburrow-Triforge/releases/tag/v1.0.1) dans un même dossier. Avec les sources du tag correspondant, la première commande vérifie les empreintes publiées, les 551 fichiers du projet, les crédits, les images et le module. La seconde recompile également le module dans un dossier temporaire et compare les deux DLL octet par octet. Adapte le chemin au dossier des téléchargements.
 
 ```sh
-python3 tools/verify_release.py dist/Emberburrow-Triforge-v1.0.0-beta.1.zip
+python3 tools/verify_release.py dist/store-1.0.1
+./scripts/check-release.sh dist/store-1.0.1
 ```
 
-Pour comparer également le module, utilise le [script de reproduction](../scripts/check-release.sh) de la branche `main` avec le SDK indiqué ci-dessous. Il recompile dans un répertoire séparé et contrôle l’égalité du binaire avec le fichier téléchargé.
+Après avoir configuré les [parties natives](#rejouer-la-campagne-sur-mac), ajoute `--play-en` à la seconde commande pour tester la langue par défaut, ou `--play` pour le français. Le [test](../tools/release_play.py) installe les deux paquets dans un espace isolé, puis compare le trajet et la sauvegarde finale avec le relevé de référence.
 
-```sh
-./scripts/check-release.sh dist/Emberburrow-Triforge-v1.0.0-beta.1.zip
-```
-
-Le code du module livré correspond au tag [v1.0.0-beta.1](https://github.com/speccy88/Emberburrow-Triforge/tree/v1.0.0-beta.1). Lors de la fabrication, le SDK a inscrit dans `AssemblyInformationalVersion` la révision de travail `c4a25c1` qui précédait l’enregistrement du changement audio. Une compilation ordinaire depuis le tag inscrit le nouvel identifiant Git et produit une empreinte différente. Le script de reproduction restaure uniquement la chaîne de version initiale pour contrôler tous les octets de la DLL. Il compile les sources du dépôt ouvert.
-
-Après avoir configuré les [parties natives](#rejouer-la-campagne-sur-mac), ajoute `--play` ou `--play-en` à la commande. [Le test de la version téléchargée](../tools/release_play.py) vérifie d’abord le ZIP et le module recompilé. Il installe ensuite les deux paquets de l’archive dans un espace isolé avec les outils de Triforge. La partie utilise la DLL installée depuis le téléchargement. Le test compare le trajet et l’état final avec le relevé de référence.
+Pour tester l’ancienne bêta au format ZIP, utilise les [outils et instructions archivés](https://github.com/speccy88/Emberburrow-Triforge/blob/0a17934ebda3f1747613ef5e91160073a4ffdec0/docs/Developper.md#contrôler-le-téléchargement).
 
 ## Vérifier le dépôt et compiler Valbois
 
@@ -68,10 +63,10 @@ export VALBOIS_PROJECT_ID="remplacer_par_le_nom_du_dossier_importé"
 
 Sur le poste de fabrication, les outils peuvent aussi lire `project-id.txt` ou `local-project-id.txt`, tous deux exclus de Git. Le test emprunte au projet dérivé ses fichiers de fonctionnement locaux `.dat` et `.tables`. Il utilise la copie de travail de `data/` et le module recompilé. Les parties se déroulent dans de nouveaux profils sous `.work/runs/`. Les essais de boutique et d’échos reprennent uniquement des copies des sauvegardes de test.
 
-Voici comment produire les captures et le mixage pour les contrôles détaillés. Utilise des noms d’essais neufs à chaque passage. Pour un second parcours complet en anglais, ajoute `--lang en` et change le nom du dossier.
+Voici comment produire les captures et le mixage pour les contrôles détaillés. Utilise des noms d’essais neufs à chaque passage. Les captures du catalogue se font en anglais. Pour un second parcours complet en français, utilise `--lang fr` et change le nom du dossier.
 
 ```sh
-python3 tools/replay.py essai --title --hide-counter --wav --shots 100,815,1049,50424,51811
+python3 tools/replay.py essai --title --hide-counter --lang en --wav --shots 100,815,1049,959,7981,13755,45095,50424,51811
 python3 tools/mix.py .work/runs/essai
 python3 tools/sync.py .work/runs/essai
 python3 tools/keys.py clavier data
