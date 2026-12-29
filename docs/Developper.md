@@ -1,14 +1,14 @@
 # Développer et vérifier Les quatre lanternes
 
-Pour jouer, suis le [guide d’installation](Installation.md). La version 1.0.1 propose le jeu et son module déjà compilé en deux fichiers distincts. Pour travailler sur le projet, clone le dépôt sur un volume avec plusieurs gigaoctets libres. Toutes les commandes ci-dessous partent de sa racine.
+Pour jouer, suis le [guide d’installation](Installation.md). La version 1.0.2 propose le jeu et son module déjà compilé en deux fichiers distincts. Pour travailler sur le projet, clone le dépôt sur un volume avec plusieurs gigaoctets libres. Toutes les commandes ci-dessous partent de sa racine.
 
 ## Contrôler le téléchargement
 
-Place les deux fichiers de la [version 1.0.1](https://github.com/speccy88/Emberburrow-Triforge/releases/tag/v1.0.1) dans un même dossier. Avec les sources du tag correspondant, la première commande vérifie les empreintes publiées, les 551 fichiers du projet, les crédits, les images et le module. La seconde recompile également le module dans un dossier temporaire et compare les deux DLL octet par octet. Adapte le chemin au dossier des téléchargements.
+Place les deux fichiers de la [version 1.0.2](https://github.com/speccy88/Emberburrow-Triforge/releases/tag/v1.0.2) dans un même dossier. Avec les sources du tag correspondant, la première commande vérifie les empreintes publiées, les 551 fichiers du projet, les crédits, les images et le module. La seconde recompile également le module dans un dossier temporaire et compare les deux DLL octet par octet. Adapte le chemin au dossier des téléchargements.
 
 ```sh
-python3 tools/verify_release.py dist/store-1.0.1
-./scripts/check-release.sh dist/store-1.0.1
+python3 tools/verify_release.py dist/store-1.0.2
+./scripts/check-release.sh dist/store-1.0.2
 ```
 
 Après avoir configuré les [parties natives](#rejouer-la-campagne-sur-mac), ajoute `--play-en` à la seconde commande pour tester la langue par défaut, ou `--play` pour le français. Le [test](../tools/release_play.py) installe les deux paquets dans un espace isolé, puis compare le trajet et la sauvegarde finale avec le relevé de référence.

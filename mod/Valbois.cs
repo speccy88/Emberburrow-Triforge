@@ -7,8 +7,8 @@ public sealed partial class Valbois : Mod
 {
     public override string Id => "Valbois";
     public override string Name => "Emberburrow · The Four Lanterns";
-    public override Version Version => new(1, 0, 1);
-    public override string Website => "https://github.com/speccy88/Emberburrow-Triforge/releases/tag/v1.0.1";
+    public override Version Version => new(1, 0, 2);
+    public override string Website => "https://github.com/speccy88/Emberburrow-Triforge/releases/tag/v1.0.2";
     public override string Description =>
         "Cross a mirror to find a missing apprentice in two versions of the same village. " +
         "Requires the companion .tfgame from About → Website and your own USA game data.\n\n" +
@@ -48,10 +48,36 @@ public sealed partial class Valbois : Mod
     {
         root = Path.Combine(Game.Data.Folder, "zelda3_database");
         Log("Opening Valbois");
-        if (!File.Exists(FileAt("valbois.json"))) { LogWarning("Select Emberburrow in Game data. Get the .tfgame from this mod’s Website."); return; }
+        english = ctx.Settings.Get("english", Game.Launch.Get("VALBOIS_LANGUAGE", "en") != "fr");
+        if (!File.Exists(FileAt("valbois.json")))
+        {
+            LogWarning("Missing Emberburrow-Valbois.tfgame. Select it in Game data.");
+            // Also cover quick loads and editor starts that skip file selection.
+            int remaining = 900;
+            Game.Events.Game.FileStarted.Subscribe(_ => remaining = 900);
+            Game.Events.Frame.Ended.Subscribe(_ =>
+            {
+                if (remaining > 0 && Game.World.IsPlaying) remaining--;
+            });
+            Game.Ui.Hud.AddFixed(p =>
+            {
+                if (remaining <= 0 || !Game.World.IsPlaying) return;
+                var g = new Paint(p, root);
+                float w = Math.Min(740, g.W - 24), x = g.W / 2, y = g.H - 178;
+                g.Box(x - w / 2, y, w, 154, true);
+                g.Head(T("Jeu Emberburrow manquant", "Emberburrow needs its own game"), x, y + 12, Gold, w - 32, 1, true);
+                g.Label("Emberburrow-Valbois.tfgame", x, y + 51, Aqua, max: w - 32, center: true);
+                g.Label(T("Télécharge le fichier via le site du mod dans Mes mods.",
+                    "Download it from My mods → Emberburrow → About → Website."),
+                    x, y + 82, Cream, max: w - 32, center: true);
+                g.Label(T("Importe-le dans Données de jeu et choisis ce profil.",
+                    "In Game data, select Add a shared game… then Play it here."),
+                    x, y + 112, Cream, max: w - 32, center: true);
+            });
+            return;
+        }
         book = JsonSerializer.Deserialize<Catalog>(File.ReadAllText(FileAt("valbois.json")), new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
         if (book?.Version != 4 || book.Areas.Length != 60) throw new InvalidDataException("Valbois format");
-        english = ctx.Settings.Get("english", Game.Launch.Get("VALBOIS_LANGUAGE", "en") != "fr");
         ctx.AddControl("language", "Français / English", "Langue · Language", ControlInput.OfKey(Keys.L), null)
             .Pressed.Subscribe(() => { english = !english; ctx.Settings.Set("english", english); Alert(T("Français", "English")); });
         void Shortcut(string key, string title, Keys code, string pad, Panel which) =>

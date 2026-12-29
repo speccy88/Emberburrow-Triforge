@@ -1,0 +1,16 @@
+{
+  "files": 551,
+  "assets": 0,
+  "ownBytes": 92169427,
+  "dataPatch": "TFPATCH1 + 0",
+  "tablesPatch": false,
+  "mod": "Valbois",
+  "api": "14.5",
+  "code": "71333182e93a525beacd341d8ff9829d88c50c87287f8cfe56b89b71d4000241",
+  "archives": {
+    "Emberburrow-Valbois.tfgame": "e64959dea7cb35a2869216c975b1fd7355af4f62e18b58bf555d719e0e793560",
+    "Valbois-1.0.2.tfmod": "583d3253c798e2d9afbbb1ffafe337b730aefa4e31e49b3a9de8c232e42d76af"
+  },
+  "reconstructed": true,
+  "installed": true
+}

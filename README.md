@@ -1,6 +1,6 @@
 # Emberburrow · The Four Lanterns
 
-**Download both files for v1.0.1** · [Shared game (.tfgame)](https://github.com/speccy88/Emberburrow-Triforge/releases/download/v1.0.1/Emberburrow-Valbois.tfgame) · [Valbois mod (.tfmod)](https://github.com/speccy88/Emberburrow-Triforge/releases/download/v1.0.1/Valbois-1.0.1.tfmod) · [Checksums](https://github.com/speccy88/Emberburrow-Triforge/releases/download/v1.0.1/SHA256SUMS.txt) · [Lire en français](README.fr.md)
+**Download both files for v1.0.2** · [Shared game (.tfgame)](https://github.com/speccy88/Emberburrow-Triforge/releases/download/v1.0.2/Emberburrow-Valbois.tfgame) · [Valbois mod (.tfmod)](https://github.com/speccy88/Emberburrow-Triforge/releases/download/v1.0.2/Valbois-1.0.2.tfmod) · [Checksums](https://github.com/speccy88/Emberburrow-Triforge/releases/download/v1.0.2/SHA256SUMS.txt) · [Lire en français](README.fr.md)
 
 Lio never came back from the mine. The four lanterns that guided the miners home have gone out. In the village square, a voice calls from the well. A kitten with a mirror can answer.
 
@@ -16,7 +16,7 @@ Start with [Triforge 1.0.6](https://github.com/Lejiww/Triforge/releases/tag/v1.0
 
 1. Create a fresh profile for Emberburrow. Keep it selected for both files.
 2. In **Game data → Add a shared game…**, open `Emberburrow-Valbois.tfgame` and choose **Play it here**.
-3. In **My mods → + Add a .tfmod**, open `Valbois-1.0.1.tfmod`. Enable **Emberburrow · The Four Lanterns** (mod ID `Valbois`) on that same profile. If you already installed it through Browse, check that it’s enabled here.
+3. In **My mods → + Add a .tfmod**, open `Valbois-1.0.2.tfmod`. Enable **Emberburrow · The Four Lanterns** (mod ID `Valbois`) on that same profile. If you already installed it through Browse, check that it’s enabled here.
 4. Choose **Play**. Press **Enter** at the title and pick an empty save slot. The game starts in English. Press **L** for French.
 
 ## Your first crossing
@@ -35,4 +35,8 @@ Follow the rails down **16 mine floors**, fight the guardians and bring the flam
 
 ## Verify the downloads
 
-Tested on Apple Silicon using Triforge 1.0.6 and API 14.5. With both packages in one directory, run `python3 tools/verify_release.py /path/to/downloads` from the [v1.0.1 source tree](https://github.com/speccy88/Emberburrow-Triforge/tree/v1.0.1). This checks the [published hashes](docs/validation/store-1.0.1.json), every game file and the mod contents. The [developer guide in French](docs/Developper.md) covers building the mod and replaying the campaign.
+Tested on Apple Silicon using Triforge 1.0.6 and API 14.5. With both packages in one directory, run `python3 tools/verify_release.py /path/to/downloads` from the [v1.0.2 source tree](https://github.com/speccy88/Emberburrow-Triforge/tree/v1.0.2). This checks the [published hashes](docs/validation/store-1.0.2.json), every game file and the mod contents. The [developer guide in French](docs/Developper.md) covers building the mod and replaying the campaign.
+
+## Changes in 1.0.2
+
+If the companion game is missing, an in-game notice shows where to download it and how to select it for your profile. The [MIT license](https://github.com/speccy88/Emberburrow-Triforge/blob/v1.0.2/LICENSE) covers the code only. The [credits](https://github.com/speccy88/Emberburrow-Triforge/blob/v1.0.2/CREDITS.txt) describe separate terms for artwork, music, sound effects, maps and text.

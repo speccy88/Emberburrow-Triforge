@@ -1,10 +1,10 @@
 # Emberburrow · Les quatre lanternes
 
-**Une aventure en vue de dessus pour Triforge 1.0.6 · Français et anglais · Version 1.0.1**
+**Une aventure en vue de dessus pour Triforge 1.0.6 · Français et anglais · Version 1.0.2**
 
 Lio n’est jamais remonté de la mine. À Valbois, son équipe cherche quatre lanternes. À Valcendre, de l’autre côté du miroir, une petite chatte attend près du même puits. Les deux villages ont les mêmes rues. Ils n’ont plus les mêmes ponts.
 
-[**Télécharger le jeu**](https://github.com/speccy88/Emberburrow-Triforge/releases/tag/v1.0.1) · [**Voir les deux rives en vidéo (bêta)**](https://github.com/speccy88/Emberburrow-Triforge/releases/download/v1.0.0-beta.1/Emberburrow-Deux-Rives.mp4) · [Installation](docs/Installation.md) · [Jouer en français](docs/Jouer.md) · [English guide](docs/Playing.md) · [Essais et limites](docs/Validation.md)
+[**Télécharger le jeu**](https://github.com/speccy88/Emberburrow-Triforge/releases/tag/v1.0.2) · [**Voir les deux rives en vidéo (bêta)**](https://github.com/speccy88/Emberburrow-Triforge/releases/download/v1.0.0-beta.1/Emberburrow-Deux-Rives.mp4) · [Installation](docs/Installation.md) · [Jouer en français](docs/Jouer.md) · [English guide](docs/Playing.md) · [Essais et limites](docs/Validation.md)
 
 ![Le chaton d’Emberburrow sur l’écran titre de Triforge](docs/images/titre.png)
 
@@ -72,3 +72,7 @@ Le projet est une adaptation indépendante de l’univers d’Emberburrow. Les c
 - [Illustrations](docs/illustrations.md), [planches originales](assets/original), [crédits et licences](assets/credits/Valbois.md) et [empreintes des sources Emberburrow](docs/origine.json).
 
 Le dépôt contient les ressources du projet et son code. [Triforge](https://github.com/Lejiww/Triforge/releases/tag/v1.0.6) et les données de base requises restent à fournir séparément. Les notices d’origine s’appliquent aux éléments correspondants.
+
+## Licence
+
+Le [code](LICENSE) est sous licence MIT. Les illustrations, les textes, les cartes et les sons font l’objet de [droits distincts](CREDITS.txt).

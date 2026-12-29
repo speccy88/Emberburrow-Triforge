@@ -1,6 +1,13 @@
 Emberburrow · The Four Lanterns
 Credits for the Valbois mod and its companion Triforge project
 
+License scope
+
+The MIT License covers the project's code only. See LICENSE in the
+source repository or LICENSE.txt in the mod. Emberburrow reserves all
+rights to its original artwork, music, sound effects, maps, story and
+game text. Third-party materials retain the licenses listed below.
+
 Game and artwork
 
 Emberburrow created the characters, story, maps, interface and gameplay

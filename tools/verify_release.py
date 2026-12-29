@@ -11,7 +11,7 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 PROOF = ROOT / "docs/validation"
 GAME = "Emberburrow-Valbois.tfgame"
-MOD = "Valbois-1.0.1.tfmod"
+MOD = "Valbois-1.0.2.tfmod"
 
 
 def digest(data):
@@ -28,7 +28,7 @@ def project(path):
 
 
 def verify(folder, compiled=None):
-    reference = json.loads((PROOF / "store-1.0.1.json").read_text())
+    reference = json.loads((PROOF / "store-1.0.2.json").read_text())
     hashes = reference["archives"]
     require(set(hashes) == {GAME, MOD}, "package names")
     payload = {name: (folder / name).read_bytes() for name in hashes}
@@ -52,11 +52,15 @@ def verify(folder, compiled=None):
         require(sorted(mod.namelist()) == sorted(["mod.json", *meta["files"]]), "mod members")
         for name, checksum in meta["files"].items():
             require(digest(mod.read(name)) == checksum, name)
+        require(
+            meta["license"] == "MIT" and mod.read("LICENSE.txt") == (ROOT / "LICENSE").read_bytes(),
+            "code license",
+        )
         binary = mod.read("Valbois.dll")
         require(digest(binary) == reference["code"], "release assembly")
         if compiled is not None:
             require(binary == compiled.read_bytes(), "rebuilt Valbois.dll")
-        require(meta["version"] == "1.0.1" and len(meta["screenshots"]) == 8, "store version and gallery")
+        require(meta["version"] == "1.0.2" and len(meta["screenshots"]) == 8, "store version and gallery")
         require(mod.read("CREDITS.txt") == (ROOT / "CREDITS.txt").read_bytes(), "credits")
         for shot in (ROOT / "docs/images/store").glob("*.png"):
             require(mod.read("package/screenshots/" + shot.name) == shot.read_bytes(), shot.name)

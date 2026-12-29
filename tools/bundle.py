@@ -12,7 +12,7 @@ from runtime import APP, ROOT, WORK, RUNTIME, source_data, stage
 from validate import validate
 
 TITLE = "Emberburrow - The Four Lanterns"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 WEBSITE = f"https://github.com/speccy88/Emberburrow-Triforge/releases/tag/v{VERSION}"
 SHOTS = {
     815: "01-Valbois",
@@ -130,6 +130,7 @@ def bundle(label, data, photo):
     credits = ROOT / "CREDITS.txt"
     assert digest(credits) == auth[f"{PROJECT}/credits/CREDITS.txt"]
     shutil.copyfile(credits, build / credits.name)
+    shutil.copyfile(ROOT / "LICENSE", build / "LICENSE.txt")
     art = w / "assets"
     shots = art / "screenshots"
     shots.mkdir(parents=True)
@@ -141,10 +142,10 @@ def bundle(label, data, photo):
     (art / "package.json").write_text(
         json.dumps(
             dict(
-                license="Emberburrow · See CREDITS.txt for third-party licenses",
+                license="MIT",
                 tags=["gameplay", "quest", "graphics", "audio", "en", "fr"],
                 changes=(
-                    "English is now the default for new profiles. Press L for French. "
+                    "Added on-screen setup help when the game is missing and licensed the code under MIT. "
                     "Use the matching Emberburrow-Valbois.tfgame linked under About → Website."
                 ),
             ),
@@ -176,12 +177,15 @@ def bundle(label, data, photo):
             "mod.json",
             CODE,
             credits.name,
+            "LICENSE.txt",
             *("package/" + p for p in files(art) if p != "package.json"),
         }
         assert sorted(z.namelist()) == sorted(expected), z.namelist()
         assert z.read(CODE) == code.read_bytes()
         assert z.read(credits.name) == credits.read_bytes()
-        for name in expected - {"mod.json", CODE, credits.name}:
+        assert z.read("LICENSE.txt") == (ROOT / "LICENSE").read_bytes()
+        assert manifest["license"] == "MIT"
+        for name in expected - {"mod.json", CODE, credits.name, "LICENSE.txt"}:
             assert z.read(name) == (art / name.removeprefix("package/")).read_bytes()
         assert manifest["api"] == "14.5" and manifest["id"] == "Valbois" and manifest["built"]["optimized"]
         assert manifest["version"] == VERSION and manifest["website"] == WEBSITE
